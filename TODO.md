@@ -29,10 +29,12 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done · `[?]` needs a decision.
   Still open for the migration:
   - [x] Chapter-numbered figures, equations and tables ("Figure 2.1", "(2.23)") and numbered chapter titles. Set in each chapter's front matter (`numbering:` block), numbered 1–10 continuously across Lectures and Applications. **When adding or reordering chapters (e.g. the ML lecture), update these numbers in every chapter after it.**
   - [ ] Bibliography page: `{bibliography}` is not supported (references now appear per page). Page currently excluded; decide whether to keep a global reference list.
-  - [ ] Delete `_config.yml` and `_toc.yml` once we commit to JB2.
-  - [x] Makefile updated: `make serve` (live preview with execution), `make book` (static HTML), `make website` (build with `BASE_URL=/IP_and_Im_Lectures`, then ghp-import), `make clean`. The `pdf` target was dropped until PDF export is set up.
+  - [x] Deleted `_config.yml` and `_toc.yml`.
+  - [x] Makefile updated: `make serve` (live preview with execution), `make book` (static HTML), `make website` (build with `BASE_URL=/IP_and_Im_Lectures`, then ghp-import), `make pdf`, `make clean`.
   - [ ] Page URLs change with JB2 (e.g. `what_is.html` → `/what-is/`, `intro.html` → `/`). Existing links to the old site, including the one in README.md, will break. Update README; consider redirects.
-  - [ ] Test PDF export (Typst/LaTeX template).
+  - [x] PDF export: `make pdf` → `_build/exports/book.pdf` (XeLaTeX, ~133 pages). Uses a local copy of the `plain_latex_book` template in `templates/book-tex/`, with `top_level: parts` (Lectures/Applications as parts, pages as chapters). The template turns admonitions into breakable tcolorboxes and sets figures inside them in place.
+  - [?] The intro page is not in the PDF (the exporter skips the site's home page). Add it as an unnumbered preface, or leave it out?
+  - [ ] LaTeX export does not support `{grid}` or sub-figures: the image pairs in tomography (spectrum/hand) and MRI (transient/steady) are now separate figures, so on the website they are stacked instead of side by side.
   - [ ] Check the logo, the intro's JavaScript "last updated" snippet, and dropdown answers in the browser.
 - [?] **D4 – Appendix files.** `linear_algebra.md`, `functional_analysis.md`, `statistics.md` and `fourier_sampling.md` are written but not in the TOC, and `convex_analysis.md` and `variational_analysis.md` are near-empty stubs. Add them as an *Appendix* part, or delete them?
 - [?] **D5 – Deployment.** Keep the manual `make website` (ghp-import), or add a GitHub Action that builds and deploys on push to `master`?
@@ -44,7 +46,7 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done · `[?]` needs a decision.
 - [ ] Set up a working local environment (`jupyter-book` isn't installed here) and do a clean baseline build. Record its warnings and errors.
 - [ ] Complete `requirements.txt` (missing: `scipy`, `scikit-image`, `sphinx-design`, and later the ML dependencies) and pin versions.
 - [~] Add a `.gitignore` (`_build/`, `.ipynb_checkpoints`, `__pycache__`). JB2 init created one with `_build`; extend it.
-- [ ] Exclude non-content files (`README.md`, `TODO.md`) from the build via `exclude_patterns` in `_config.yml`.
+- [x] Exclude non-content files (`README.md`, `TODO.md`, `templates/`) from the build (`exclude` in `myst.yml`).
 - [ ] Fix filename case mismatches that only work on case-insensitive macOS: `what_is.md` references `walnut.png` (file is `Walnut.png`), and MRI references `nyquistMRI.png` (file is `nyquistMRI.PNG`). These would break a Linux/CI build.
 - [ ] Replace the deprecated `sphinx_panels` (used in `tomography.md` and `magnetic_resonance_imaging.md`) with `sphinx-design` (depends on D3).
 - [ ] Optional: a GitHub Action for build + deploy (D5).
@@ -95,6 +97,6 @@ Draft outline. It follows the existing chapter structure: theory, code cells, ex
 ## Phase 3 – Finalise
 
 - [ ] Full clean build with no warnings, and check that all code cells run.
-- [ ] PDF build (`make pdf`) check.
+- [ ] PDF build (`make pdf`) check: no LaTeX errors and figures in place.
 - [ ] Proofread the new lecture.
 - [ ] Deploy and check the live site.

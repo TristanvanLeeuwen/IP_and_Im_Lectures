@@ -32,11 +32,9 @@ X-rays are a form of electromagnetic radiation with higher energy and therefore 
 
 * **Rayleigh scattering:** refers to an elastic scattering of the X-ray photon, i.e., without loosing energy.
 
-Depending on the energy spectrum of the X-rays and the material, these different processes contribute in different proportions to the overall interaction. As X-rays are ionizing radiation, their administration to biological tissue is harmful and needs to be well justified. An overview of where X-rays fit in the EM spectrum is shown in {numref}`spectrum` Shortly after their discovery, images obtained by placing a target between an X-ray source and a photon detector such as shown Figure {numref}`xhand` were used for medical diagnosis and *projectional radiography* is still one of the most routinely applied examinations.
+Depending on the energy spectrum of the X-rays and the material, these different processes contribute in different proportions to the overall interaction. As X-rays are ionizing radiation, their administration to biological tissue is harmful and needs to be well justified. An overview of where X-rays fit in the EM spectrum is shown in {numref}`spectrum`. Shortly after their discovery, images obtained by placing a target between an X-ray source and a photon detector, as shown in {numref}`xhand`, were used for medical diagnosis and *projectional radiography* is still one of the most routinely applied examinations.
 
 +++
-````{grid} 1 2 2 2
-
 ```{figure} images/tomography/EM_Spectrum3-new.jpg
 :height: 150px
 :name: spectrum
@@ -50,8 +48,6 @@ Overview of the electromagnetic spectrum.
 
 X-ray photograph of the hand of Röntgen's wife.
 ```
-
-````
 +++
 
 ## The mathematics of X-rays

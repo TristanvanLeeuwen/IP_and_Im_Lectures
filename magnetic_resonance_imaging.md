@@ -170,8 +170,6 @@ generate the same signal amplitude, which means they cannot be
 differentiated at all.
 
 +++
-````{grid} 1 2 2 2
-
 ```{figure} images/magnetic_resonance_imaging/transient.png
 :height: 150px
 :name: transient
@@ -185,8 +183,6 @@ Transient states behavior of $m_x$ for different tissue types. In these simulati
 
 Steady states of $m_x$ as a function of the experimental setting $\gamma b_y$ for three different tissue types.
 ```
-
-````
 +++
 
 To better illustrate this point, I simulated the transverse
@@ -196,7 +192,7 @@ magnetization for a 2D object made of these three tissue types. See {numref}`con
 :height: 150px
 :name: contrast
 
-Contrast obtained for dierent experimental settings in a 2D object.
+Contrast obtained for different experimental settings in a 2D object.
 ```
 
 Tuning the scanner parameter $b_y$ to different levels results in

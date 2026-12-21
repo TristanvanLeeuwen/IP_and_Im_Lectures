@@ -10,11 +10,18 @@ project:
   github: https://github.com/TristanvanLeeuwen/IP_and_Im_Lectures
   bibliography:
     - references.bib
+  exports:
+    - id: book-pdf
+      format: pdf
+      template: templates/book-tex
+      top_level: parts
+      output: _build/exports/book.pdf
   exclude:
     - README.md
     - TODO.md
     - bibliography.md
     - _build/**
+    - templates/**
   toc:
     - file: intro.md
     - title: Lectures

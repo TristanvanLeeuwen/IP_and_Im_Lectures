@@ -3,7 +3,7 @@
 # Base path of the site on GitHub Pages (https://<user>.github.io/IP_and_Im_Lectures/)
 BASE_URL ?= /IP_and_Im_Lectures
 
-.PHONY: serve book website clean
+.PHONY: serve book pdf website clean
 
 # Live preview with executed code cells, rebuilt on every save
 serve:
@@ -13,6 +13,11 @@ serve:
 book:
 	jupyter book build --html --execute
 	@echo "Preview with: python -m http.server -d _build/html"
+
+# PDF of the book in _build/exports/book.pdf (needs a LaTeX installation)
+pdf:
+	jupyter book build --pdf --execute
+	open _build/exports/book.pdf
 
 # Build with the GitHub Pages base path and push to the gh-pages branch
 website:

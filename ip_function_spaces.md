@@ -791,7 +791,7 @@ where $\cdot$ denotes point-wise multiplication and $F$ denotes the [Fourier tra
 
 We define a regularized filter (in the Fourier domain) by *band limitation*:
 
-$$\widehat{h}_{\alpha}(\xi) = \begin{cases} \widehat{h}(\xi) & \text{for} & |\xi|\leq \alpha^{-1} \\ 0 & \text{for} &|\xi| > \alpha^{-1}\end{cases}.$$
+$$\widehat{h}_{\alpha}(\xi) = \begin{cases} \widehat{h}(\xi) & \text{for } |\xi|\leq \alpha^{-1} \\ 0 & \text{for } |\xi| > \alpha^{-1}\end{cases}.$$
 
 * Test its effect numerically on noisy data for $T = 2$ using the code below. In particular, design an a-priori parameter selection rule $\alpha(\delta)$ that ensures that the total error converges *and* stays below 1 (in relative sense). Does this rule do better than the naive choice $\alpha(\delta) = \delta$?
 
