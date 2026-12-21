@@ -9,6 +9,16 @@ kernelspec:
   display_name: Python 3
   language: python
   name: python3
+numbering:
+  title:
+    enabled: true
+    enumerator: "8"
+  figure:
+    enumerator: "8.%s"
+  equation:
+    enumerator: "8.%s"
+  table:
+    enumerator: "8.%s"
 ---
 
 # Computed Tomography

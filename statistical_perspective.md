@@ -9,6 +9,16 @@ kernelspec:
   display_name: Python 3
   language: python
   name: python3
+numbering:
+  title:
+    enabled: true
+    enumerator: "4"
+  figure:
+    enumerator: "4.%s"
+  equation:
+    enumerator: "4.%s"
+  table:
+    enumerator: "4.%s"
 ---
 
 # A statistical perspective on inverse problems

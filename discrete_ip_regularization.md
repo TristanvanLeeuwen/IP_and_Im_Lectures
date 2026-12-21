@@ -9,6 +9,16 @@ kernelspec:
   display_name: Python 3
   language: python
   name: python3
+numbering:
+  title:
+    enabled: true
+    enumerator: "2"
+  figure:
+    enumerator: "2.%s"
+  equation:
+    enumerator: "2.%s"
+  table:
+    enumerator: "2.%s"
 ---
 
 # Discrete Inverse Problems and Regularization

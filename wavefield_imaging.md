@@ -9,6 +9,16 @@ kernelspec:
   display_name: Python 3
   language: python
   name: python3
+numbering:
+  title:
+    enabled: true
+    enumerator: "9"
+  figure:
+    enumerator: "9.%s"
+  equation:
+    enumerator: "9.%s"
+  table:
+    enumerator: "9.%s"
 ---
 
 # Wavefield Imaging

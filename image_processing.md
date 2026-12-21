@@ -9,6 +9,16 @@ kernelspec:
   display_name: Python 3
   language: python
   name: python3
+numbering:
+  title:
+    enabled: true
+    enumerator: "7"
+  figure:
+    enumerator: "7.%s"
+  equation:
+    enumerator: "7.%s"
+  table:
+    enumerator: "7.%s"
 ---
 
 (image_processing)=

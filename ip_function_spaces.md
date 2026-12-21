@@ -9,6 +9,16 @@ kernelspec:
   display_name: Python 3
   language: python
   name: python3
+numbering:
+  title:
+    enabled: true
+    enumerator: "3"
+  figure:
+    enumerator: "3.%s"
+  equation:
+    enumerator: "3.%s"
+  table:
+    enumerator: "3.%s"
 ---
 
 # Linear inverse problems in function spaces

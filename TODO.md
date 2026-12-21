@@ -27,7 +27,7 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done · `[?]` needs a decision.
   - Math typos fixed: `\J''`, stray `}` in ip_function_spaces, `\sqrt` limit in tomography, `&=&` alignment in image_processing.
   - Duplicate label `picard` (figure in Lecture 2 vs definition in Lecture 4): figure renamed to `picard_figure`.
   Still open for the migration:
-  - [ ] Figure/equation numbering is per page ("Figure 1", "(23)"), not per chapter as before. Configure `numbering` in myst.yml if chapter prefixes are wanted.
+  - [x] Chapter-numbered figures, equations and tables ("Figure 2.1", "(2.23)") and numbered chapter titles. Set in each chapter's front matter (`numbering:` block), numbered 1–10 continuously across Lectures and Applications. **When adding or reordering chapters (e.g. the ML lecture), update these numbers in every chapter after it.**
   - [ ] Bibliography page: `{bibliography}` is not supported (references now appear per page). Page currently excluded; decide whether to keep a global reference list.
   - [ ] Delete `_config.yml` and `_toc.yml` once we commit to JB2.
   - [x] Makefile updated: `make serve` (live preview with execution), `make book` (static HTML), `make website` (build with `BASE_URL=/IP_and_Im_Lectures`, then ghp-import), `make clean`. The `pdf` target was dropped until PDF export is set up.
@@ -68,7 +68,7 @@ Draft outline. It follows the existing chapter structure: theory, code cells, ex
 - [ ] **8. Assignment.** E.g. PnP-ADMM for CT with different denoisers, or (optional, PyTorch) training a small unrolled network on 1D deconvolution.
 - [ ] Add references to `references.bib` (Arridge–Maass–Öktem–Schönlieb 2019 *Acta Numerica*; Adler & Öktem; Jin et al. FBPConvNet; Venkatakrishnan et al. PnP; Romano et al. RED; Ulyanov et al. DIP; Song et al. score-based models; Antun et al. instabilities; Mukherjee et al. learned regularisers survey).
 - [ ] Add figures to `images/machine_learning/`.
-- [ ] Add to `_toc.yml` and to the lecture tour in `intro.md`.
+- [ ] Add to the TOC (`myst.yml`) and to the lecture tour in `intro.md`; give it a `numbering:` front-matter block and renumber the chapters after it.
 
 ## Phase 2 – Revising existing material
 

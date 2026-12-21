@@ -9,6 +9,16 @@ kernelspec:
   display_name: Python 3
   language: python
   name: python3
+numbering:
+  title:
+    enabled: true
+    enumerator: "10"
+  figure:
+    enumerator: "10.%s"
+  equation:
+    enumerator: "10.%s"
+  table:
+    enumerator: "10.%s"
 ---
 
 # Magnetic Resonance Imaging

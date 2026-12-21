@@ -9,6 +9,16 @@ kernelspec:
   display_name: Python 3
   language: python
   name: python3
+numbering:
+  title:
+    enabled: true
+    enumerator: "6"
+  figure:
+    enumerator: "6.%s"
+  equation:
+    enumerator: "6.%s"
+  table:
+    enumerator: "6.%s"
 ---
 
 # Numerical optimization for inverse problems

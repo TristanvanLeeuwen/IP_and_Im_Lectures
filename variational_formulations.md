@@ -9,6 +9,16 @@ kernelspec:
   display_name: Python 3
   language: python
   name: python3
+numbering:
+  title:
+    enabled: true
+    enumerator: "5"
+  figure:
+    enumerator: "5.%s"
+  equation:
+    enumerator: "5.%s"
+  table:
+    enumerator: "5.%s"
 ---
 
 # Variational formulations for inverse problems
