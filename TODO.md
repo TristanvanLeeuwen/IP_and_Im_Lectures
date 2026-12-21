@@ -29,7 +29,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done · `[?]` needs a decision.
   Still open for the migration:
   - [ ] Figure/equation numbering is per page ("Figure 1", "(23)"), not per chapter as before. Configure `numbering` in myst.yml if chapter prefixes are wanted.
   - [ ] Bibliography page: `{bibliography}` is not supported (references now appear per page). Page currently excluded; decide whether to keep a global reference list.
-  - [ ] Delete `_config.yml` and `_toc.yml` once we commit to JB2; update the Makefile (`jupyter book start`, `jupyter book build --html --execute`, deploy).
+  - [ ] Delete `_config.yml` and `_toc.yml` once we commit to JB2.
+  - [x] Makefile updated: `make serve` (live preview with execution), `make book` (static HTML), `make website` (build with `BASE_URL=/IP_and_Im_Lectures`, then ghp-import), `make clean`. The `pdf` target was dropped until PDF export is set up.
+  - [ ] Page URLs change with JB2 (e.g. `what_is.html` → `/what-is/`, `intro.html` → `/`). Existing links to the old site, including the one in README.md, will break. Update README; consider redirects.
   - [ ] Test PDF export (Typst/LaTeX template).
   - [ ] Check the logo, the intro's JavaScript "last updated" snippet, and dropdown answers in the browser.
 - [?] **D4 – Appendix files.** `linear_algebra.md`, `functional_analysis.md`, `statistics.md` and `fourier_sampling.md` are written but not in the TOC, and `convex_analysis.md` and `variational_analysis.md` are near-empty stubs. Add them as an *Appendix* part, or delete them?
