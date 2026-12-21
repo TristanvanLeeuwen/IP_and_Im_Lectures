@@ -326,7 +326,7 @@ image of size $L\times L$ and a desired resolution $\Delta_s$ in both
 directions, samples in $k$-space should be acquired at distance $1/L$
 over the interval $[-1/\Delta_s, + 1/\Delta_s]$. See {numref}`nyquistMRI`.
 
-```{figure} images/magnetic_resonance_imaging/nyquistMRI.png
+```{figure} images/magnetic_resonance_imaging/nyquistMRI.PNG
 :height: 250px
 :name: nyquistMRI
 

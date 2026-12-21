@@ -178,7 +178,7 @@ with $\xi \in \mathbb{S}^{d-1}$ a direction on the unit sphere and $s \in \mathb
 
 An example of an image and its corresponding sinogram are shown in figure {numref}`walnut`. It is clear that the sinogram itself is not directly suited for interpretation and we have to solve the inverse problem to get a useful image.
 
-```{figure} ./images/what_is/walnut.png
+```{figure} ./images/what_is/Walnut.png
 ---
 height: 150px
 name: walnut

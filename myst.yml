@@ -14,12 +14,37 @@ project:
     - id: book-pdf
       format: pdf
       template: templates/book-tex
-      top_level: parts
+      # Chapters listed explicitly to leave out the intro and the References page
+      # (the PDF has its own bibliography). Keep in step with the toc below.
+      articles:
+        - title: Lectures
+          level: -1
+        - file: what_is.md
+          level: 0
+        - file: discrete_ip_regularization.md
+          level: 0
+        - file: ip_function_spaces.md
+          level: 0
+        - file: statistical_perspective.md
+          level: 0
+        - file: variational_formulations.md
+          level: 0
+        - file: numerical_optimisation.md
+          level: 0
+        - title: Applications
+          level: -1
+        - file: image_processing.md
+          level: 0
+        - file: tomography.md
+          level: 0
+        - file: wavefield_imaging.md
+          level: 0
+        - file: magnetic_resonance_imaging.md
+          level: 0
       output: _build/exports/book.pdf
   exclude:
     - README.md
     - TODO.md
-    - bibliography.md
     - _build/**
     - templates/**
   toc:
@@ -38,6 +63,7 @@ project:
         - file: tomography.md
         - file: wavefield_imaging.md
         - file: magnetic_resonance_imaging.md
+    - file: references.md
 site:
   template: book-theme
   options:

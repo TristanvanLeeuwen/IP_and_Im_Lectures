@@ -28,12 +28,12 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done · `[?]` needs a decision.
   - Duplicate label `picard` (figure in Lecture 2 vs definition in Lecture 4): figure renamed to `picard_figure`.
   Still open for the migration:
   - [x] Chapter-numbered figures, equations and tables ("Figure 2.1", "(2.23)") and numbered chapter titles. Set in each chapter's front matter (`numbering:` block), numbered 1–10 continuously across Lectures and Applications. **When adding or reordering chapters (e.g. the ML lecture), update these numbers in every chapter after it.**
-  - [ ] Bibliography page: `{bibliography}` is not supported (references now appear per page). Page currently excluded; decide whether to keep a global reference list.
+  - [x] Global reference list: `references.md`, generated from `references.bib` by `scripts/make_references.py` (run by every `make` build target). It is left out of the PDF, which has its own bibliography at the end.
   - [x] Deleted `_config.yml` and `_toc.yml`.
   - [x] Makefile updated: `make serve` (live preview with execution), `make book` (static HTML), `make website` (build with `BASE_URL=/IP_and_Im_Lectures`, then ghp-import), `make pdf`, `make clean`.
-  - [ ] Page URLs change with JB2 (e.g. `what_is.html` → `/what-is/`, `intro.html` → `/`). Existing links to the old site, including the one in README.md, will break. Update README; consider redirects.
+  - [x] Page URLs change with JB2 (e.g. `what_is.html` → `/what-is/`). README link updated; old deep links to the site will break (redirects not set up).
   - [x] PDF export: `make pdf` → `_build/exports/book.pdf` (XeLaTeX, ~133 pages). Uses a local copy of the `plain_latex_book` template in `templates/book-tex/`, with `top_level: parts` (Lectures/Applications as parts, pages as chapters). The template turns admonitions into breakable tcolorboxes and sets figures inside them in place.
-  - [?] The intro page is not in the PDF (the exporter skips the site's home page). Add it as an unnumbered preface, or leave it out?
+  - [x] The intro page is left out of the PDF (decided). The PDF export lists its chapters explicitly in `myst.yml` (`articles`): keep it in step with the toc when adding chapters.
   - [ ] LaTeX export does not support `{grid}` or sub-figures: the image pairs in tomography (spectrum/hand) and MRI (transient/steady) are now separate figures, so on the website they are stacked instead of side by side.
   - [ ] Check the logo, the intro's JavaScript "last updated" snippet, and dropdown answers in the browser.
 - [?] **D4 – Appendix files.** `linear_algebra.md`, `functional_analysis.md`, `statistics.md` and `fourier_sampling.md` are written but not in the TOC, and `convex_analysis.md` and `variational_analysis.md` are near-empty stubs. Add them as an *Appendix* part, or delete them?
@@ -43,12 +43,12 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done · `[?]` needs a decision.
 
 ## Phase 0 – Build infrastructure
 
-- [ ] Set up a working local environment (`jupyter-book` isn't installed here) and do a clean baseline build. Record its warnings and errors.
-- [ ] Complete `requirements.txt` (missing: `scipy`, `scikit-image`, `sphinx-design`, and later the ML dependencies) and pin versions.
-- [~] Add a `.gitignore` (`_build/`, `.ipynb_checkpoints`, `__pycache__`). JB2 init created one with `_build`; extend it.
+- [x] Working local environment: conda env `jb2` with JB 2.2.0.
+- [x] `requirements.txt` updated for JB2 (jupyter-book>=2, ipykernel, numpy, scipy, matplotlib, scikit-image).
+- [x] `.gitignore` ignores `_build`.
 - [x] Exclude non-content files (`README.md`, `TODO.md`, `templates/`) from the build (`exclude` in `myst.yml`).
-- [ ] Fix filename case mismatches that only work on case-insensitive macOS: `what_is.md` references `walnut.png` (file is `Walnut.png`), and MRI references `nyquistMRI.png` (file is `nyquistMRI.PNG`). These would break a Linux/CI build.
-- [ ] Replace the deprecated `sphinx_panels` (used in `tomography.md` and `magnetic_resonance_imaging.md`) with `sphinx-design` (depends on D3).
+- [x] Fixed filename case mismatches (`Walnut.png`, `nyquistMRI.PNG`) that only worked on case-insensitive macOS.
+- [x] `sphinx_panels` removed (see D3).
 - [ ] Optional: a GitHub Action for build + deploy (D5).
 
 ## Phase 1 – New lecture: Machine learning for imaging (`machine_learning.md`)
@@ -68,7 +68,7 @@ Draft outline. It follows the existing chapter structure: theory, code cells, ex
 - [ ] **6. Applications.** Short pointers to CT (Lecture 6) and MRI (accelerated MRI) examples.
 - [ ] **7. Exercises** (3–4, with answers in dropdowns), e.g.: learned linear reconstruction derivation; non-expansiveness of a denoiser and PnP convergence; unrolling gradient descent as a network.
 - [ ] **8. Assignment.** E.g. PnP-ADMM for CT with different denoisers, or (optional, PyTorch) training a small unrolled network on 1D deconvolution.
-- [ ] Add references to `references.bib` (Arridge–Maass–Öktem–Schönlieb 2019 *Acta Numerica*; Adler & Öktem; Jin et al. FBPConvNet; Venkatakrishnan et al. PnP; Romano et al. RED; Ulyanov et al. DIP; Song et al. score-based models; Antun et al. instabilities; Mukherjee et al. learned regularisers survey).
+- [ ] Add references to `references.bib` (Arridge–Maass–Öktem–Schönlieb 2019 *Acta Numerica*; Adler & Öktem; Jin et al. FBPConvNet; Venkatakrishnan et al. PnP; Romano et al. RED; Ulyanov et al. DIP; Song et al. score-based models; Antun et al. instabilities; Mukherjee et al. learned regularisers survey). Then run `make references`.
 - [ ] Add figures to `images/machine_learning/`.
 - [ ] Add to the TOC (`myst.yml`) and to the lecture tour in `intro.md`; give it a `numbering:` front-matter block and renumber the chapters after it.
 
