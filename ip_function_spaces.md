@@ -9,6 +9,16 @@ kernelspec:
   display_name: Python 3
   language: python
   name: python3
+numbering:
+  title:
+    enabled: true
+    enumerator: "3"
+  figure:
+    enumerator: "3.%s"
+  equation:
+    enumerator: "3.%s"
+  table:
+    enumerator: "3.%s"
 ---
 
 # Linear inverse problems in function spaces
@@ -114,7 +124,7 @@ Next, we show that the normal equations only allow a solution when $f \in \mathc
 
 * Given a solution $\widetilde{u}$, we find that $f = K\widetilde{u} + g$ with $g\in\mathcal{R}(K)^\perp$. Hence, $f \in \mathcal{R}(K) \oplus \mathcal{R}(K)^\perp$. Conversely, given $f \in \mathcal{R}(K) \oplus \mathcal{R}(K)^\perp$ , there exist $u \in \mathcal{U}$ and $g \in \mathcal{R}(K)^\perp = \left(\overline{\mathcal{R}(K)}\right)^\perp$ such that $f = Ku + g$. Thus, $P_{\overline{\mathcal{R}(K)}}f = Ku$. Such a $u \in \mathcal{U}$ must necessarily be a solution to {eq}`minres` because we have $\|Ku - f\|_{\mathcal{F}} = \|P_{\overline{\mathcal{R}(K)}}f - f\|_{\mathcal{F}} \leq \inf_{g\in \overline{\mathcal{R}(K)}}\|g  - f\|_{\mathcal{F}} \leq \inf_{v\in\mathcal{U}}\|Kv - f\|_{\mathcal{F}}.$ Here, we used the fact that the orthogonal projection on a subspace gives the element closest to the projected element and $\mathcal{R}(K) \subseteq \overline{\mathcal{R}(K)}$ allows to conclude the last inequality.
 
-Finally, we show that the minimum-norm solution is unique. Denote the minimun-norm solution by $\widetilde{u}$. As $\mathcal{U} = \mathcal{N}(K)^\perp \oplus \mathcal{N}(K)},$, we can write $\widetilde{u} = v + z$ with $v \in \mathcal{N}(K)^\perp$ and $z \in \mathcal{N}(K)$. It follows that $\|\widetilde{u}\|_{\mathcal{U}}^2 = \|v\|_{\mathcal{U}}^2 + 2\langle v, z \rangle_{\mathcal{U}} + \|z\|_{\mathcal{U}}^2$. Since $v \in \mathcal{N}(K)^\perp$ and $z \in \mathcal{N}(K)$ we have  $\langle v, z \rangle_{\mathcal{U}} = 0$ and hence $\|\widetilde{u}\|_{\mathcal{U}} \geq \|v\|_{\mathcal{U}}$ with equality only obtained when $z = 0$. So the unique minimum norm solution is $\widetilde{u} = v \in \mathcal{N}(K)^\perp$.
+Finally, we show that the minimum-norm solution is unique. Denote the minimun-norm solution by $\widetilde{u}$. As $\mathcal{U} = \mathcal{N}(K)^\perp \oplus \mathcal{N}(K)$, we can write $\widetilde{u} = v + z$ with $v \in \mathcal{N}(K)^\perp$ and $z \in \mathcal{N}(K)$. It follows that $\|\widetilde{u}\|_{\mathcal{U}}^2 = \|v\|_{\mathcal{U}}^2 + 2\langle v, z \rangle_{\mathcal{U}} + \|z\|_{\mathcal{U}}^2$. Since $v \in \mathcal{N}(K)^\perp$ and $z \in \mathcal{N}(K)$ we have  $\langle v, z \rangle_{\mathcal{U}} = 0$ and hence $\|\widetilde{u}\|_{\mathcal{U}} \geq \|v\|_{\mathcal{U}}$ with equality only obtained when $z = 0$. So the unique minimum norm solution is $\widetilde{u} = v \in \mathcal{N}(K)^\perp$.
 
 ```
 
@@ -781,7 +791,7 @@ where $\cdot$ denotes point-wise multiplication and $F$ denotes the [Fourier tra
 
 We define a regularized filter (in the Fourier domain) by *band limitation*:
 
-$$\widehat{h}_{\alpha}(\xi) = \begin{cases} \widehat{h}(\xi) & \text{for} & |\xi|\leq \alpha^{-1} \\ 0 & \text{for} &|\xi| > \alpha^{-1}\end{cases}.$$
+$$\widehat{h}_{\alpha}(\xi) = \begin{cases} \widehat{h}(\xi) & \text{for } |\xi|\leq \alpha^{-1} \\ 0 & \text{for } |\xi| > \alpha^{-1}\end{cases}.$$
 
 * Test its effect numerically on noisy data for $T = 2$ using the code below. In particular, design an a-priori parameter selection rule $\alpha(\delta)$ that ensures that the total error converges *and* stays below 1 (in relative sense). Does this rule do better than the naive choice $\alpha(\delta) = \delta$?
 
@@ -896,6 +906,7 @@ plt.loglog(delta,error2,label=r'$\alpha(\delta) = 20\delta^{1/8}$')
 plt.xlabel(r'$\delta$')
 plt.ylabel(r'relative error')
 plt.legend()
+plt.show()
 ```
 
 ## Assignments

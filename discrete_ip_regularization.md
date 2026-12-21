@@ -9,6 +9,16 @@ kernelspec:
   display_name: Python 3
   language: python
   name: python3
+numbering:
+  title:
+    enabled: true
+    enumerator: "2"
+  figure:
+    enumerator: "2.%s"
+  equation:
+    enumerator: "2.%s"
+  table:
+    enumerator: "2.%s"
 ---
 
 # Discrete Inverse Problems and Regularization
@@ -221,13 +231,13 @@ The vector $f \in \mathbb{R}^m$ satisfies the discrete Picard condition for the 
 ```
 
 ```{code-cell} ipython3
+:label: picard-cell
 :tags: [hide-cell]
 
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib as mpl
 mpl.rcParams['figure.dpi'] = 300
-from myst_nb import glue
 
 # define forward operator
 def getK(n):
@@ -266,8 +276,8 @@ ax.set_xlabel(r'$i$')
 ax.set_ylim([1e-6,2])
 ax.set_xlim([0,n])
 ax.legend()
+plt.show()
 
-glue("picard", fig, display=False)
 ```
 
 ````{admonition} Example *An ill-posed problem*
@@ -290,9 +300,9 @@ $$\mathbb{E}(|e_i|) = \sqrt{\frac{2}{\pi}}\sigma.$$
 
 We conclude that $|\langle u_i, f^\delta\rangle|$ does not decay exponentially as the singular values do and hence do not satisfy the discrete Picard condition.
 
-```{glue:figure} picard
-:figwidth: 600px
-:name: "picard"
+```{figure} #picard-cell
+:width: 600px
+:label: picard_figure
 
 An example of the singular values and the coefficients $|\langle u_i, f\rangle|$ and $|\langle u_i, f^\delta\rangle|$ for $n = 100$ and $\sigma = 10^{-2}$. We see that $f$ does satisfy the discrete Picard condition while $f^\delta$ does not.
 ```
@@ -403,11 +413,11 @@ $$\|\overline{u} - \widetilde{u}_{\alpha,\delta}\| \leq \|\overline{u} - K_{\alp
 ```
 
 ```{code-cell} ipython3
+:label: bias_variance-cell
 :tags: [hide-cell]
 
 import numpy as np
 import matplotlib.pyplot as plt
-from myst_nb import glue
 
 # define forward operator
 def getK(n):
@@ -459,8 +469,8 @@ ax.set_ylabel(r'error')
 ax.set_xlim([1,n])
 ax.set_ylim([0,5])
 ax.legend()
+plt.show()
 
-glue("bias_variance",fig,display=False)
 ```
 
 ````{admonition} Example *An ill-posed problem, cont'd*
@@ -476,11 +486,11 @@ $$
 
 in which we recognise the bias and variance terms. In expectation, the upper bound for the error is then given by $(k+1)e^{10k/(n-1)}\sigma + (n-k-1)e^{-10(k+1)/(n-1)}$. While not very tight, it does suggest that there is an optimal $k$.
 
-```{glue:figure} bias_variance
-:figwidth: 600px
-:name: "bias_variance"
+```{figure} #bias_variance-cell
+:width: 600px
+:label: bias_variance
 
-An example of the error $\|\overline{u} - K_{\alpha}^\dagger f^\delta\|_2$ and corresponding bias and variance for $n = 100$ and $\sigma = 10^{-2}$. As predicted, the bias decreases with $k$ while the variance increases. The optimal $k$ for this noise level lies at $k \approx 30$. Look at {numref}`picard`, do you see why this is the optimal $k$?
+An example of the error $\|\overline{u} - K_{\alpha}^\dagger f^\delta\|_2$ and corresponding bias and variance for $n = 100$ and $\sigma = 10^{-2}$. As predicted, the bias decreases with $k$ while the variance increases. The optimal $k$ for this noise level lies at $k \approx 30$. Look at {numref}`picard_figure`, do you see why this is the optimal $k$?
 ```
 
 ````

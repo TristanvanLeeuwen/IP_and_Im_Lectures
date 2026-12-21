@@ -1,3 +1,8 @@
-jupyter-book
-matplotlib
+# Python packages for building the book with Jupyter Book 2 and running its code cells.
+# Jupyter Book 2 also needs Node.js (version 20 or later) and, for the PDF, a LaTeX installation.
+jupyter-book>=2
+ipykernel
 numpy
+scipy
+matplotlib
+scikit-image

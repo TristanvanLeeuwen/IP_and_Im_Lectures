@@ -9,6 +9,16 @@ kernelspec:
   display_name: Python 3
   language: python
   name: python3
+numbering:
+  title:
+    enabled: true
+    enumerator: "6"
+  figure:
+    enumerator: "6.%s"
+  equation:
+    enumerator: "6.%s"
+  table:
+    enumerator: "6.%s"
 ---
 
 # Numerical optimization for inverse problems
@@ -222,22 +232,22 @@ All these functions are convex and exhibit a discontinuity in the derivative at 
 * $\partial J_2(0) = (-\infty,0]$
 * $\partial J_3(0) = [0,1]$
 
-```{glue:figure} convex_examples
-:figwidth: 500px
-:name: "convex_examples"
+```{figure} #convex_examples-cell
+:width: 500px
+:label: convex_examples
 
 Examples of several convex functions and an element of their subdifferential at $u=0$.
 ```
 ````
 
 ```{code-cell}
+:label: convex_examples-cell
 :tags: [hide-cell]
 
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib as mpl
 mpl.rcParams['figure.dpi'] = 300
-from myst_nb import glue
 
 #
 J1 = lambda u : np.abs(u)
@@ -269,8 +279,8 @@ ax[2].set_xlim([-2,2])
 ax[2].set_ylim([-1,3])
 ax[2].set_aspect(1)
 ax[2].set_xlabel(r'$u$')
+plt.show()
 
-glue("convex_examples",fig)
 ```
 
 Some useful calculus rules for subgradients are listed below.
@@ -314,9 +324,9 @@ $$J'(u) = \begin{cases} -n & u < f_1 \\ 2i - n & u \in (f_i,f_{i+1})\\ 2i-1-n+[-
 To find a $u$ for which $0\in J'(u)$ we need to consider the middle two cases. If $n$ is even, we can find an $i$ such that $2i = n$ and get that for all $u \in [f_{n/2},f_{n/2+1}]$ we have $0 \in J'(u)$.
 When $n$ is odd, we have optimality only for $u = f_{(n+1)/2}$.
 
-```{glue:figure} median_example
-:figwidth: 500px
-:name: "median_example"
+```{figure} #median_example-cell
+:width: 500px
+:label: median_example
 
 Subgradient of $J$ for $f=(1,2,3,4)$ and $f=(1,2,3,4,5)$.
 
@@ -324,13 +334,13 @@ Subgradient of $J$ for $f=(1,2,3,4)$ and $f=(1,2,3,4,5)$.
 ````
 
 ```{code-cell}
+:label: median_example-cell
 :tags: [hide-cell]
 
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib as mpl
 mpl.rcParams['figure.dpi'] = 300
-from myst_nb import glue
 
 #
 f1 = np.array([1,2,3,4])
@@ -366,8 +376,8 @@ ax[1].set_ylim([-5,5])
 ax[1].set_xlabel(r'$u$')
 ax[1].set_aspect(.5)
 ax[1].set_title(r'$f = (1,2,3,4,5)$')
+plt.show()
 
-glue("median_example",fig)
 ```
 
 ### Subgradient descent
@@ -699,7 +709,7 @@ with $\eta^{(k)} = t u^{(k)} + (1-t)u^*$ for some $t \in [0,1]$. We then get
 $$\|u^{(k+1)} - u^*\|_2 \leq \|I - \alpha J''(\eta^{(k)})\|_2 \|u^{(k)} - u^*\|_2.$$
 
 For linear convergence we need $\|I - \alpha J''(\eta^{(k)})\|_2 < 1$. We use that $\|A\|_2 = \sigma_{\max}(A)$. (cf. [Matrix norms](https://en.wikipedia.org/wiki/Matrix_norm#Special_cases))
-Since the eigenvalues of $\J''$ are bounded by $L$ we need $0 < \alpha < 2/L$ to ensure this.
+Since the eigenvalues of $J''$ are bounded by $L$ we need $0 < \alpha < 2/L$ to ensure this.
 ```
 
 * Determine the value of $\alpha$ for which the iteration converges fastest.
@@ -833,6 +843,7 @@ for i in range(n):
 
 plt.contour(xx1,xx2,fs,levels=200)
 plt.plot(xs[0],xs[1],'*')
+plt.show()
 ```
 
 ```{code-cell} ipython3
@@ -848,6 +859,7 @@ for i in range(n):
 
 plt.contour(xx1,xx2,(e1>0)*(e2>0),levels=50)
 plt.plot(xs[0],xs[1],'*')
+plt.show()
 
 ```
 
@@ -897,6 +909,7 @@ ax[0].contour(xx1,xx2,fs,levels=50)
 ax[0].plot(1,1,'*')
 ax[0].plot(x[:,0],x[:,1],'*')
 ax[1].semilogy(k,np.linalg.norm(x - xs,axis=1),k,(.99993)**k,'k--')
+plt.show()
 ```
 
 ### Subdifferentials
@@ -1040,22 +1053,22 @@ $$\nu_{k+1}= \nu_k + \rho \left(Du_{k+1} - v_{k+1}\right).$$
 
 * Below we see results for both methods using $\lambda = 5\cdot 10^{-3}$, $\alpha = 1/\|D\|^2$, $\rho = 1$. Both methods give comparable results and exhibit very similar convergence behaviour.
 
-```{glue:figure} TV_exercise
-:figwidth: 500px
-:name: "TV_exercise"
+```{figure} #TV_exercise-cell
+:width: 500px
+:label: TV_exercise
 
 Results for TV denoising using the proximal gradient method and ADMM.
 ```
 ````
 
 ```{code-cell} ipython3
+:label: TV_exercise-cell
 :tags: [hide-cell]
 
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib as mpl
 mpl.rcParams['figure.dpi'] = 300
-from myst_nb import glue
 
 def prox_grad(f,lmbda,D,alpha,niter):
     nu = np.zeros(D.shape[0])
@@ -1140,7 +1153,6 @@ ax[1,1].set_xlabel('iteration')
 
 fig.tight_layout()
 
-glue("TV_exercise",fig)
 ```
 
 

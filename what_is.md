@@ -9,6 +9,16 @@ kernelspec:
   display_name: Python 3
   language: python
   name: python3
+numbering:
+  title:
+    enabled: true
+    enumerator: "1"
+  figure:
+    enumerator: "1.%s"
+  equation:
+    enumerator: "1.%s"
+  table:
+    enumerator: "1.%s"
 ---
 
 # What is an inverse problem
@@ -76,7 +86,7 @@ astro_blur = conv2(astro, psf, 'same')
 astro_blur += (np.random.poisson(lam=25, size=astro.shape) - 10) / 255.
 
 # Restore Image using Richardson-Lucy algorithm
-astro_restored = restoration.richardson_lucy(astro_blur, psf, iterations=10)
+astro_restored = restoration.richardson_lucy(astro_blur, psf, num_iter=10)
 
 # plot results
 fig, ax = plt.subplots(nrows=1, ncols=3, figsize=(8, 5))
@@ -126,7 +136,7 @@ astro_defect = astro[0:200, 0:200].copy()
 astro_defect[np.where(mask)] = 0
 
 # inpaint
-astro_inpainted = inpaint.inpaint_biharmonic(astro_defect, mask, multichannel=False)
+astro_inpainted = inpaint.inpaint_biharmonic(astro_defect, mask)
 
 # plot results
 fig, ax = plt.subplots(nrows=1, ncols=3, figsize=(8, 5))
@@ -168,7 +178,7 @@ with $\xi \in \mathbb{S}^{d-1}$ a direction on the unit sphere and $s \in \mathb
 
 An example of an image and its corresponding sinogram are shown in figure {numref}`walnut`. It is clear that the sinogram itself is not directly suited for interpretation and we have to solve the inverse problem to get a useful image.
 
-```{figure} ./images/what_is/walnut.png
+```{figure} ./images/what_is/Walnut.png
 ---
 height: 150px
 name: walnut
@@ -359,9 +369,9 @@ $$
 
 allows us to compute the inverse. Indeed, given $f = K\overline{u}$ with $\overline{u} = (1,2)$ we have $f = (3,6)$. Applying the inverse of $\widetilde{K}$ we get $\widetilde{u} \approx (1,2)$. The corresponding equations are visualized in {numref}`matrix_inversion`.
 
-```{glue:figure} matrix_inversion
-:figwidth: 300px
-:name: "matrix_inversion"
+```{figure} #matrix_inversion-cell
+:width: 300px
+:label: matrix_inversion
 
 Original and regularized equations. We see that the regularized equations have a unique solution, but this solution is slightly biased towards the origin.
 ```
@@ -369,13 +379,13 @@ Original and regularized equations. We see that the regularized equations have a
 ````
 
 ```{code-cell} ipython3
+:label: matrix_inversion-cell
 :tags: [hide-cell]
 
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib as mpl
 mpl.rcParams['figure.dpi'] = 300
-from myst_nb import glue
 
 u1 = np.linspace(0,5,100)
 u2 = np.linspace(0,5,100)
@@ -395,7 +405,6 @@ ax.set_ylim([1.5,2.5])
 ax.set_aspect(1)
 ax.legend()
 plt.show()
-glue("matrix_inversion", fig, display=False)
 ```
 
 ### Variational methods
@@ -431,20 +440,20 @@ $$
 
 For $\alpha$ large, this functional has a global minimum around $u = 0$, while for $\alpha$ small, it still has multiple minima. However, for suitable $\alpha$, we have a global minimum at $u \approx 0.1$ and minimzing the regularized problem yields (an approximation of) the smaller solution, as illustrated in {numref}`quadratic`.
 
-```{glue:figure} quadratic
-:figwidth: 300px
-:name: "quadratic"
+```{figure} #quadratic-cell
+:width: 300px
+:label: quadratic
 
 Original quadratic equation and functional to be minimized. We see that minimizing the functional picks out one of the two solutions.
 ```
 ````
 
 ```{code-cell} ipython3
+:label: quadratic-cell
 :tags: [hide-cell]
 
 import numpy as np
 import matplotlib.pyplot as plt
-from myst_nb import glue
 
 u = np.linspace(0,5,100)
 
@@ -465,7 +474,6 @@ ax.set_ylim([-0.25,.25])
 ax.set_aspect(3)
 ax.legend()
 plt.show()
-glue("quadratic", fig, display=False)
 ```
 
 ## Excercises

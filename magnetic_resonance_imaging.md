@@ -9,6 +9,16 @@ kernelspec:
   display_name: Python 3
   language: python
   name: python3
+numbering:
+  title:
+    enabled: true
+    enumerator: "10"
+  figure:
+    enumerator: "10.%s"
+  equation:
+    enumerator: "10.%s"
+  table:
+    enumerator: "10.%s"
 ---
 
 # Magnetic Resonance Imaging
@@ -160,11 +170,6 @@ generate the same signal amplitude, which means they cannot be
 differentiated at all.
 
 +++
-````{panels}
-:container: container-fluid
-:column: col-lg-6 col-md-6 col-sm-6 col-xs-12
-:card: shadow-none border-0
-
 ```{figure} images/magnetic_resonance_imaging/transient.png
 :height: 150px
 :name: transient
@@ -172,16 +177,12 @@ differentiated at all.
 Transient states behavior of $m_x$ for different tissue types. In these simulations, $m_y$ = 0.
 ```
 
----
-
 ```{figure} images/magnetic_resonance_imaging/steady.png
 :height: 150px
 :name: steady
 
 Steady states of $m_x$ as a function of the experimental setting $\gamma b_y$ for three different tissue types.
 ```
-
-````
 +++
 
 To better illustrate this point, I simulated the transverse
@@ -191,7 +192,7 @@ magnetization for a 2D object made of these three tissue types. See {numref}`con
 :height: 150px
 :name: contrast
 
-Contrast obtained for dierent experimental settings in a 2D object.
+Contrast obtained for different experimental settings in a 2D object.
 ```
 
 Tuning the scanner parameter $b_y$ to different levels results in
@@ -325,7 +326,7 @@ image of size $L\times L$ and a desired resolution $\Delta_s$ in both
 directions, samples in $k$-space should be acquired at distance $1/L$
 over the interval $[-1/\Delta_s, + 1/\Delta_s]$. See {numref}`nyquistMRI`.
 
-```{figure} images/magnetic_resonance_imaging/nyquistMRI.png
+```{figure} images/magnetic_resonance_imaging/nyquistMRI.PNG
 :height: 250px
 :name: nyquistMRI
 
