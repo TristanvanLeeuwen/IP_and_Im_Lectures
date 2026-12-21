@@ -279,6 +279,7 @@ ax[2].set_xlim([-2,2])
 ax[2].set_ylim([-1,3])
 ax[2].set_aspect(1)
 ax[2].set_xlabel(r'$u$')
+plt.show()
 
 ```
 
@@ -375,6 +376,7 @@ ax[1].set_ylim([-5,5])
 ax[1].set_xlabel(r'$u$')
 ax[1].set_aspect(.5)
 ax[1].set_title(r'$f = (1,2,3,4,5)$')
+plt.show()
 
 ```
 
@@ -841,6 +843,7 @@ for i in range(n):
 
 plt.contour(xx1,xx2,fs,levels=200)
 plt.plot(xs[0],xs[1],'*')
+plt.show()
 ```
 
 ```{code-cell} ipython3
@@ -856,6 +859,7 @@ for i in range(n):
 
 plt.contour(xx1,xx2,(e1>0)*(e2>0),levels=50)
 plt.plot(xs[0],xs[1],'*')
+plt.show()
 
 ```
 
@@ -905,6 +909,7 @@ ax[0].contour(xx1,xx2,fs,levels=50)
 ax[0].plot(1,1,'*')
 ax[0].plot(x[:,0],x[:,1],'*')
 ax[1].semilogy(k,np.linalg.norm(x - xs,axis=1),k,(.99993)**k,'k--')
+plt.show()
 ```
 
 ### Subdifferentials

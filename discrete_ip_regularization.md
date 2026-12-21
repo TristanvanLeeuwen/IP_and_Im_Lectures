@@ -276,6 +276,7 @@ ax.set_xlabel(r'$i$')
 ax.set_ylim([1e-6,2])
 ax.set_xlim([0,n])
 ax.legend()
+plt.show()
 
 ```
 
@@ -468,6 +469,7 @@ ax.set_ylabel(r'error')
 ax.set_xlim([1,n])
 ax.set_ylim([0,5])
 ax.legend()
+plt.show()
 
 ```
 

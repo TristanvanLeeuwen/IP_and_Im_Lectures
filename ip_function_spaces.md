@@ -906,6 +906,7 @@ plt.loglog(delta,error2,label=r'$\alpha(\delta) = 20\delta^{1/8}$')
 plt.xlabel(r'$\delta$')
 plt.ylabel(r'relative error')
 plt.legend()
+plt.show()
 ```
 
 ## Assignments
