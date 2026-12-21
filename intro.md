@@ -1,19 +1,7 @@
 # Welcome to Inverse Problems and Imaging
 
 ```{note}
-This is version 1 of the lecture notes.
-
-<script type="text/javascript">
-function lastModified() {
-    var modiDate = new Date(document.lastModified);
-    var showAs = modiDate.getDate() + "-" + (modiDate.getMonth() + 1) + "-" + modiDate.getFullYear();
-    return showAs
-}
-document.writeln("<div style='font-size: 14px;'>");
-document.write("Last updated on " + lastModified());
-document.writeln("</div>");
-</script>
-
+This is version 2 of the lecture notes.
 ```
 
 In these lectures we introduce basic concepts related to inverse problems and visit various viewpoints on inverse problems. The main recurring themes are
