@@ -15,7 +15,7 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done · `[?]` needs a decision.
   (c) PyTorch cells that are not executed, or that load pretrained weights.
   Proposal: (a) for the main text, (c) for an optional deep-learning example/assignment.
 - [?] **D4 – Appendix files.** `linear_algebra.md`, `functional_analysis.md`, `statistics.md` and `fourier_sampling.md` are written but not in the TOC, and `convex_analysis.md` and `variational_analysis.md` are near-empty stubs. Add them as an *Appendix* part, or delete them?
-- [?] **D5 – Deployment.** Keep the manual `make website` (ghp-import), or add a GitHub Action that builds and deploys on push to `master`?
+- [x] **D5 – Deployment.** Decided: a GitHub Action (`.github/workflows/deploy.yml`) builds the site and deploys it to the `gh-pages` branch on every push to `master`; it stops if the build reports errors. `make website` remains available for manual deploys.
 
 ---
 
@@ -38,7 +38,6 @@ Merged into `master` and deployed. Conda env `jb2` (JB 2.2.0); config in `myst.y
 - [ ] The image pairs in tomography (spectrum/hand) and MRI (transient/steady) are separate figures because the LaTeX export supports neither `{grid}` nor sub-figures. On the website they are stacked instead of side by side.
 - [ ] Check the logo and the dropdown answers in the browser.
 - [ ] Old page URLs (`intro.html`, `what_is.html`, …) return 404. Consider redirect pages to the new URLs (`/`, `/what-is/`, …), added during `make website`.
-- [ ] Optional: a GitHub Action for build + deploy (D5).
 
 ## Phase 1 – New lecture: Machine learning for imaging (`machine_learning.md`)
 

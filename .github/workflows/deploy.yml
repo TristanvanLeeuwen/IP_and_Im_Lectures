@@ -1,0 +1,50 @@
+# Build the book with Jupyter Book 2 and deploy it to GitHub Pages (gh-pages branch)
+# on every push to master. Same steps as `make website`.
+name: Deploy book
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:  # allows a manual run from the Actions tab
+
+permissions:
+  contents: write  # needed to push to the gh-pages branch
+
+concurrency:
+  group: deploy-book
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate References page
+        run: python scripts/make_references.py
+
+      - name: Build website
+        env:
+          BASE_URL: /IP_and_Im_Lectures
+        # jupyter book exits with 0 even when a code cell fails; stop if the log reports errors
+        run: |
+          jupyter book build --html --execute 2>&1 | tee build.log
+          if grep -q "⛔" build.log; then echo "Build reported errors, not deploying"; exit 1; fi
+
+      - name: Deploy to gh-pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ghp-import -n -p -f _build/html
