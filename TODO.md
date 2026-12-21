@@ -41,22 +41,18 @@ Merged into `master` and deployed. Conda env `jb2` (JB 2.2.0); config in `myst.y
 
 ## Phase 1 – New lecture: Machine learning for imaging (`machine_learning.md`)
 
-Placeholder chapter in place (chapter 7, Lecture 10 in the tour). Tristan drafts the outline; the list below is an earlier proposal to draw from. It follows the existing chapter structure: theory, code cells, exercises with dropdown answers, assignments.
+Section outline in place (chapter 7, Lecture 10 in the tour), following the flow of the course. Each section still needs its content; like the other chapters, it should get theory, code cells, exercises with dropdown answers and an assignment.
 
-- [ ] **1. Motivation.** Limits of hand-crafted regularisers (Lectures 2, 5, 7). Learning the prior, or the inverse, from data.
-- [ ] **2. Learning from data.** Supervised learning, empirical risk minimisation, generalisation. Bridge example: *learning an optimal linear (Tikhonov-type) reconstruction from training pairs*, linked to the Bayesian/Wiener estimator in Lecture 5. Numpy-only.
-- [ ] **3. Neural networks in brief.** MLPs, CNNs, U-Net. Training with SGD/Adam, connecting to Lecture 8.
-- [ ] **4. A taxonomy of learned reconstruction methods:**
-  - [ ] 4a. Post-processing / end-to-end (e.g. FBPConvNet); null-space and data-consistency networks.
-  - [ ] 4b. Learned regularisers (dictionary learning, adversarial and learned convex regularisers).
-  - [ ] 4c. Plug-and-play and RED: denoisers as priors, building on proximal methods (Lecture 8). Code example with skimage denoisers.
-  - [ ] 4d. Unrolled / learned iterative schemes (LISTA, learned gradient / primal-dual, variational networks).
-  - [ ] 4e. Generative priors: deep image prior, GAN/VAE priors, score-based and diffusion models for posterior sampling (connecting to UQ in Lecture 5).
-- [ ] **5. Theory and pitfalls.** Stability and hallucinations, convergence guarantees for PnP, distribution shift, the need for data consistency.
-- [ ] **6. Applications.** Short pointers to CT (Lecture 6) and MRI (accelerated MRI) examples.
-- [ ] **7. Exercises** (3–4, with answers in dropdowns), e.g.: learned linear reconstruction derivation; non-expansiveness of a denoiser and PnP convergence; unrolling gradient descent as a network.
-- [ ] **8. Assignment.** E.g. PnP-ADMM for CT with different denoisers, or (optional, PyTorch) training a small unrolled network on 1D deconvolution.
-- [ ] Add references to `references.bib` (Arridge–Maass–Öktem–Schönlieb 2019 *Acta Numerica*; Adler & Öktem; Jin et al. FBPConvNet; Venkatakrishnan et al. PnP; Romano et al. RED; Ulyanov et al. DIP; Song et al. score-based models; Antun et al. instabilities; Mukherjee et al. learned regularisers survey). Then run `make references`.
+- [ ] **Learned inverse:** learning the reconstruction map from training pairs.
+  - [ ] Pre- and post-processing (e.g. FBPConvNet).
+  - [ ] Fully learned reconstruction: AUTOMAP.
+- [ ] **Generative models:** learned distributions over images for uncertainty quantification (ties in to chapter 4, statistical perspective).
+- [ ] **Learned regularisers:** learning the regulariser of a variational formulation (ties in to chapter 5, variational formulations).
+- [ ] **Plug-and-play priors:** learned denoisers in place of proximal operators (ties in to chapter 6, numerical optimisation).
+- [ ] **Unrolled and learned iterative methods:** iterations of an optimisation method as a network with learned parameters (ties in to chapter 6).
+- [ ] **Exercises.**
+- [ ] **Assignments.**
+- [ ] Add references to `references.bib` (Arridge–Maass–Öktem–Schönlieb 2019 *Acta Numerica*; Adler & Öktem; Jin et al. FBPConvNet; Zhu et al. 2018 AUTOMAP; Venkatakrishnan et al. PnP; Romano et al. RED; Ulyanov et al. DIP; Song et al. score-based models; Antun et al. instabilities; Mukherjee et al. learned regularisers survey). Then run `make references`.
 - [ ] Add figures to `images/machine_learning/`.
 - [x] Added to the TOC and PDF articles in `myst.yml`, the lecture tour in `intro.md`, with a `numbering:` block (chapter 7); application chapters renumbered 8–11.
 
