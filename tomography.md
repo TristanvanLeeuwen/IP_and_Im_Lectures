@@ -12,13 +12,13 @@ kernelspec:
 numbering:
   title:
     enabled: true
-    enumerator: "8"
+    enumerator: "9"
   figure:
-    enumerator: "8.%s"
+    enumerator: "9.%s"
   equation:
-    enumerator: "8.%s"
+    enumerator: "9.%s"
   table:
-    enumerator: "8.%s"
+    enumerator: "9.%s"
 ---
 
 # Computed Tomography

@@ -12,13 +12,13 @@ kernelspec:
 numbering:
   title:
     enabled: true
-    enumerator: "9"
+    enumerator: "10"
   figure:
-    enumerator: "9.%s"
+    enumerator: "10.%s"
   equation:
-    enumerator: "9.%s"
+    enumerator: "10.%s"
   table:
-    enumerator: "9.%s"
+    enumerator: "10.%s"
 ---
 
 # Wavefield Imaging

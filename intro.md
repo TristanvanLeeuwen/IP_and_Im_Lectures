@@ -26,7 +26,7 @@ To get familiar with Python, we highly recommend [these lecture notes](https://s
 * **Lecture 7 - [Variational formulations](variational_formulations).** In this lecture we treat well-posedness and optimality conditions of variational problems arising in inverse problems.
 * **Lecture 8 - [Numerical optimisation](numerical_optimisation).** In this lecture we discuss various methods for solving variational problems.
 * **Lecture 9 - Application: [Wavefield imaging](wavefield_imaging).** In this lecture we discuss various inverse problems involving the wave equation.
-* **Lecture 10 - Recent advances.** In this final lecture we discuss some recent advances, such as Compressed Sensing or the use of Machine Learning to solve inverse problems.
+* **Lecture 10 - [Machine learning for imaging](./machine_learning).** In this final lecture we discuss the use of machine learning to solve inverse problems in imaging.
 
 ## Using the notes
 

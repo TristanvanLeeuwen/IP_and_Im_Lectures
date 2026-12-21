@@ -7,7 +7,8 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done · `[?]` needs a decision.
 
 ## Open decisions
 
-- [?] **D1 – Place of the ML lecture.** Proposal: it becomes Lecture 10 (the "Recent advances" slot the intro already promises), as `machine_learning.md` at the end of the *Lectures* part.
+- [x] **D1 – Place of the ML lecture.** Decided: `machine_learning.md` is chapter 7, the last chapter of the *Lectures* part, and Lecture 10 in the intro's tour. The application chapters are now 8–11. A placeholder is in place; Tristan drafts the outline.
+- [?] **Compressed sensing** (for later consideration). The intro used to promise it under "Recent advances" (Lecture 10). Decide whether it gets a section in the ML lecture, a place elsewhere (e.g. MRI or variational formulations), or is dropped.
 - [?] **D2 – Code in the ML lecture.** The code cells run at build time. Options:
   (a) numpy/scipy/skimage only (learned linear reconstructions, plug-and-play with classical denoisers), so the build stays light;
   (b) PyTorch with small models trained at build time (slow build, heavy dependency);
@@ -41,7 +42,7 @@ Merged into `master` and deployed. Conda env `jb2` (JB 2.2.0); config in `myst.y
 
 ## Phase 1 – New lecture: Machine learning for imaging (`machine_learning.md`)
 
-Draft outline. It follows the existing chapter structure: theory, code cells, exercises with dropdown answers, assignments.
+Placeholder chapter in place (chapter 7, Lecture 10 in the tour). Tristan drafts the outline; the list below is an earlier proposal to draw from. It follows the existing chapter structure: theory, code cells, exercises with dropdown answers, assignments.
 
 - [ ] **1. Motivation.** Limits of hand-crafted regularisers (Lectures 2, 5, 7). Learning the prior, or the inverse, from data.
 - [ ] **2. Learning from data.** Supervised learning, empirical risk minimisation, generalisation. Bridge example: *learning an optimal linear (Tikhonov-type) reconstruction from training pairs*, linked to the Bayesian/Wiener estimator in Lecture 5. Numpy-only.
@@ -58,12 +59,12 @@ Draft outline. It follows the existing chapter structure: theory, code cells, ex
 - [ ] **8. Assignment.** E.g. PnP-ADMM for CT with different denoisers, or (optional, PyTorch) training a small unrolled network on 1D deconvolution.
 - [ ] Add references to `references.bib` (Arridge–Maass–Öktem–Schönlieb 2019 *Acta Numerica*; Adler & Öktem; Jin et al. FBPConvNet; Venkatakrishnan et al. PnP; Romano et al. RED; Ulyanov et al. DIP; Song et al. score-based models; Antun et al. instabilities; Mukherjee et al. learned regularisers survey). Then run `make references`.
 - [ ] Add figures to `images/machine_learning/`.
-- [ ] Add to the TOC and PDF articles in `myst.yml` and to the lecture tour in `intro.md`; give it a `numbering:` front-matter block and renumber the chapters after it.
+- [x] Added to the TOC and PDF articles in `myst.yml`, the lecture tour in `intro.md`, with a `numbering:` block (chapter 7); application chapters renumbered 8–11.
 
 ## Phase 2 – Revising existing material
 
 ### Global / consistency
-- [ ] `intro.md`: align the lecture tour with the TOC (order differs, MRI missing) and replace the Lecture 10 placeholder.
+- [ ] `intro.md`: align the lecture tour with the TOC (order differs, MRI missing).
 - [ ] Check the book title "10 Lectures…" against the final number of chapters.
 - [ ] Add forward links to the ML lecture from relevant places: statistical perspective (learned priors), numerical optimisation (unrolling, PnP), tomography and MRI (learned reconstruction).
 - [ ] Check notation consistency across chapters (operators, norms, adjoint macro, Fourier conventions).

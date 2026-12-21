@@ -31,6 +31,8 @@ project:
           level: 0
         - file: numerical_optimisation.md
           level: 0
+        - file: machine_learning.md
+          level: 0
         - title: Applications
           level: -1
         - file: image_processing.md
@@ -57,6 +59,7 @@ project:
         - file: statistical_perspective.md
         - file: variational_formulations.md
         - file: numerical_optimisation.md
+        - file: machine_learning.md
     - title: Applications
       children:
         - file: image_processing.md

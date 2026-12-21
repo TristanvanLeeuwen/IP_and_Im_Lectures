@@ -12,13 +12,13 @@ kernelspec:
 numbering:
   title:
     enabled: true
-    enumerator: "10"
+    enumerator: "11"
   figure:
-    enumerator: "10.%s"
+    enumerator: "11.%s"
   equation:
-    enumerator: "10.%s"
+    enumerator: "11.%s"
   table:
-    enumerator: "10.%s"
+    enumerator: "11.%s"
 ---
 
 # Magnetic Resonance Imaging

@@ -12,13 +12,13 @@ kernelspec:
 numbering:
   title:
     enabled: true
-    enumerator: "7"
+    enumerator: "8"
   figure:
-    enumerator: "7.%s"
+    enumerator: "8.%s"
   equation:
-    enumerator: "7.%s"
+    enumerator: "8.%s"
   table:
-    enumerator: "7.%s"
+    enumerator: "8.%s"
 ---
 
 (image_processing)=
