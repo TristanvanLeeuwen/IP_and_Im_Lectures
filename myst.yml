@@ -1,0 +1,37 @@
+# See docs at: https://mystmd.org/guide/frontmatter
+version: 1
+project:
+  id: fdd5d4e4-9c6e-4e50-b1eb-e707137d7d9a
+  title: 10 Lectures on Inverse Problems and Imaging
+  authors:
+    - name: Tristan van Leeuwen
+    - name: Christoph Brune
+  license: CC-BY-NC-4.0
+  github: https://github.com/TristanvanLeeuwen/IP_and_Im_Lectures
+  bibliography:
+    - references.bib
+  exclude:
+    - README.md
+    - TODO.md
+    - bibliography.md
+    - _build/**
+  toc:
+    - file: intro.md
+    - title: Lectures
+      children:
+        - file: what_is.md
+        - file: discrete_ip_regularization.md
+        - file: ip_function_spaces.md
+        - file: statistical_perspective.md
+        - file: variational_formulations.md
+        - file: numerical_optimisation.md
+    - title: Applications
+      children:
+        - file: image_processing.md
+        - file: tomography.md
+        - file: wavefield_imaging.md
+        - file: magnetic_resonance_imaging.md
+site:
+  template: book-theme
+  options:
+    logo: logo.png

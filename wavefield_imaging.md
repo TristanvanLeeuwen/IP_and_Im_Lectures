@@ -402,7 +402,7 @@ w_forward = solve(q,c,dt,dx,T=T,L=L,n=2)
 theta = np.linspace(0,2*np.pi,20,endpoint=False)
 xs = 0.8*np.cos(theta)
 ys = 0.8*np.sin(theta)
-I = np.ravel_multi_index(np.array([[xs/dx + nx//2],[ys//dx + nx//2]],dtype=np.int), (nx,nx))
+I = np.ravel_multi_index(np.array([[xs/dx + nx//2],[ys//dx + nx//2]],dtype=int), (nx,nx))
 d = w_forward[I,:]
 
 # define adjoint source

@@ -157,9 +157,9 @@ Consider the following functions $J:\mathbb{R}\rightarrow \mathbb{R}$ (cf. {numr
 
 We see that $J_1$ is not bounded from below; $J_2$ is not coercive, $J_3$ is not l.s.c while $J_4$ is.
 
-```{glue:figure} functionals
-:figwidth: 500px
-:name: "functionals"
+```{figure} #functionals-cell
+:width: 500px
+:label: functionals
 
 Examples of various functions.
 ```
@@ -167,6 +167,7 @@ Examples of various functions.
 ````
 
 ```{code-cell}
+:label: functionals-cell
 :tags: ["hide-cell"]
 
 import numpy as np
@@ -174,7 +175,6 @@ import matplotlib.pyplot as plt
 import matplotlib as mpl
 mpl.rcParams['figure.dpi'] = 300
 
-from myst_nb import glue
 
 # grid
 x = np.linspace(0,5,1000)
@@ -210,7 +210,6 @@ ax[3].set_ylim([-0.5,3.5])
 ax[3].set_xlabel(r'$x$')
 ax[3].set_aspect(1)
 
-glue("functionals", fig, display=False)
 
 ```
 
@@ -478,9 +477,9 @@ $$u_{k+1} = u_k - \Delta t \left(f^\delta - u + \alpha \nabla^2 u\right),$$
 
 which is in fact a Landweber iteration applied to the corresponding objective.
 
-```{glue:figure} linear_diffusion
-:figwidth: 500px
-:name: "linear_diffusion"
+```{figure} #linear_diffusion-cell
+:width: 500px
+:label: linear_diffusion
 
 Example of denoising with linear diffusion.
 ```
@@ -488,6 +487,7 @@ Example of denoising with linear diffusion.
 ````
 
 ```{code-cell}
+:label: linear_diffusion-cell
 :tags: ["hide-cell"]
 
 import numpy as np
@@ -495,7 +495,6 @@ import matplotlib.pyplot as plt
 import matplotlib as mpl
 mpl.rcParams['figure.dpi'] = 300
 
-from myst_nb import glue
 
 from skimage import data
 from skimage.util import random_noise
@@ -546,7 +545,6 @@ ax[1].set_title('Result')
 ax[1].set_xticks([])
 ax[1].set_yticks([])
 
-glue("linear_diffusion", fig, display=False)
 
 ```
 
@@ -562,15 +560,16 @@ $$\partial_t u + u - \alpha\nabla \cdot \left(\frac{\nabla u}{1 + \epsilon^{-2}\
 
 We can interpret intuitively why this would preserve edges by looking at the diffusion coefficient. Wherever $\|\nabla u\| \ll \epsilon$ we have linear diffusion, if $\|\nabla u\| \gg \epsilon$, we hardly have any diffusion. This intuition is confirmed by considering the penalty $r(s)$, which for small $s$ behaves like $s^2$ but then flattens out and will thus not increasingly penalise larger gradients.
 
-```{glue:figure} perona_malik
-:figwidth: 500px
-:name: "perona_malik"
+```{figure} #perona_malik-cell
+:width: 500px
+:label: perona_malik
 
 Example of denoising with Perona-Malik regularisation.
 ```
 ````
 
 ```{code-cell}
+:label: perona_malik-cell
 :tags: ["hide-cell"]
 
 import numpy as np
@@ -578,7 +577,6 @@ import matplotlib.pyplot as plt
 import matplotlib as mpl
 mpl.rcParams['figure.dpi'] = 300
 
-from myst_nb import glue
 
 from skimage import data
 from skimage.util import random_noise
@@ -628,7 +626,6 @@ ax[1].imshow(u)
 ax[1].set_title('Result')
 ax[1].set_xticks([])
 ax[1].set_yticks([])
-glue("perona_malik", fig, display=False)
 
 ```
 
@@ -739,9 +736,9 @@ We do the same for $i = n-2$ and $i=n-1$.
 
 * Running the code for $\Delta x = 10^{-2}$, $\Delta t = 10^{-8}$, $\alpha = 10^{-2}$ on noisy data $f^\delta(x) = \exp(-10^2(x-1/2)^2) + \epsilon$, with $\epsilon \sim N(0,\sigma^2)$, $\sigma=10^{-01}$ gives the following result.
 
-```{glue:figure} fourth_order
-:figwidth: 600px
-:name: "fourth_order"
+```{figure} #fourth_order-cell
+:width: 600px
+:label: fourth_order
 
 Example of denoising with fourth order diffusion.
 ```
@@ -749,6 +746,7 @@ Example of denoising with fourth order diffusion.
 ````
 
 ```{code-cell}
+:label: fourth_order-cell
 :tags: ["hide-cell"]
 
 import numpy as np
@@ -757,7 +755,6 @@ import matplotlib as mpl
 mpl.rcParams['figure.dpi'] = 300
 
 from scipy.sparse import dia_matrix
-from myst_nb import glue
 
 def getD(n,h):
     e = np.ones(n)
@@ -804,7 +801,6 @@ for k in range(len(index)):
     ax[k].set_aspect(1)
 fig.tight_layout()
 
-glue("fourth_order", fig, display=False)
 
 ```
 

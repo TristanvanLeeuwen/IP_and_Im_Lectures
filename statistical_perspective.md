@@ -57,22 +57,22 @@ $$\pi_{\text{data}}(f^\delta | u) = \frac{1}{\sigma\sqrt{1+\rho^2}\sqrt{2\pi}}\e
 
 As prior, we can use statistics of rock samples {cite}`johnson1984density`. This gives a [log-normal distribution](https://en.wikipedia.org/wiki/Log-normal_distribution) with parameters $(1.5,0.4)$. The corresponding distributions are shown in figure {numref}`rock_samples`.
 
-```{glue:figure} rock_samples
-:figwidth: 500px
-:name: "rock_samples"
+```{figure} #rock_samples-cell
+:width: 500px
+:label: rock_samples
 
 Example of probability densities with $w = 2$, $v=1$, $\sigma = 0.1$.
 ```
 ````
 
 ```{code-cell}
+:label: rock_samples-cell
 :tags: ["hide-cell"]
 
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib as mpl
 mpl.rcParams['figure.dpi'] = 300
-from myst_nb import glue
 
 # parameters
 mu_prior = 1.5
@@ -100,7 +100,6 @@ ax.plot(rho,likelihood*prior/np.sum(likelihood*prior)*np.sum(prior),label='poste
 ax.set_xlabel(r'$\rho$ [g/cm^2]')
 ax.set_ylabel(r'$\pi$')
 ax.legend()
-glue("rock_samples", fig, display=False)
 ```
 
 In a way, $\pi_{\text{post}}(u | f^\delta)$ is the answer to our inverse problem. It gives us information on the likelihood of any particular $u$ *under the assumptions* we made on $f^\delta$ and $u$. In some cases, we may be able to express the mean and variance of the resulting posterior density and use those. In many cases, however, we cannot easily characterize the posterior PDF. We may, however, attempt estimate certain properties by drawing samples from the posterior distribution. Such samples can be generated for any distribution using a [Markov chain Monte Carlo (MCMC) algorithm](https://en.wikipedia.org/wiki/Markov_chain_Monte_Carlo). This is not very attractive for high-dimensional problems, however. Further discussion of such algorithms is outside the scope of this lecture.
@@ -149,15 +148,16 @@ $$\Sigma_{\text{post}} = \alpha \left(\alpha I + \Sigma\right)^{-1}\Sigma.$$
 
 When using $\mu_{\text{post}}$ as an estimate for $u$ we could interpret the diagonal elements of $\Sigma_{\text{post}}$ as variances (and hence their square-root as a standard deviation). However, we should note that this mainly gives information on the *sensitivity* of the estimate to noise, and not necessarily on the *error* between the estimate and the ground truth. Even then, we may grossly underestimate the uncertainty when $\alpha < \sigma^{2}$. One way to asses whether the assumptions are valid is to study the residuals $r_i = \mu_{\text{post}i} - f_i^\delta$. If the assumptions are valid, we expect these to be normally distributed mean zero and variance $\alpha$. Likewise, we can verify whether $\mu_{\text{post}}$ is normally distributed with mean zero and covariance $\Sigma$.
 
-```{glue:figure} gaussian_example
-:figwidth: 500px
-:name: "gaussian_example"
+```{figure} #gaussian_example-cell
+:width: 500px
+:label: gaussian_example
 
 An example with $n = 100$, $\sigma^2 = 1$, $L = 10^{-1}$ for various values of $\alpha$. The top row shows the ground truth, the estimated mean and variance. The bottom row shows the histogram of the residuals and a Normal distribution with variance $\alpha$. We can make the posterior variance arbitrarily small by taking a small value for $\alpha$. However, this is misleading at the actual reconstruction will be heavily dependent on the noise. We can judge the appropriateness of the assumptions by looking at the residuals, which should be normally distributed with variance $\alpha$. We see that only for $\alpha = 1$ the residuals have the appropriate distribution.
 ```
 ````
 
 ```{code-cell}
+:label: gaussian_example-cell
 :tags: ["hide-cell"]
 
 import numpy as np
@@ -214,7 +214,6 @@ fig.set_figwidth(10)
 fig.tight_layout()
 plt.show()
 
-glue("gaussian_example", fig, display=False)
 ```
 
 In many practical applications, however, it may not be feasible to compute all the elements of the posterior covariance matrix as it typically involves solving the normal equations. Some useful properties of the covariance matrix may nevertheless be estimated with additional computations. When the posterior is not Gaussian, it may in some cases be usefully approximated by a Gaussian. A popular approach is to approximate the posterior locally around a given MAP estimate. Another approach is to employ sampling methods locally around the MAP estimate to at least generate some uncertainty information. Such methods are the topic of much current research, but we will not go in to further details in this course.
@@ -465,6 +464,7 @@ An example of the corresponding posterior is shown below.
 ```{code-cell} ipython3
 :tags: ["hide-input"]
 
+import math
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib import rc
@@ -488,7 +488,7 @@ u1,u2 = np.meshgrid(np.linspace(0,5,100),np.linspace(0,5,100))
 
 f1 = K[0,0]*u1 + K[0,1]*u2
 f2 = K[1,0]*u1 + K[1,1]*u2
-likelihood = ((f1**f_delta[0])*np.exp(-f1)/np.math.factorial(f_delta[0]))*((f2**f_delta[1])*np.exp(-f2)/np.math.factorial(f_delta[1]))
+likelihood = ((f1**f_delta[0])*np.exp(-f1)/math.factorial(f_delta[0]))*((f2**f_delta[1])*np.exp(-f2)/math.factorial(f_delta[1]))
 
 # plot
 fig,ax = plt.subplots(1,1)
@@ -721,7 +721,6 @@ and Gaussian noise, $\epsilon$, with zero mean and variance $\sigma$. An example
 ```{code-cell} ipython3
 import numpy as np
 import matplotlib.pyplot as plt
-from myst_nb import glue
 ```
 
 ```{code-cell} ipython3
@@ -785,15 +784,16 @@ In figure {numref}`expected_error` we show the expected reconstruction error for
 * For large $\alpha$ it does not really matter which covariance matrix is used to reglarize the problem
 * For $\alpha = \sigma^2$ the error is slightly sensitive to $L$ with the smallest error being achieved at $L \approx 1$.
 
-```{glue:figure} expected_error
-:figwidth: 600px
-:name: "expected_error"
+```{figure} #expected_error-cell
+:width: 600px
+:label: expected_error
 
 Expected error as a function of $\alpha$.
 ```
 ````
 
 ```{code-cell} ipython3
+:label: expected_error-cell
 :tags: [hide-cell]
 
 # forward operator
@@ -876,5 +876,4 @@ ax[1].set_xlabel(r'$L$')
 ax[1].legend()
 
 plt.show()
-glue("expected_error",fig,display=False)
 ```

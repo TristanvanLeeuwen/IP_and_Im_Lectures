@@ -25,10 +25,7 @@ X-rays are a form of electromagnetic radiation with higher energy and therefore 
 Depending on the energy spectrum of the X-rays and the material, these different processes contribute in different proportions to the overall interaction. As X-rays are ionizing radiation, their administration to biological tissue is harmful and needs to be well justified. An overview of where X-rays fit in the EM spectrum is shown in {numref}`spectrum` Shortly after their discovery, images obtained by placing a target between an X-ray source and a photon detector such as shown Figure {numref}`xhand` were used for medical diagnosis and *projectional radiography* is still one of the most routinely applied examinations.
 
 +++
-````{panels}
-:container: container-fluid
-:column: col-lg-6 col-md-6 col-sm-6 col-xs-12
-:card: shadow-none border-0
+````{grid} 1 2 2 2
 
 ```{figure} images/tomography/EM_Spectrum3-new.jpg
 :height: 150px
@@ -36,8 +33,6 @@ Depending on the energy spectrum of the X-rays and the material, these different
 
 Overview of the electromagnetic spectrum.
 ```
-
----
 
 ```{figure} images/tomography/hand.jpg
 :height: 150px
@@ -143,7 +138,7 @@ image1[100:110,60:70] = 1.5
 image2 = np.zeros((160,160))
 image2[20:80,60:100] = 1
 
-image3 = rescale(shepp_logan_phantom(), scale=0.4, mode='reflect', multichannel=False)
+image3 = rescale(shepp_logan_phantom(), scale=0.4, mode='reflect')
 
 sinogram1 = radon(image1, theta=theta, circle = False)
 sinogram2 = radon(image2, theta=theta, circle = False)
@@ -258,19 +253,19 @@ theta1 = np.linspace(0., 180., 4, endpoint=False)
 theta2 = np.linspace(0., 180., 10, endpoint=False)
 theta3 = np.linspace(0., 180., 160, endpoint=False)
 
-image = rescale(shepp_logan_phantom(), scale=0.4, mode='reflect', multichannel=False)
+image = rescale(shepp_logan_phantom(), scale=0.4, mode='reflect')
 
 sinogram1 = radon(image, theta=theta1, circle = False)
 sinogram2 = radon(image, theta=theta2, circle = False)
 sinogram3 = radon(image, theta=theta3, circle = False)
 
-BP1 = iradon(sinogram1, theta=theta1, filter=None, circle = False)
-BP2 = iradon(sinogram2, theta=theta2, filter=None, circle = False)
-BP3 = iradon(sinogram3, theta=theta3, filter=None, circle = False)
+BP1 = iradon(sinogram1, theta=theta1, filter_name=None, circle = False)
+BP2 = iradon(sinogram2, theta=theta2, filter_name=None, circle = False)
+BP3 = iradon(sinogram3, theta=theta3, filter_name=None, circle = False)
 
-FBP1 = iradon(sinogram1, theta=theta1, filter='ramp', circle = False)
-FBP2 = iradon(sinogram2, theta=theta2, filter='ramp', circle = False)
-FBP3 = iradon(sinogram3, theta=theta3, filter='ramp', circle = False)
+FBP1 = iradon(sinogram1, theta=theta1, filter_name='ramp', circle = False)
+FBP2 = iradon(sinogram2, theta=theta2, filter_name='ramp', circle = False)
+FBP3 = iradon(sinogram3, theta=theta3, filter_name='ramp', circle = False)
 
 fig, ax = plt.subplots(2, 3, figsize=(8, 4.5), sharey=True)
 
@@ -312,14 +307,14 @@ from skimage.transform import radon, rescale, iradon
 theta = np.linspace(0., 180., 160, endpoint=False)
 sigma = 1
 
-u = rescale(shepp_logan_phantom(), scale=0.4, mode='reflect', multichannel=False)
+u = rescale(shepp_logan_phantom(), scale=0.4, mode='reflect')
 
 f = radon(u, theta=theta, circle = False)
 f_delta = f + np.random.normal(0,sigma,size=f.shape)
 
-FBP_ramp = iradon(f_delta, theta=theta, filter='ramp', circle = False)
-FBP_cosine = iradon(f_delta, theta=theta, filter='cosine', circle = False)
-FBP_hann = iradon(f_delta, theta=theta, filter='hann', circle = False)
+FBP_ramp = iradon(f_delta, theta=theta, filter_name='ramp', circle = False)
+FBP_cosine = iradon(f_delta, theta=theta, filter_name='cosine', circle = False)
+FBP_hann = iradon(f_delta, theta=theta, filter_name='hann', circle = False)
 
 
 fig, ax = plt.subplots(1, 3, figsize=(8, 4.5), sharey=True)
@@ -363,12 +358,12 @@ theta = np.linspace(0., 180., 20, endpoint=False)
 sigma = .1
 niter = 10
 
-u = rescale(shepp_logan_phantom(), scale=0.4, mode='reflect', multichannel=False)
+u = rescale(shepp_logan_phantom(), scale=0.4, mode='reflect')
 
 f = radon(u, theta=theta)
 f_delta = f + np.random.normal(0,sigma,size=f.shape)
 
-u_fbp = iradon(f_delta, theta=theta, filter='hann')
+u_fbp = iradon(f_delta, theta=theta, filter_name='hann')
 
 u_sart = np.zeros((niter,u.shape[0],u.shape[1]))
 u_sart[0] = iradon_sart(f_delta,theta=theta)
@@ -442,7 +437,7 @@ sinogram = radon(image, theta=theta, circle = False)
 sinogram_noisy = random_noise(sinogram,mode='gaussian',var=sigma,clip=False)
 
 # reconstruction, type help(iradon) for more options regarding the filter
-image_reconstructed = iradon(sinogram_noisy, theta=theta, filter='ramp', circle = False)
+image_reconstructed = iradon(sinogram_noisy, theta=theta, filter_name='ramp', circle = False)
 
 # plot
 fig, ax = plt.subplots(1,2)
@@ -466,7 +461,7 @@ plt.show()
 
 Define the Radon transform $R : L^2(\Omega) \rightarrow L^2([0,\pi) \times [-1,1])$ on the unit circle $\Omega = \{x \in \mathbb{R}^2 | \|x\|_2 \leq 1\}$ by:
 
-$$Ru(\theta,t) = \int_{-\sqrt{1-t^2}}^\sqrt{1-t^2} u(t \xi_\theta + s \eta_\theta)\mathrm{d}s,$$
+$$Ru(\theta,t) = \int_{-\sqrt{1-t^2}}^{\sqrt{1-t^2}} u(t \xi_\theta + s \eta_\theta)\mathrm{d}s,$$
 
 with $\xi_\theta = (\cos\theta,\sin\theta)$ and $\eta_\theta = (\sin\theta,-\cos\theta)$.
 

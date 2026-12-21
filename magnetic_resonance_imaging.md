@@ -160,10 +160,7 @@ generate the same signal amplitude, which means they cannot be
 differentiated at all.
 
 +++
-````{panels}
-:container: container-fluid
-:column: col-lg-6 col-md-6 col-sm-6 col-xs-12
-:card: shadow-none border-0
+````{grid} 1 2 2 2
 
 ```{figure} images/magnetic_resonance_imaging/transient.png
 :height: 150px
@@ -171,8 +168,6 @@ differentiated at all.
 
 Transient states behavior of $m_x$ for different tissue types. In these simulations, $m_y$ = 0.
 ```
-
----
 
 ```{figure} images/magnetic_resonance_imaging/steady.png
 :height: 150px
