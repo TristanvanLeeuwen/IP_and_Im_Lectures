@@ -6,3 +6,5 @@ numpy
 scipy
 matplotlib
 scikit-image
+# Deployment to GitHub Pages (make website)
+ghp-import
