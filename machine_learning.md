@@ -341,6 +341,7 @@ where $\|\cdot\|_F$ denotes the Frobenius norm. Training with noise thus approxi
 
 By [Result 2](#result-accuracy-stability), all of these come at the cost of a lower accuracy for some images. This is the learned counterpart of the bias-variance trade-off. In practice, these precautions are necessary: small perturbations of the data, specifically chosen to have a large effect, were found to cause severe artefacts in the results of several learned reconstruction methods {cite}`antun2020instabilities`.
 
+(sec-training-data)=
 ### Choosing the training data
 
 Both the null-space components and the stability of the learned inverse are thus determined to a large extent by the training data. When putting together a training set and evaluating the result, it is good to keep the following in mind.
@@ -879,16 +880,28 @@ Both proximal operators are replaced by networks, $\Gamma_{\theta_k}$ and $\Lamb
 
 ## Overview
 
-*Outline, to be written out.*
+We have seen four ways to combine inverse problems with machine learning. Each of them revisits one of the perspectives from the previous lectures: the (pseudo-)inverse, the posterior distribution, the variational formulation and the iterative method. The main differences are summarised in {numref}`overview_learned_methods`.
 
-| | What is learned | $K$ used in reconstruction | Stability | New $K$ or noise level |
+```{table} Comparison of the four approaches.
+:label: overview_learned_methods
+
+| | What is learned | $K$ used in reconstruction? | Stability | New $K$ or noise level |
 |---|---|---|---|---|
-| Learned inverse | reconstruction map | no, or only in $K_\alpha^\dagger$ | depends on training | retrain |
-| Generative model | sampling map | in training, unless amortised | posterior is stable for $\sigma>0$ | retrain (keep the prior, unless amortised) |
-| Learned regulariser | regulariser | yes | by design, if strongly convex | re-use, adjust $\alpha$ |
-| Unrolled method | parts of an iteration | yes | depends on $\ell$, $\lambda_k$ and $M$ | usually retrain |
+| Learned inverse | reconstruction map | no, or only in $K_\alpha^\dagger$ | depends on the training | train again |
+| Generative model | sampling map | no, only in training | depends on the training | train again |
+| Learned regulariser | regulariser | yes | by design, if strongly convex | replace $K$, adjust $\alpha$ |
+| Unrolled method | parts of an iteration | yes | by design, if $\ell$ and $\lambda_k$ are bounded | train again |
+```
 
-- **Common theme:** in all four, the null-space components come from the training data, for the non-amortised generative model through the prior.
+The approaches also have a lot in common.
+
+* *What we do not measure comes from the training data.* The data only determine the component of the image that is orthogonal to the null-space of $K$. The other component is supplied by the training images, either directly or through a learned regulariser or prior. The data cannot tell us whether it is correct.
+* *There is no free lunch.* By [Result 2](#result-accuracy-stability), *no* method can be both stable and accurate for images that differ substantially but have almost the same data. Learning does not remove the ill-posedness of the problem. It does allow us to make a better informed choice between accuracy and stability, for the images that we expect to see.
+* *The posterior mean has its limits.* A learned inverse and an unrolled method, when trained with the squared error, both approximate the posterior mean. If very different images fit the data, their mean may not be a plausible image. A generative model can show us the alternatives.
+
+Which approach to use depends on the application. If we have many training pairs, the measurement setup is fixed, and reconstructions need to be fast, a learned inverse or an unrolled method is a natural choice. When $K$ is known, it is usually a good idea to use it, and not to learn what we already know. If we only have images, or if the setup changes often, a learned regulariser or a denoiser is more suitable, as we can re-use it. The same holds if we need guarantees on the stability, provided that we choose a strongly convex regulariser. If the reconstruction is used to make important decisions, and we need to know how certain we can be of what we see, a generative model gives the most complete answer.
+
+In all cases, the result is only as good as the training data. The advice on [choosing the training data](#sec-training-data) therefore applies to every method in this chapter: test not only on images that resemble the training images, but also on perturbed data and on images with features that the method has never seen.
 
 ## Exercises
 

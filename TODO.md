@@ -41,7 +41,7 @@ Merged into `master` and deployed. Conda env `jb2` (JB 2.2.0); config in `myst.y
 
 ## Phase 1 – New lecture: Machine learning for imaging (`machine_learning.md`)
 
-Developed on the branch `machine-learning-chapter`. Chapter 7, lecture ten in the tour, following the flow of the course. The four main sections and all exercises are written out and need proofreading; the overview and the assignments are still outlines. `[~]` below means partly done or outlined. When everything is done, remove the "under construction" note at the top of the chapter.
+Developed on the branch `machine-learning-chapter`. Chapter 7, lecture ten in the tour, following the flow of the course. The main text and all exercises are written out and need proofreading; the assignments are still outlines. `[~]` below means partly done or outlined. When everything is done, remove the "under construction" note at the top of the chapter.
 
 - [x] **Learned inverse:** learning the reconstruction map from training pairs. Written out, with answers to its four exercises; to be proofread.
   - [x] Pre- and post-processing (e.g. FBPConvNet).
@@ -50,7 +50,7 @@ Developed on the branch `machine-learning-chapter`. Chapter 7, lecture ten in th
 - [x] **Learned regularisers:** learning the regulariser of a variational formulation (ties in to chapter 5, variational formulations). Written out, with answers to its six exercises; to be proofread.
   - [x] Plug-and-play: learned denoisers as priors, in place of proximal operators (ties in to chapter 6, numerical optimisation).
 - [x] **Unrolled and learned iterative methods:** iterations of an optimisation method as a network with learned parameters (ties in to chapter 6). Written out, with answers to its four exercises; to be proofread.
-- [~] **Overview:** closing table comparing the four approaches.
+- [x] **Overview:** closing table comparing the four approaches, common themes and when to use which. Written out; to be proofread.
 - [~] **Exercises.** 19 written, all with dropdown answers, mostly on the linear case of each section. Make a selection or group them by section.
 - [~] **Assignments.** 4 outlined, all on the deconvolution problem of chapter 2. Add starter code.
 - [ ] Add references to `references.bib` (those for all sections are done; still to do: Ulyanov et al. DIP, if we want to mention it). Then run `make references`. Check the entry for Gregor & LeCun (LISTA), and the venues of Song et al., Amos et al. and Lunz et al., which were added from memory.
