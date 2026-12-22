@@ -593,83 +593,199 @@ The maps used here are enough to illustrate the ideas, but generating realistic 
 
 ## Learned regularisers
 
-*Outline, to be written out.*
+A learned inverse combines everything in a single map: the physics, the noise level and our knowledge of the images. If one of these changes, we have to train again, and it is hard to tell from the trained network what it has learned. An alternative is to keep the variational formulation from [](./variational_formulations.md), and to learn only the regulariser $R_\theta$. The reconstruction is then given by
 
-- A learned inverse mixes everything in one map: the physics, the noise level and the image prior. If one of them changes, we have to retrain.
-- Alternative: keep the variational formulation of [](./variational_formulations.md) and learn only the regulariser $R_\theta$:
+```{math}
+:label: learned_variational
+\widetilde{u} = K_\alpha^\dagger(f^\delta) = \underset{u}{\text{argmin}}\ \textstyle{\frac{1}{2}}\|Ku - f^\delta\|_2^2 + \alpha R_\theta(u).
+```
 
-  $$\widetilde u = K_\alpha^\dagger(f^\delta) = \text{argmin}_u\ \textstyle{\frac{1}{2}}\|Ku-f^\delta\|_2^2+\alpha R_\theta(u).$$
-
-- Each ingredient has its own place: $K$ is the physics, $\alpha$ handles the noise level, and $R_\theta$ holds what was learned about images.
-- **Price:** each reconstruction requires solving an optimisation problem.
+Each ingredient now has its own place: $K$ represents the physics, $\alpha$ accounts for the noise level, and $R_\theta$ contains what we learned about the images. Moreover, we can use the theory from [](./variational_formulations.md) to analyse the result. The price we pay is that each reconstruction requires solving an optimisation problem. An overview of this and related approaches, with an emphasis on theoretical guarantees, is given in {cite}`mukherjee2023learned`.
 
 ### Parametrising the regulariser
 
-From most interpretable to most flexible:
+As for the learned inverse, we need to choose a parametrised family. We discuss three options, from most interpretable to most flexible.
 
-- **Learned filters:** $R_\theta(u)=\sum_i\sum_x\rho_i\big((h_i * u)(x)\big)$ with learned filters $h_i$ and potentials $\rho_i$.
-  - Finite-difference filters with $\rho=|\cdot|$ give (anisotropic) total variation.
-  - If $R_\theta$ depends only on $\nabla u$, the Euler-Lagrange equations give a learned nonlinear diffusion, as in the Perona-Malik example.
-- **Convex networks:** non-negative weights between layers and convex, non-decreasing activations make $R_\theta$ convex in $u$. Adding $\frac{\mu}{2}\|u\|_2^2$ makes it strongly convex.
-- **General networks:** more expressive, but fewer guarantees.
-- **Interpretation:** $R_\theta(u)$ can be evaluated for any image, as a score of how plausible it is. The filters can be plotted.
+**Learned filters.** Many classical regularisers penalise the output of a filter. We can generalise these to
+
+$$
+R_\theta(u) = \sum_{i}\sum_{x} \rho_i\left((h_i * u)(x)\right),
+$$
+
+where the filters $h_i$ and the functions $\rho_i$ are learned, and the second sum runs over all pixels $x$ {cite}`roth2009fields`. For finite-difference filters and $\rho_i = |\cdot|$ we retrieve (anisotropic) total variation. After training, we can plot the filters and functions to see which features are penalised.
+
+**Convex networks.** We can design a neural network such that its output is a convex function of its input. For example, take
+
+$$
+z_{1} = \varphi(A_0u + b_0), \quad z_{k+1} = \varphi(W_kz_k + A_ku + b_k), \quad R_\theta(u) = \sum_i (z_M)_i + \textstyle{\frac{\mu}{2}}\|u\|_2^2,
+$$
+
+where the elements of $W_k$ are non-negative and the activation function $\varphi$ (applied element-wise) is convex and non-decreasing, such as the ReLU {cite}`amos2017input`. You will show in the [exercises](#ex-convex-networks) that the network is indeed convex in $u$. Due to the last term, $R_\theta$ is $\mu$-strongly convex.
+
+**General networks.** Finally, we can use any network that maps an image to a number. This is the most expressive option, but as we will see it comes with fewer guarantees.
+
+In all cases, $R_\theta(u)$ can be evaluated for any image $u$. We can interpret it as a score that tells us how implausible the image is, and check whether this agrees with our own judgement.
 
 ### Guarantees from the variational formulation
 
-- **Result 5 (well-posedness):** if $R_\theta$ is finite and $\mu$-strongly convex, there is a unique minimiser for *every* $K$, $f^\delta$ and $\alpha>0$, not just those used in training. This follows from the [existence and uniqueness theorem](#thm-regularised-existence).
-- **Result 6 (stability):** under the same conditions, the [stability theorem](#thm-regularised-stability) gives
+For a strongly convex regulariser, the results from [](./variational_formulations.md) apply directly.
 
-  $$\|K_\alpha^\dagger(f)-K_\alpha^\dagger(f')\|_2\leq\frac{1}{2\sqrt{\alpha\mu}}\|f-f'\|_2.$$
+````{admonition} Results 5-7: *Guarantees for a learned regulariser*
+:class: important
+:label: result-learned-regulariser
 
-  - The bound does not depend on $K$, and for $\mu=1$ it equals the bound for Tikhonov regularisation.
-  - Stability is now built in by design, instead of depending on the training data.
-- **Result 7 (vanishing noise):** if $\alpha\to0$ and $\delta^2/\alpha\to0$ as the noise level $\delta\to0$, the [convergence theorem](#thm-regularised-convergence) shows that the reconstruction converges to
+Let $R_\theta : \mathbb{R}^n \rightarrow \mathbb{R}$ be $\mu$-strongly convex, with $\mu > 0$. Then, for *any* matrix $K \in \mathbb{R}^{m\times n}$:
 
-  $$\text{argmin}_u\ R_\theta(u)\quad\text{such that}\quad Ku=f.$$
+**Result 5 (well-posedness).** The variational problem {eq}`learned_variational` has a unique solution for every $f^\delta \in \mathbb{R}^m$ and every $\alpha > 0$.
 
-  - This generalises the pseudo-inverse, for which $R(u)=\frac12\|u\|_2^2$.
-  - The regulariser selects the null-space component, so this still comes from the training data.
-- **What the guarantees do not say:** the solution is stable, not necessarily accurate. By Result 2, stability limits the accuracy.
-- **Limits of convexity:** for the circle example with $f=0$, a strongly convex regulariser with the same symmetry as the training set again gives $(0,0)$. The non-convex $R(u)=(\|u\|_2^2-1)^2$ recovers both solutions, but uniqueness is lost.
+**Result 6 (stability).** The solution depends continuously on the data:
+
+$$
+\|K_\alpha^\dagger(f) - K_\alpha^\dagger(f')\|_2 \leq \frac{1}{2\sqrt{\alpha\mu}}\|f - f'\|_2 \quad \text{for all} \quad f,f' \in \mathbb{R}^m.
+$$
+
+**Result 7 (vanishing noise).** Let $f = K\overline{u}$ and $\|f^\delta - f\|_2 \leq \delta$. If we choose $\alpha$ such that $\alpha\rightarrow 0$ and $\delta^2/\alpha\rightarrow 0$ as $\delta\rightarrow 0$, then $K_\alpha^\dagger(f^\delta)$ converges to the solution of
+
+$$
+\min_u R_\theta(u) \quad \text{such that} \quad Ku = f.
+$$
+````
+
+```{admonition} Proof
+:class: important, dropdown
+
+A convex function that is finite on all of $\mathbb{R}^n$ is continuous, so $R_\theta$ is proper and l.s.c. Because it is also strongly convex, it is strictly convex, bounded from below and coercive. The results then follow from the theorems on [existence and uniqueness](#thm-regularised-existence), [stability](#thm-regularised-stability) and [convergence](#thm-regularised-convergence), respectively.
+```
+
+These results hold regardless of how $R_\theta$ was trained, and for any forward operator. This is a marked difference with the learned inverse, for which stability depended on the training data. Here, stability is built in by design. For $\mu = 1$, the bound is the same as for Tikhonov regularisation.
+
+Result 7 tells us which solution is selected when there are many. The pseudo-inverse picks the solution with the smallest norm; here, we get the one that is most plausible according to $R_\theta$. The null-space component is thus still determined by the training data. The difference is that we can now say in what way.
+
+The guarantees do not tell us that the solution is *accurate*. The trade-off in [Result 2](#result-accuracy-stability) holds for any reconstruction method, including this one: a stable method cannot distinguish images that have almost the same data. There is another price to pay for convexity, as the following example shows.
+
+````{admonition} Example: *The limits of convexity*
+
+We return to the [example](#example-circle) with $K = (1\;\;1)$ and training images on the unit circle. The training images are symmetric, so it is natural to have $R_\theta(-u) = R_\theta(u)$. For $f = 0$, the functional in {eq}`learned_variational` then has the same value for $u$ and $-u$. If $R_\theta$ is strongly convex, the minimiser is unique, so it has to be $(0,0)^T$. This is the mean of the two images on the circle that fit the data, just as we found for the learned inverse.
+
+With the non-convex regulariser $R(u) = (\|u\|_2^2 - 1)^2$, on the other hand, the minimisers are precisely the two images on the circle that fit the data, $\pm(1,-1)^T/\sqrt{2}$. This regulariser describes the training images well, but we have lost uniqueness. Which of the two solutions we find depends on the initial guess of the optimisation method.
+````
 
 ### Learning the regulariser
 
-| Approach | Idea | Needs | Depends on $K$ and noise? |
+It remains to choose $\theta$. We cannot simply ask that $R_\theta$ is small for the training images, as this is achieved by a regulariser that is small for *all* images. The approaches in {numref}`learning_regulariser` each deal with this in a different way.
+
+```{table} Three ways to learn a regulariser.
+:label: learning_regulariser
+
+| Approach | Idea | Training data | Depends on $K$ and noise level? |
 |---|---|---|---|
-| Bilevel | make the reconstruction match $u_j$ | pairs | yes |
-| Adversarial | low on true images, high on images with artefacts | unpaired images and data | through the artefacts |
-| Prior-based | $R_\theta\approx-\log\pi_{\text{prior}}$ | images only | no |
+| Bilevel | the reconstructions should match the training images | pairs $(u_j,f_j^\delta)$ | yes |
+| Adversarial | $R_\theta$ is small for true images and large for images with artefacts | images and data, not paired | through the artefacts |
+| Prior-based | $R_\theta \approx -\log\pi_{\text{prior}}$ | images only | no |
+```
 
-- **Bilevel learning** is the direct counterpart of the learned inverse:
+**Bilevel learning** is the direct counterpart of the learned inverse. We solve
 
-  $$\min_\theta\frac1N\sum_{j=1}^N\|\widetilde u_\theta(f_j^\delta)-u_j\|_2^2,$$
+$$
+\min_\theta \frac{1}{N}\sum_{j=1}^N\|\widetilde{u}_\theta(f_j^\delta) - u_j\|_2^2,
+$$
 
-  with $\widetilde u_\theta(f_j^\delta)$ the solution of the variational problem for data $f_j^\delta$.
-  - For smooth $R_\theta$, the gradient follows by differentiating the optimality condition $K^*(K\widetilde u-f^\delta)+\alpha\nabla R_\theta(\widetilde u)=0$.
-  - It is expensive, which motivates the section on [unrolling](#sec-unrolled).
-- **Prior-based learning** links to the [generative models](#sec-generative-models): with $\alpha=\sigma^2$, the reconstruction is the MAP estimate for the prior $\exp(-R_\theta)$, and the same $R_\theta$ can be used to sample from the posterior. One way to learn the prior is through [denoising](#sec-denoisers).
+where $\widetilde{u}_\theta(f_j^\delta)$ is the solution of {eq}`learned_variational` for data $f_j^\delta$ {cite}`kunisch2013bilevel`. The name refers to the fact that evaluating the objective requires solving another optimisation problem. To compute the gradient with respect to $\theta$, we need to know how the solution depends on $\theta$. If $R_\theta$ is sufficiently smooth, this follows from differentiating the optimality condition $K^*(K\widetilde{u} - f^\delta) + \alpha\nabla R_\theta(\widetilde{u}) = 0$, which gives
+
+$$
+\frac{\partial\widetilde{u}}{\partial\theta} = -\alpha\left(K^*K + \alpha\nabla^2R_\theta(\widetilde{u})\right)^{-1}\frac{\partial\nabla R_\theta}{\partial\theta}(\widetilde{u}).
+$$
+
+For each training pair, computing the gradient thus requires solving a variational problem and a linear system. This is expensive, and one of the motivations for the methods in the section on [unrolling](#sec-unrolled).
+
+**Adversarial learning** teaches the regulariser to tell the difference between true images and images with artefacts. Let $v_j$ be reconstructions obtained with a simple method, such as a filtered back projection. We then solve
+
+$$
+\min_\theta \frac{1}{N}\sum_{j=1}^N R_\theta(u_j) - \frac{1}{N}\sum_{j=1}^N R_\theta(v_j),
+$$
+
+with an additional penalty that controls the Lipschitz constant of $R_\theta$, since the objective could otherwise be made arbitrarily small {cite}`lunz2018adversarial`. We do not need to solve any variational problems during training, and $v_j$ does not have to be a reconstruction of $u_j$.
+
+**Prior-based learning** uses the relation with the statistical perspective. For Gaussian noise with variance $\sigma^2$, $R_\theta = -\log\pi_{\text{prior}}$ and $\alpha = \sigma^2$, the solution of {eq}`learned_variational` is the MAP estimate. We can thus learn $R_\theta$ by fitting the distribution $\pi_\theta(u) = \exp(-R_\theta(u))/Z_\theta$ to the training images. This is an attractive option, because we need neither data nor knowledge of $K$. It also provides the explicit prior that we needed to [learn to sample](#result-learning-to-sample) from the posterior. The difficulty is that the normalisation constant $Z_\theta$ depends on $\theta$, and is an integral over all possible images. We can avoid this constant by learning the *gradient* of $R_\theta$, which is the topic of the next subsection.
 
 ```{admonition} Remark: *Re-using a learned regulariser*
-For a new noise level we only need to adjust $\alpha$, for example with the parameter-choice strategies of [](./ip_function_spaces.md). For a new forward operator we replace $K$. Results 5-7 still hold in both cases, but accuracy is not guaranteed. A prior-based regulariser is the safest choice, as it was learned from images only. With bilevel (and, to a lesser extent, adversarial) learning, $R_\theta$ is mainly shaped where the training operator gave little information. A new operator with a different null-space may rely on parts of $R_\theta$ that were never properly learned.
+When the noise level changes, we only need to adjust $\alpha$, for example with one of the parameter-choice strategies from [](./ip_function_spaces.md). When the forward operator changes, we replace $K$. For a strongly convex regulariser, Results 5-7 continue to hold in both cases.
+
+This does not guarantee that the result is accurate. A prior-based regulariser is the safest choice, as it was learned from images only. With bilevel learning, and to a lesser extent with adversarial learning, $R_\theta$ is mainly trained to supply what the training operator did not measure. A new operator with a different null-space may rely on aspects of $R_\theta$ that were never properly learned.
 ```
 
 (sec-denoisers)=
 ### Denoisers as learned priors (plug-and-play)
 
-- **Training a denoiser:** this is the learned inverse with $K=I$. It needs only images, to which we add noise with variance $\tau^2$:
+Removing noise from an image is the simplest inverse problem of all, with $K = I$. Remarkably, a method that can solve this problem can be used to solve other inverse problems as well. We train a denoiser $D_\theta$ by adding noise with variance $\tau^2$ to the training images and solving
 
-  $$\min_\theta\mathbb{E}\,\|D_\theta(u+\tau\eta)-u\|_2^2, \qquad \eta\sim N(0,I).$$
+$$
+\min_\theta \mathbb{E}\,\|D_\theta(u + \tau\eta) - u\|_2^2, \quad \eta\sim N(0,I).
+$$
 
-- **Result 8 (Tweedie's formula):** the ideal denoiser gives the gradient of the log-prior, with $\pi_\tau$ the prior smoothed by the noise:
+This is the training problem of the learned inverse for $K = I$, so by [Result 1](#result-conditional-mean) the ideal denoiser returns the posterior mean. The following result shows that it also gives us access to the prior.
 
-  $$D(v)=v+\tau^2\nabla\log\pi_\tau(v).$$
+````{admonition} Result 8: *Tweedie's formula*
+:class: important
+:label: result-tweedie
 
-- So $\nabla R(v)=(v-D_\theta(v))/\tau^2$ is a learned regulariser, known only through its gradient. That is enough for the gradient-based methods of [](./numerical_optimisation.md).
-- **Plug-and-play:** alternatively, use $D_\theta$ in place of the proximal operator in the proximal gradient method or ADMM.
-- **Caveat:** this is a special case of a learned regulariser only if the denoiser comes from one. A trained network is in general not exactly a gradient or a proximal operator, so there may be no underlying $R_\theta$. Results 5-7 then do not apply, and convergence needs extra conditions on $D_\theta$, such as a bounded Lipschitz constant.
+Let $v = u + \tau\eta$ with $u\sim\pi_{\text{prior}}$ and $\eta\sim N(0,I)$, and denote the distribution of $v$ by $\pi_\tau$. The ideal denoiser $D(v) = \mathbb{E}[u\,|\,v]$ satisfies
+
+$$
+D(v) = v + \tau^2\nabla\log\pi_\tau(v).
+$$
+````
+
+```{admonition} Proof
+:class: important, dropdown
+
+The density of $v$ is given by
+
+$$
+\pi_\tau(v) = \int \pi_{\text{prior}}(u)g(v-u)\,\mathrm{d}u, \quad g(z) = (2\pi\tau^2)^{-n/2}\exp\left(-\frac{\|z\|_2^2}{2\tau^2}\right).
+$$
+
+Since $\nabla g(z) = -\tau^{-2}zg(z)$, we find
+
+$$
+\tau^2\nabla\pi_\tau(v) = \int (u - v)\pi_{\text{prior}}(u)g(v-u)\,\mathrm{d}u = \left(\mathbb{E}[u\,|\,v] - v\right)\pi_\tau(v),
+$$
+
+where we used that the density of $u$ given $v$ is $\pi_{\text{prior}}(u)g(v-u)/\pi_\tau(v)$. Dividing by $\pi_\tau(v)$ gives the desired result.
+```
+
+The distribution $\pi_\tau$ is a smoothed version of the prior, which gets closer to the prior as $\tau$ gets smaller. The history of the formula is discussed in {cite}`efron2011tweedie`. It suggests the regulariser $R = -\log\pi_\tau$, of which we only know the gradient:
+
+$$
+\nabla R(u) \approx \frac{1}{\tau^2}\left(u - D_\theta(u)\right).
+$$
+
+For the gradient-based methods from [](./numerical_optimisation.md) this is all we need. For example, gradient descent becomes
+
+$$
+u_{k+1} = u_k - \lambda\left(K^*(Ku_k - f^\delta) + \frac{\alpha}{\tau^2}\left(u_k - D_\theta(u_k)\right)\right).
+$$
+
+A closely related method is known as *regularisation by denoising* {cite}`romano2017little`.
+
+We can also use the denoiser in a different way. The proximal operator of $\tau^2R$ solves
+
+$$
+\min_u \textstyle{\frac{1}{2}}\|u - v\|_2^2 + \tau^2R(u),
+$$
+
+which is itself a variational method for denoising: it gives the MAP estimate for noise with variance $\tau^2$ and prior $\exp(-R)$. The idea of *plug-and-play* methods is to replace the proximal operator by a learned denoiser {cite}`venkatakrishnan2013plug`. The proximal gradient method then becomes
+
+$$
+u_{k+1} = D_\theta\left(u_k - \lambda K^*(Ku_k - f^\delta)\right).
+$$
+
+The same can be done with ADMM and other splitting methods.
+
+Is this still a variational method? Only if $u - D_\theta(u)$ is the gradient of some function, in the first case, or if $D_\theta$ is the proximal operator of some regulariser, in the second. A trained network in general satisfies neither of these exactly. There may then be no underlying $R_\theta$, and Results 5-7 do not apply. Even convergence of the iterations is not guaranteed without further conditions on $D_\theta$. A simple, but strong, condition is that the Lipschitz constant of $D_\theta$ is smaller than one. For $0 < \lambda \leq 2/\|K\|_2^2$ the plug-and-play iteration is then a contraction, and converges to a unique fixed point.
 
 ```{admonition} Remark: *Re-using a denoiser*
-Training involves neither $K$ nor the noise in the measurements, so the same denoiser can be used for many problems. The strength $\tau$ of the denoiser takes over (part of) the role of $\alpha$, so ideally we train it for a range of $\tau$.
+Training the denoiser involves neither $K$ nor the noise in the measurements, so the same denoiser can be used for many different problems. In the plug-and-play iteration, the parameter $\alpha$ has disappeared. As $D_\theta$ replaces the proximal operator of $\lambda\alpha R$, its role is taken over by the strength of the denoiser, with $\tau^2 = \lambda\alpha$. To be able to adjust the amount of regularisation, the denoiser should therefore be trained for a range of values of $\tau$.
 ```
 
 (sec-unrolled)=
@@ -737,7 +853,7 @@ Training involves neither $K$ nor the noise in the measurements, so the same den
 
 ## Exercises
 
-*The exercises on the learned inverse and generative models are complete; the others are an outline.*
+*The exercises on the learned inverse, generative models and learned regularisers are complete; the others are an outline.*
 
 ### Linear learned inverse
 
@@ -756,6 +872,7 @@ Collect the training images and data as columns of the matrices $X = (u_1, \ldot
 $$W = XX^*K^*(KXX^*K^*)^\dagger = cK^*(cKK^*)^\dagger = K^*(KK^*)^\dagger = K^\dagger.$$
 ```
 
+(ex-null-space-components)=
 ### Null-space components
 
 We continue with the linear learned inverse for noise-free data. Let $C = \frac{1}{N}XX^*$ and let $K = U_k\Sigma_kV_k^*$ have rank $k$. Collect an orthonormal basis for the null-space of $K$ in the columns of $V_0$. Define $C_{kk} = V_k^*CV_k$ and $C_{0k} = V_0^*CV_k$, and assume that $C_{kk}$ is invertible.
@@ -868,6 +985,7 @@ Write $u - Wf^\delta = (u - m) + (m - Wf^\delta)$. Given $f^\delta$, the first p
 We do not need to know $C$: the objective only involves the training pairs. The covariance $C$ is learned implicitly.
 ```
 
+(ex-posterior-mean)=
 ### Posterior mean and the learned inverse
 
 Show that $m = Wf^\delta$, with $W$ the linear learned inverse for noisy training data from the [exercise on ill-posedness](#ex-learned-ill-posedness). What do we get for $C = I$?
@@ -919,28 +1037,110 @@ Since $\mathbb{E}|w| = \sqrt{2/\pi}$, we have $\mathbb{E}\,(b|w|-1)^2 = b^2 - 2b
 
 ### Quadratic regulariser
 
-In this and the following two exercises, take $R(u)=\frac12\langle u,Lu\rangle$ with $L$ symmetric positive definite. Show that $\widetilde u=(K^*K+\alpha L)^{-1}K^*f^\delta$. For $L=C^{-1}$, with $C$ the (invertible) covariance of the training images, and $\alpha=\sigma^2$, show that this is the linear learned inverse for noisy training data.
+In this and the following two exercises we take $R(u) = \frac12\langle u,Lu\rangle$ with $L$ symmetric positive definite.
+
+1. Show that the solution of {eq}`learned_variational` is $\widetilde{u} = (K^*K + \alpha L)^{-1}K^*f^\delta$.
+2. Let $C$ denote the (invertible) covariance matrix of the training images. Show that for $L = C^{-1}$ and $\alpha = \sigma^2$ we get the linear learned inverse for noisy training data from the [exercise on ill-posedness](#ex-learned-ill-posedness).
+
+```{admonition} Answer
+:class: hint, dropdown
+
+1. The functional is differentiable and strictly convex, so the solution is found by setting the gradient to zero: $K^*(K\widetilde{u} - f^\delta) + \alpha L\widetilde{u} = 0$. The matrix $K^*K + \alpha L$ is positive definite, and hence invertible.
+
+2. We have $(K^*K + \sigma^2C^{-1})CK^* = K^*KCK^* + \sigma^2K^* = K^*(KCK^* + \sigma^2I)$. Multiplying with the inverses from the left and the right gives
+
+$$(K^*K + \sigma^2C^{-1})^{-1}K^* = CK^*(KCK^* + \sigma^2I)^{-1} = W.$$
+```
 
 ### Re-using a quadratic regulariser
 
-1. Conclude that $L=C^{-1}$ is the right choice for *every* $K$ and $\sigma$, whereas the linear learned inverse $W$ has to be relearned.
-2. Take $C=\begin{pmatrix}1&\rho\\\rho&1\end{pmatrix}$ with $|\rho|<1$, and consider the operators $K_1=(1\;\;0)$ and $K_2=(0\;\;1)$ with noise levels $\sigma_1$ and $\sigma_2$. Compute the solution with $L=C^{-1}$ in both cases. Compare this to using the linear learned inverse for $K_1$ and $\sigma_1$ in both cases. What goes wrong if only the noise level changes, and what if the operator changes?
+1. Conclude from the previous exercise that $L = C^{-1}$ is the right choice for *every* $K$ and $\sigma$, whereas the linear learned inverse $W$ has to be relearned.
+2. Take $C = \begin{pmatrix}1&\rho\\\rho&1\end{pmatrix}$ with $|\rho| < 1$, and consider the operators $K_1 = (1\;\;0)$ and $K_2 = (0\;\;1)$ with noise levels $\sigma_1$ and $\sigma_2$. Compute the solution with $L = C^{-1}$ in both cases, with $\alpha$ adjusted to the noise level. Compare this to using the linear learned inverse for $K_1$ and $\sigma_1$ in both cases. What goes wrong if only the noise level changes, and what if the operator changes?
+
+```{admonition} Answer
+:class: hint, dropdown
+
+1. The regulariser with $L = C^{-1}$ depends on the training images only. With this choice, $K$ and $\alpha = \sigma^2$ enter through the variational problem, and for each combination we retrieve the corresponding linear learned inverse. The matrix $W$ itself depends on both $K$ and $\sigma$.
+
+2. We use the expression $\widetilde{u} = CK^*(KCK^* + \sigma^2I)^{-1}f^\delta$. For both operators, $KCK^* = 1$, so
+
+$$\widetilde{u} = \frac{f^\delta}{1 + \sigma_1^2}\begin{pmatrix}1\\\rho\end{pmatrix} \quad \text{for} \quad K_1, \qquad \widetilde{u} = \frac{f^\delta}{1 + \sigma_2^2}\begin{pmatrix}\rho\\1\end{pmatrix} \quad \text{for} \quad K_2.$$
+
+The measured pixel is slightly reduced to account for the noise, and the other pixel is predicted from it using the correlation $\rho$. The linear learned inverse returns the first expression in both cases. If only the noise level changes, the result has the right direction but is multiplied by the wrong factor. If the operator changes, the learned inverse assigns the measurement to the wrong pixel.
+```
 
 ### Null-space components of the regularised solution
 
-Let $\alpha\to0$ and show that, for $L=C^{-1}$, the null-space component is the one found for the noise-free linear learned inverse.
+Take $L = C^{-1}$ and let $\alpha\rightarrow 0$. Show that the solution converges to the noise-free linear learned inverse, $W = CK^*(KCK^*)^\dagger$, applied to the data. What does this say about the null-space component?
+
+```{admonition} Answer
+:class: hint, dropdown
+
+Let $B = KC^{1/2}$. As in the previous exercises we have
+
+$$\widetilde{u} = CK^*(KCK^* + \alpha I)^{-1}f^\delta = C^{1/2}B^*(BB^* + \alpha I)^{-1}f^\delta.$$
+
+The matrix $B^*(BB^* + \alpha I)^{-1}$ is the Tikhonov-regularised pseudo-inverse of $B$, which converges to $B^\dagger = B^*(BB^*)^\dagger$ as $\alpha\rightarrow 0$. The limit is $C^{1/2}B^*(BB^*)^\dagger f^\delta = CK^*(KCK^*)^\dagger f^\delta$.
+
+In the exercise on [null-space components](#ex-null-space-components) we saw that the null-space component of $Wf$ is predicted from the measured component by linear regression on the training images. The same thus holds for the regularised solution. This agrees with Result 7: among all solutions of $Ku = f$, we find the one for which $\langle u,C^{-1}u\rangle$ is smallest.
+```
 
 ### Stability for smooth regularisers
 
-For differentiable $R_\theta$, give a short proof of Result 6 by subtracting the optimality conditions for $f$ and $f'$.
+Let $R_\theta$ be differentiable and $\mu$-strongly convex, so that $\langle\nabla R_\theta(u) - \nabla R_\theta(u'),u-u'\rangle \geq \mu\|u-u'\|_2^2$. Give a short proof of Result 6 by subtracting the optimality conditions for data $f$ and $f'$.
+
+```{admonition} Answer
+:class: hint, dropdown
+
+Let $u$ and $u'$ be the solutions for data $f$ and $f'$, and let $d = u - u'$. Subtracting the optimality conditions gives
+
+$$K^*Kd + \alpha\left(\nabla R_\theta(u) - \nabla R_\theta(u')\right) = K^*(f - f').$$
+
+Taking the inner product with $d$ and using strong convexity, we find
+
+$$\|Kd\|_2^2 + \alpha\mu\|d\|_2^2 \leq \langle Kd,f-f'\rangle \leq \|Kd\|_2^2 + \textstyle{\frac14}\|f-f'\|_2^2,$$
+
+where the last step follows from $\|Kd - \frac12(f-f')\|_2^2 \geq 0$. Hence $\|d\|_2 \leq \frac{1}{2\sqrt{\alpha\mu}}\|f-f'\|_2$.
+```
 
 ### Denoiser for a Gaussian prior
 
-Let $u\sim N(0,C)$ with $C$ invertible. Show that the ideal denoiser is $D=C(C+\tau^2I)^{-1}$, and that it is the proximal operator of $\frac{\tau^2}{2}\langle u,C^{-1}u\rangle$. Show that Tweedie's formula gives the quadratic regulariser with $L=(C+\tau^2I)^{-1}$. What happens as $\tau\to0$?
+Let $u\sim N(0,C)$ with $C$ invertible.
 
+1. Show that the ideal denoiser is $D = C(C + \tau^2I)^{-1}$, and that it is the proximal operator of $\tau^2R$ with $R(u) = \frac12\langle u,C^{-1}u\rangle$.
+2. Show that Tweedie's formula gives a quadratic regulariser with $L = (C + \tau^2I)^{-1}$. What happens as $\tau\rightarrow 0$?
+
+```{admonition} Answer
+:class: hint, dropdown
+
+1. The ideal denoiser is the posterior mean for $K = I$ and $\sigma = \tau$. By the exercise on the [posterior mean](#ex-posterior-mean), this is $C(C + \tau^2I)^{-1}v$. The proximal operator minimises $\frac12\|u-v\|_2^2 + \frac{\tau^2}{2}\langle u,C^{-1}u\rangle$, so it is given by $(I + \tau^2C^{-1})^{-1}v = C(C + \tau^2I)^{-1}v$. The two are equal because the posterior mean and the MAP estimate coincide in the Gaussian case.
+
+2. We have
+
+$$\nabla R(v) = \frac{1}{\tau^2}\left(v - Dv\right) = \frac{1}{\tau^2}\left((C + \tau^2I) - C\right)(C + \tau^2I)^{-1}v = (C + \tau^2I)^{-1}v,$$
+
+which is the gradient of $\frac12\langle v,(C + \tau^2I)^{-1}v\rangle$. Indeed, $v = u + \tau\eta$ has covariance $C + \tau^2I$. As $\tau\rightarrow 0$ we retrieve $L = C^{-1}$.
+```
+
+(ex-convex-networks)=
 ### Convex networks
 
-Show that a network with non-negative weights between layers and convex, non-decreasing activations is a convex function of its input. Why may the weights that act directly on the input be negative?
+Consider the convex network from the section on learned regularisers.
+
+1. Show that $R_\theta$ is a convex function of $u$ if the elements of $W_k$ are non-negative and $\varphi$ is convex and non-decreasing.
+2. Why may the elements of $A_k$, which act directly on the input, be negative?
+
+```{admonition} Answer
+:class: hint, dropdown
+
+1. We use induction to show that all elements of $z_k$ are convex functions of $u$. If $g$ is convex and $\varphi$ is convex and non-decreasing, then $\varphi\circ g$ is convex, because for $t\in[0,1]$
+
+$$\varphi(g(tu + (1-t)u')) \leq \varphi(tg(u) + (1-t)g(u')) \leq t\varphi(g(u)) + (1-t)\varphi(g(u')).$$
+
+The elements of $A_0u + b_0$ are affine in $u$, and hence convex, so the elements of $z_1$ are convex. If the elements of $z_k$ are convex, then so are those of $W_kz_k + A_ku + b_k$, as these are the sum of a combination of convex functions with non-negative weights and an affine function. Hence, the elements of $z_{k+1}$ are convex. Finally, $R_\theta$ is a sum of convex functions.
+
+2. An affine function is convex, regardless of the sign of its coefficients. For $W_k$ this does not work, because $-g$ is in general not convex when $g$ is.
+```
 
 ### Early stopping
 
