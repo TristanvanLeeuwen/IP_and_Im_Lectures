@@ -11,6 +11,7 @@ numbering:
 :class: hidden
 
 {cite:t}`adler2018deep`
+{cite:t}`adler2018learned`
 {cite:t}`akiyama`
 {cite:t}`amos2017input`
 {cite:t}`ANDERSEN198481`

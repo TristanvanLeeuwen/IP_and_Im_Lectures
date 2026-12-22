@@ -798,7 +798,7 @@ Training the denoiser involves neither $K$ nor the noise in the measurements, so
 
   $$u_{k+1}=\text{prox}_{\lambda\alpha R}\big(u_k-\lambda K^*(Ku_k-f^\delta)\big).$$
 
-### From iterations to a network
+### From iterations to a trained network
 
 - **Unrolling:** stop after $M$ iterations and replace the proximal operator with a learned map:
 
@@ -807,36 +807,45 @@ Training the denoiser involves neither $K$ nor the noise in the measurements, so
 - Each iteration is a layer: a fixed linear part from the physics, followed by a learned nonlinear part.
 - **Example (LISTA):** for $\ell_1$-regularisation the proximal operator is soft thresholding, which acts as an activation function. The iteration already looks like a neural network.
 - **What to learn**, from little to much: only the step sizes $\lambda_k$, one shared $N_\theta$, or a separate $N_{\theta_k}$ for each layer.
-- **Variant:** other methods can be unrolled too, such as primal-dual methods or ADMM.
-
-### Training an unrolled method
-
-- End-to-end on pairs, with the same loss as the learned inverse. Result 1 therefore applies again: the ideal output is the posterior mean.
-- It can be seen as bilevel learning in which the lower-level problem is solved with only $M$ iterations.
-- Compared with AUTOMAP, $K$ is built in and does not have to be learned, so fewer parameters and training pairs are needed.
+- **Training:** this is a learned inverse with a special architecture, trained end-to-end on pairs with the same loss. Result 1 applies again: the ideal output is the posterior mean.
+  - *Compared with plug-and-play:* the iteration looks the same, but there the denoiser is trained separately, on images only. Here the networks are tuned to $K$, the noise level and $M$.
+  - *Compared with bilevel learning:* the lower-level problem is solved with only $M$ iterations.
+  - *Compared with AUTOMAP:* $K$ is built in and does not have to be learned, so fewer parameters and training pairs are needed.
 - **Cost:** each training step applies $K$ and $K^*$ $M$ times and stores all intermediate images.
 
-### Null-space and stability
+### Stability
 
-- **Null-space:** the data step only changes $u_k$ within the range of $K^*$. Null-space components can only come from the networks and the initial guess, so again from the training data.
-- **Result 9 (stopping early regularises):** without a network, with $u_0=0$ and a fixed step size $\lambda\leq1/\|K\|_2^2$, $M$ steps give
-
-  $$\Psi(f)=\sum_{i=1}^k r_M(\sigma_i)\langle u_i,f\rangle v_i,\qquad r_M(\sigma)=\frac{1-(1-\lambda\sigma^2)^M}{\sigma}\leq\sqrt{\lambda M},$$
-
-  where $(u_i,v_i,\sigma_i)$ is the singular system of $K$ and $k$ its rank.
-  - This is a filter as in [](./discrete_ip_regularization.md), with $1/M$ in the role of $\alpha$.
-- **Result 10 (stability):** if each $N_{\theta_k}$ has Lipschitz constant at most $\ell$, the initial guess does not depend on the data and $0\leq\lambda_k\leq2/\|K\|_2^2$, then
+- **Result 9 (stability):** if each $N_{\theta_k}$ has Lipschitz constant at most $\ell$, the initial guess does not depend on the data and $0\leq\lambda_k\leq2/\|K\|_2^2$, then
 
   $$\text{Lip}(\Psi_\theta)\leq\|K\|_2\sum_{k=0}^{M-1}\lambda_k\,\ell^{M-k}.$$
 
   - For $\ell<1$ it is bounded for any $M$, for $\ell=1$ it grows at most linearly with $M$, and for $\ell>1$ possibly exponentially.
 - **Built-in physics does not guarantee stability:** freely learned step sizes can reproduce $K^\dagger$ exactly (see the [exercise on learned step sizes](#ex-learned-step-sizes)). Result 2 applies here as well.
 
-### Is there still a variational problem?
+```{admonition} Remark: *Continuing beyond $M$ iterations*
+An unrolled method is trained to give a good result after exactly $M$ iterations. Continuing the iterations only makes sense if all layers are the same, $N_{\theta_k} = N_\theta$ and $\lambda_k = \lambda$. They converge to a fixed point
 
-- In general not: $\Psi_\theta(f^\delta)$ does not minimise a known functional, so Results 5-7 do not apply. A small residual is not guaranteed either.
-- Running more iterations than in training may make the result worse.
-- **Way back:** share the weights and iterate until convergence. If the iteration map is a contraction, there is a unique fixed point (deep equilibrium models). If $N_\theta$ is the proximal operator of $\lambda\alpha R_\theta$, this is the learned regulariser again.
+$$u = N_\theta\big(u - \lambda K^*(Ku - f^\delta)\big)$$
+
+under one of the following conditions:
+
+* $N_\theta$ has Lipschitz constant $\ell<1$ and $0<\lambda\leq2/\|K\|_2^2$. The iteration is then a contraction, with a unique fixed point that does not depend on the initial guess. Letting $M\to\infty$ in Result 9, the fixed point depends on the data with Lipschitz constant at most $\lambda\|K\|_2\,\ell/(1-\ell)$.
+* $N_\theta$ is *firmly non-expansive*, as is the proximal operator of a convex function, $0<\lambda<2/\|K\|_2^2$, and a fixed point exists. The fixed point need not be unique.
+
+Convergence does not mean that the fixed point is a good reconstruction: the training only considered iterate $M$. For this, the fixed point itself should be used in the training, as is done in *deep equilibrium models*.
+```
+
+```{admonition} Remark: *Is there still a variational problem?*
+In general not, for the same reasons as for [plug-and-play](#sec-denoisers), so Results 5-7 do not apply. If all layers are the same and $N_\theta$ is the proximal operator of $\lambda\alpha R_\theta$ for some convex $R_\theta$, the fixed points are the solutions of the variational problem, and we are back at the learned regulariser.
+```
+
+```{admonition} Remark: *Learned primal-dual*
+A powerful extension is the *learned primal-dual* method {cite}`adler2018learned`. It unrolls a primal-dual splitting method, which alternates between updates of the image $u$ and of a dual variable $h$ in the data space:
+
+$$h_{k+1} = \Gamma_{\theta_k}(h_k, Ku_k, f^\delta), \qquad u_{k+1} = \Lambda_{\theta_k}(u_k, K^*h_{k+1}).$$
+
+Both proximal operators are replaced by networks, so that the method learns to process the data *and* the image. It thus combines pre- and post-processing in a single method, with $K$ and $K^*$ connecting the two.
+```
 
 ## Overview
 
@@ -1142,10 +1151,6 @@ The elements of $A_0u + b_0$ are affine in $u$, and hence convex, so the element
 2. An affine function is convex, regardless of the sign of its coefficients. For $W_k$ this does not work, because $-g$ is in general not convex when $g$ is.
 ```
 
-### Early stopping
-
-Derive the filter $r_M$ in Result 9 and show that $r_M(\sigma)\leq\sqrt{\lambda M}$.
-
 (ex-learned-step-sizes)=
 ### Learned step sizes
 
@@ -1161,7 +1166,7 @@ Write the proximal gradient method for $\ell_1$-regularisation as a network with
 
 ### Stability of an unrolled method
 
-Prove Result 10. Hint: bound the difference between the iterates for data $f$ and $f'$ recursively.
+Prove Result 9. Hint: bound the difference between the iterates for data $f$ and $f'$ recursively.
 
 ## Assignments
 

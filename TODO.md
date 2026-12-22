@@ -51,7 +51,7 @@ Developed on the branch `machine-learning-chapter`. Detailed bullet-point outlin
   - [x] Plug-and-play: learned denoisers as priors, in place of proximal operators (ties in to chapter 6, numerical optimisation).
 - [~] **Unrolled and learned iterative methods:** iterations of an optimisation method as a network with learned parameters (ties in to chapter 6).
 - [~] **Overview:** closing table comparing the four approaches.
-- [~] **Exercises.** 20 outlined, mostly the linear case of each section. Make a selection or group them by section, and write the remaining dropdown answers (only those on unrolled methods are left).
+- [~] **Exercises.** 19 outlined, mostly the linear case of each section. Make a selection or group them by section, and write the remaining dropdown answers (only those on unrolled methods are left).
 - [~] **Assignments.** 4 outlined, all on the deconvolution problem of chapter 2. Add starter code.
 - [ ] Add references to `references.bib` (those for the first three sections are done; still to do: Ulyanov et al. DIP, if we want to mention it). Then run `make references`.
 - [ ] Add references for LISTA and deep equilibrium models.
