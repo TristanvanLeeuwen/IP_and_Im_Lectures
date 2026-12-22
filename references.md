@@ -10,6 +10,7 @@ numbering:
 :::{div}
 :class: hidden
 
+{cite:t}`adler2018deep`
 {cite:t}`akiyama`
 {cite:t}`ANDERSEN198481`
 {cite:t}`antun2020instabilities`
@@ -21,7 +22,10 @@ numbering:
 {cite:t}`hansen1990discrete`
 {cite:t}`jin2017deep`
 {cite:t}`johnson1984density`
+{cite:t}`moselhy2012bayesian`
 {cite:t}`nocedal2006numerical`
+{cite:t}`papamakarios2021normalizing`
 {cite:t}`schwab2019deep`
+{cite:t}`song2021score`
 {cite:t}`zhu2018image`
 :::

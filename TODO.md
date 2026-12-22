@@ -46,19 +46,19 @@ Developed on the branch `machine-learning-chapter`. Detailed bullet-point outlin
 - [x] **Learned inverse:** learning the reconstruction map from training pairs. Written out, with answers to its four exercises; to be proofread.
   - [x] Pre- and post-processing (e.g. FBPConvNet).
   - [x] Fully learned reconstruction: AUTOMAP.
-- [~] **Generative models:** learning to sample from the posterior for a given prior, amortised sampling from training pairs, and mode collapse and averaging, for uncertainty quantification (ties in to chapter 4, statistical perspective).
+- [x] **Generative models:** learning to sample from the posterior for a given prior, amortised sampling from training pairs, and mode collapse and averaging, for uncertainty quantification (ties in to chapter 4, statistical perspective). Written out, with answers to its five exercises; to be proofread.
 - [~] **Learned regularisers:** learning the regulariser of a variational formulation (ties in to chapter 5, variational formulations).
   - [~] Plug-and-play: learned denoisers as priors, in place of proximal operators (ties in to chapter 6, numerical optimisation).
 - [~] **Unrolled and learned iterative methods:** iterations of an optimisation method as a network with learned parameters (ties in to chapter 6).
 - [~] **Overview:** closing table comparing the four approaches.
-- [~] **Exercises.** 20 outlined, mostly the linear case of each section. Make a selection or group them by section, and write the remaining dropdown answers (the four on the learned inverse and the one on bimodal posteriors are done).
+- [~] **Exercises.** 20 outlined, mostly the linear case of each section. Make a selection or group them by section, and write the remaining dropdown answers (those on the learned inverse and generative models are done).
 - [~] **Assignments.** 4 outlined, all on the deconvolution problem of chapter 2. Add starter code.
-- [ ] Add references to `references.bib` (those for the learned inverse are done; still to do: Adler & Öktem; Venkatakrishnan et al. PnP; Romano et al. RED; Ulyanov et al. DIP; Song et al. score-based models; Mukherjee et al. learned regularisers survey). Then run `make references`.
+- [ ] Add references to `references.bib` (those for the learned inverse and generative models are done; still to do: Venkatakrishnan et al. PnP; Romano et al. RED; Ulyanov et al. DIP; Mukherjee et al. learned regularisers survey). Then run `make references`.
 - [ ] Add references for LISTA, deep equilibrium models, adversarial regularisers, input-convex networks and Tweedie's formula.
 - [ ] Figures (in code cells, or in `images/machine_learning/`):
   - [x] sparse-view tomography: FBP, post-processed FBP and ground truth (small network in numpy, trained at build time in about 10 seconds);
   - [x] ill-posed learned inverse for training images on a curve;
-  - [ ] circle example: posterior samples (both modes, collapsed onto one, and spread out in between) and posterior mean;
+  - [x] circle example: posterior samples (both modes, collapsed onto one, and spread out in between) and posterior mean;
   - [ ] one learned regulariser re-used for two operators and two noise levels, next to a learned inverse.
 - [x] Added to the TOC and PDF articles in `myst.yml`, the lecture tour in `intro.md`, with a `numbering:` block (chapter 7); application chapters renumbered 8–11.
 
