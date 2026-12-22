@@ -64,6 +64,13 @@ The first two approaches combine a classical reconstruction method with a networ
 
 An example is shown in {numref}`postprocessing`. To keep the computations light we use a very small network, with a single hidden layer. The convolution filters in the first layer are chosen at random and only the weights of the last layer are learned. The network is then linear in the learned parameters, so that {eq}`learned_inverse` is a linear least-squares problem.
 
+```{figure} #postprocessing-cell
+:width: 600px
+:label: postprocessing
+
+Post-processing of filtered back projections (FBP) from noisy data for 30 projection angles, using a small convolutional network trained on random combinations of ellipses. Top row: for an image that is similar to the training images, the network removes most of the noise and artefacts. Bottom row: small details, which do not occur in the training images, become fainter and more blurred than they were in the filtered back projection.
+```
+
 ```{code-cell} ipython3
 :label: postprocessing-cell
 :tags: [hide-cell]
@@ -155,13 +162,6 @@ fig.set_figwidth(10)
 fig.set_figheight(7)
 fig.tight_layout()
 plt.show()
-```
-
-```{figure} #postprocessing-cell
-:width: 600px
-:label: postprocessing
-
-Post-processing of filtered back projections (FBP) from noisy data for 30 projection angles, using a small convolutional network trained on random combinations of ellipses. Top row: for an image that is similar to the training images, the network removes most of the noise and artefacts. Bottom row: small details, which do not occur in the training images, become fainter and more blurred than they were in the filtered back projection.
 ```
 
 If we want to be sure that the network only fills in what was not measured, we can build this into the design. This leads to *null-space networks* {cite}`schwab2019deep`:
