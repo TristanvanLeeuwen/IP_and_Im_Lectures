@@ -43,20 +43,21 @@ Merged into `master` and deployed. Conda env `jb2` (JB 2.2.0); config in `myst.y
 
 Developed on the branch `machine-learning-chapter`. Detailed bullet-point outlines are in place for all sections, including exercises and assignments (chapter 7, Lecture 10 in the tour), following the flow of the course. `[~]` below means outlined, text still to be written. Each section still needs its content; like the other chapters, it should get theory, code cells, exercises with dropdown answers and an assignment.
 
-- [~] **Learned inverse:** learning the reconstruction map from training pairs.
-  - [~] Pre- and post-processing (e.g. FBPConvNet).
-  - [~] Fully learned reconstruction: AUTOMAP.
+- [x] **Learned inverse:** learning the reconstruction map from training pairs. Written out, with answers to its four exercises; to be proofread.
+  - [x] Pre- and post-processing (e.g. FBPConvNet).
+  - [x] Fully learned reconstruction: AUTOMAP.
 - [~] **Generative models:** learned distributions over images for uncertainty quantification (ties in to chapter 4, statistical perspective).
 - [~] **Learned regularisers:** learning the regulariser of a variational formulation (ties in to chapter 5, variational formulations).
   - [~] Plug-and-play: learned denoisers as priors, in place of proximal operators (ties in to chapter 6, numerical optimisation).
 - [~] **Unrolled and learned iterative methods:** iterations of an optimisation method as a network with learned parameters (ties in to chapter 6).
 - [~] **Overview:** closing table comparing the four approaches.
-- [~] **Exercises.** 19 outlined, mostly the linear case of each section. Make a selection or group them by section, and write the dropdown answers.
+- [~] **Exercises.** 19 outlined, mostly the linear case of each section. Make a selection or group them by section, and write the remaining dropdown answers (the four on the learned inverse are done).
 - [~] **Assignments.** 4 outlined, all on the deconvolution problem of chapter 2. Add starter code.
-- [ ] Add references to `references.bib` (Arridge–Maass–Öktem–Schönlieb 2019 *Acta Numerica*; Adler & Öktem; Jin et al. FBPConvNet; Zhu et al. 2018 AUTOMAP; Venkatakrishnan et al. PnP; Romano et al. RED; Ulyanov et al. DIP; Song et al. score-based models; Antun et al. instabilities; Mukherjee et al. learned regularisers survey). Then run `make references`.
-- [ ] Add references for null-space networks, LISTA, deep equilibrium models, adversarial regularisers, input-convex networks and Tweedie's formula.
+- [ ] Add references to `references.bib` (those for the learned inverse are done; still to do: Adler & Öktem; Venkatakrishnan et al. PnP; Romano et al. RED; Ulyanov et al. DIP; Song et al. score-based models; Mukherjee et al. learned regularisers survey). Then run `make references`.
+- [ ] Add references for LISTA, deep equilibrium models, adversarial regularisers, input-convex networks and Tweedie's formula.
 - [ ] Figures (in code cells, or in `images/machine_learning/`):
-  - [ ] sparse-view tomography: FBP, post-processed FBP and ground truth (needs a trained network, see D2);
+  - [x] sparse-view tomography: FBP, post-processed FBP and ground truth (small network in numpy, trained at build time in about 10 seconds);
+  - [x] ill-posed learned inverse for training images on a curve;
   - [ ] circle example: prior samples, posterior samples and posterior mean;
   - [ ] one learned regulariser re-used for two operators and two noise levels, next to a learned inverse.
 - [x] Added to the TOC and PDF articles in `myst.yml`, the lecture tour in `intro.md`, with a `numbering:` block (chapter 7); application chapters renumbered 8–11.

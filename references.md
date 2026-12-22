@@ -12,9 +12,16 @@ numbering:
 
 {cite:t}`akiyama`
 {cite:t}`ANDERSEN198481`
+{cite:t}`antun2020instabilities`
+{cite:t}`arridge2019solving`
 {cite:t}`Beck2017`
+{cite:t}`bishop1995training`
 {cite:t}`Dashti2017`
+{cite:t}`gottschling2025troublesome`
 {cite:t}`hansen1990discrete`
+{cite:t}`jin2017deep`
 {cite:t}`johnson1984density`
 {cite:t}`nocedal2006numerical`
+{cite:t}`schwab2019deep`
+{cite:t}`zhu2018image`
 :::

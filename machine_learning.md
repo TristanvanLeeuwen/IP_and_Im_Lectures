@@ -31,67 +31,324 @@ In this lecture we discuss how machine learning can be used to solve inverse pro
 
 ## Learned inverse
 
-*Outline, to be written out.*
+In [](./discrete_ip_regularization.md) we replaced the (possibly non-existing) inverse of $K$ by the regularised pseudo-inverse $K_\alpha^\dagger$. We *designed* this map: the singular values tell us which components of the data can be trusted, and the regularisation parameter $\alpha$ sets how much we trust them. Here, we *learn* a reconstruction map from examples instead. Given training pairs $(u_j, f_j^\delta)$ of images and corresponding noisy data, we pick a parametrised family of maps $\Psi_\theta : \mathbb{R}^m \rightarrow \mathbb{R}^n$, such as a neural network with weights $\theta$, and solve
 
-- In [](./discrete_ip_regularization.md) we replaced $K^{-1}$ by a designed map $K_\alpha^\dagger$. Here we learn the map from training pairs $(u_j, f_j^\delta)$:
+```{math}
+:label: learned_inverse
+\min_\theta \frac{1}{N}\sum_{j=1}^N \|\Psi_\theta(f_j^\delta) - u_j\|_2^2.
+```
 
-  $$\min_\theta \frac1N\sum_{j=1}^N \|\Psi_\theta(f_j^\delta) - u_j\|_2^2.$$
+After training, reconstructing an image from new data only requires evaluating $\Psi_\theta$.
 
-- Three designs, which differ in how much of the physics they keep:
+There are many ways to design $\Psi_\theta$, and they differ in how much of our knowledge of $K$ they retain. We discuss the three approaches listed in {numref}`learned_inverse_designs`. A broad overview of data-driven methods for inverse problems is given in {cite}`arridge2019solving`.
+
+```{table} Three designs for a learned reconstruction map. Here, $N_\theta$ denotes a neural network and $K_\alpha^\dagger$ a classical reconstruction method.
+:label: learned_inverse_designs
 
 | Approach | Reconstruction map | What is learned |
 |---|---|---|
-| Pre-processing | $K_\alpha^\dagger\circ N_\theta$ | correction of the data |
-| Post-processing | $N_\theta\circ K_\alpha^\dagger$ | correction of the image |
-| Fully learned | $\Psi_\theta$ | everything, including $K^\dagger$ |
+| Pre-processing | $\Psi_\theta = K_\alpha^\dagger\circ N_\theta$ | a correction of the data |
+| Post-processing | $\Psi_\theta = N_\theta\circ K_\alpha^\dagger$ | a correction of the image |
+| Fully learned | $\Psi_\theta = N_\theta$ | everything, including $K^\dagger$ |
+```
 
-- Two questions for each design: where does the null-space component of the solution come from, and is the map stable?
+For the pseudo-inverse we asked two questions: which solution does it select when $K$ has a null-space, and is the result stable? We will ask the same questions here. As we shall see, the answers depend on the training data at least as much as on the network.
 
 ### Pre- and post-processing
 
-- **Pre-processing:** denoise or complete the data, then reconstruct (e.g. filling in missing projection angles).
-  - The output stays in the range of $K_\alpha^\dagger$, so no null-space components can be added.
-  - The exception is when $N_\theta$ predicts *extra* data and we invert a more complete operator. The missing information then comes from the training data.
-- **Post-processing:** remove noise and artefacts from a classical reconstruction (e.g. FBPConvNet for sparse-view CT).
-  - The network only has to learn an image-to-image map, for which convolutional networks work well.
-  - It can add null-space components, but may also change what was measured correctly.
-- **Null-space networks:** $\Psi_\theta = (I + (I-K^\dagger K)N_\theta)\circ K_\alpha^\dagger$ adds only null-space components, so $K\Psi_\theta(f) = KK_\alpha^\dagger f$.
-- *Figure:* sparse-view tomography with FBP, post-processed FBP and ground truth.
+The first two approaches combine a classical reconstruction method with a network that corrects its input or its output.
+
+**Pre-processing** corrects the data before reconstruction, for example by removing noise or by filling in missing measurements. Because the last step is the linear map $K_\alpha^\dagger$, the result always lies in the range of $K_\alpha^\dagger$, which is orthogonal to the null-space of $K$. Pre-processing can thus improve the components of the image that we measure, but it cannot add components that we do not measure. The exception is when the network predicts *additional* data, such as missing projection angles in tomography, and we subsequently invert the corresponding, more complete, forward operator. The missing information is then supplied by the network, and hence by the training data.
+
+**Post-processing** corrects the reconstructed image. A well-known example is FBPConvNet {cite}`jin2017deep`, which applies a convolutional network to a filtered back projection from few projection angles. As the classical method has already mapped the data to an image, the network only needs to learn a map from images to images. This is a task for which convolutional networks are well-suited: many artefacts, such as noise and streaks, can be recognised locally. The network can add components in the null-space of $K$, but nothing prevents it from also changing the components that were measured correctly.
+
+An example is shown in {numref}`postprocessing`. To keep the computations light we use a very small network, with a single hidden layer. The convolution filters in the first layer are chosen at random and only the weights of the last layer are learned. The network is then linear in the learned parameters, so that {eq}`learned_inverse` is a linear least-squares problem.
+
+```{code-cell} ipython3
+:label: postprocessing-cell
+:tags: [hide-cell]
+
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib as mpl
+mpl.rcParams['figure.dpi'] = 300
+from numpy.lib.stride_tricks import sliding_window_view
+from skimage.transform import radon, iradon
+
+# set random seed
+rng = np.random.default_rng(2)
+
+# parameters
+n = 128                                      # image size
+theta = np.linspace(0,180,30,endpoint=False) # projection angles
+sigma = 0.5                                  # noise level
+w = 15                                       # filter size
+q = 1000                                     # number of filters
+N = 25                                       # number of training images
+
+# grid
+x = np.linspace(-1,1,n)
+xx,yy = np.meshgrid(x,x)
+
+def disk(c,a,phi=0):
+    """Indicator function of an ellipse with center c, semi-axes a and angle phi"""
+    x1 =  (xx - c[0])*np.cos(phi) + (yy - c[1])*np.sin(phi)
+    x2 = -(xx - c[0])*np.sin(phi) + (yy - c[1])*np.cos(phi)
+    return 1.0*((x1/a[0])**2 + (x2/a[1])**2 < 1)
+
+def random_image():
+    """Sum of random ellipses"""
+    u = np.zeros((n,n))
+    for _ in range(rng.integers(4,9)):
+        u += rng.uniform(.2,.6)*disk(rng.uniform(-.4,.4,2),rng.uniform(.1,.4,2),rng.uniform(0,np.pi))
+    return u
+
+def fbp(u):
+    """Filtered back projection of noisy data for image u"""
+    f = radon(u,theta=theta)
+    return iradon(f + sigma*rng.standard_normal(f.shape),theta=theta)
+
+def patches(v):
+    """All w x w patches of v, one for each pixel"""
+    return sliding_window_view(np.pad(v,w//2),(w,w)).reshape(-1,w*w)
+
+# first layer: random filters followed by a ReLU, the input itself and a constant
+A = rng.standard_normal((w*w,q))/w
+b = rng.uniform(-1,1,q)
+layer1 = lambda P : np.hstack([np.maximum(P@A + b,0),P,np.ones((len(P),1))])
+
+# learn last layer by solving the normal equations, using a random selection of pixels
+G = np.zeros((q+w*w+1,q+w*w+1))
+h = np.zeros(q+w*w+1)
+for j in range(N):
+    u = random_image()
+    i = rng.choice(n*n,4000,replace=False)
+    F = layer1(patches(fbp(u))[i])
+    G += F.T@F
+    h += F.T@u.ravel()[i]
+c = np.linalg.solve(G + 1e-1*np.eye(len(h)),h)
+
+network = lambda v : (layer1(patches(v))@c).reshape(n,n)
+
+# test images: one similar to the training images, one with additional small details
+u1 = 0.4*disk((0,0),(.6,.7)) + 0.4*disk((-.2,.2),(.2,.3),.5) + 0.3*disk((.25,-.2),(.15,.25),-.5)
+u2 = u1.copy()
+for k in range(5):
+    u2 += 0.3*disk((-.3+.15*k,-.55),(.025,.025)) + 0.3*disk((.1+.08*k,.35),(.025,.025))
+
+# plot
+fig,ax = plt.subplots(2,3)
+for k,u in enumerate([u1,u2]):
+    v = fbp(u)
+    for l,image in enumerate([u,v,network(v)]):
+        ax[k,l].imshow(image,vmin=0,vmax=1,cmap='gray')
+        ax[k,l].set_xticks([])
+        ax[k,l].set_yticks([])
+
+ax[0,0].set_title('ground truth')
+ax[0,1].set_title('FBP')
+ax[0,2].set_title('post-processed FBP')
+ax[0,0].set_ylabel('similar to training images')
+ax[1,0].set_ylabel('with small details')
+
+fig.set_figwidth(10)
+fig.set_figheight(7)
+fig.tight_layout()
+plt.show()
+```
+
+```{figure} #postprocessing-cell
+:width: 600px
+:label: postprocessing
+
+Post-processing of filtered back projections (FBP) from noisy data for 30 projection angles, using a small convolutional network trained on random combinations of ellipses. Top row: for an image that is similar to the training images, the network removes most of the noise and artefacts. Bottom row: small details, which do not occur in the training images, become fainter and more blurred than they were in the filtered back projection.
+```
+
+If we want to be sure that the network only fills in what was not measured, we can build this into the design. This leads to *null-space networks* {cite}`schwab2019deep`:
+
+$$
+\Psi_\theta = \left(I + (I - K^\dagger K)N_\theta\right)\circ K_\alpha^\dagger.
+$$
+
+Recall that $I - K^\dagger K$ is the orthogonal projection onto the null-space of $K$. Hence $K\Psi_\theta(f) = KK_\alpha^\dagger f$ for all $f$ and any choice of $\theta$: the network cannot change how well the reconstruction fits the data.
 
 ### Fully learned reconstruction: AUTOMAP
 
-- Architecture: fully connected layers, which take over the role of $K^\dagger$, followed by convolutional layers.
-- Attractive when $K$ is unknown or inaccurate.
-- Cost: a dense layer from data to image needs about $mn$ weights, so hundreds of millions for a $128\times128$ image. This limits the resolution and calls for a lot of training data.
-- The physics has to be learned from examples, and a change in the acquisition means retraining.
+We can also learn the complete map from data to image. An example of this approach is AUTOMAP {cite}`zhu2018image`. Its first layers are *fully connected*: every output depends on every data point. These layers take over the role of $K^\dagger$. They are followed by convolutional layers, which play the same role as in the post-processing approach.
+
+The appeal of this approach is that we do not need to know $K$. This may be useful when the forward operator is only partially known, or when a good model is too expensive to use. There is a price to pay, however:
+
+* *Size.* A fully connected layer that maps $m$ data points to $n$ pixels has $mn$ weights. For an image of $128\times 128$ pixels and equally many data points, this amounts to $2^{28} \approx 2.7 \cdot 10^8$ weights. For $512 \times 512$ pixels, this is already $256$ times as many. By contrast, the number of weights in a convolutional layer does not depend on the size of the image.
+* *Training data.* The network has to learn the physics from examples, including things we know very well, such as the Radon transform. This requires a large number of training pairs.
+* *Flexibility.* When the acquisition changes, for example because we use different projection angles, the network has to be trained again.
 
 ### What does the network learn?
 
-- **Result 1 (null-space):** the ideal minimiser of the expected loss is the conditional mean. For noise-free data it splits as
+To find out where the null-space components come from, we consider the ideal situation in which we have infinitely many training pairs and a network that can represent any map. As in [](./statistical_perspective.md), we think of $u$ as a random variable, whose distribution $\pi_{\text{prior}}$ is now the distribution of the training images. The training problem {eq}`learned_inverse` then becomes
 
-  $$\mathbb{E}[u\,|\,f] = \underbrace{K^\dagger f}_{\text{from the data}} + \underbrace{\mathbb{E}[(I-K^\dagger K)u\,|\,f]}_{\text{from the training set}}.$$
+```{math}
+:label: learned_inverse_expected
+\min_\Psi \mathbb{E}\, \|\Psi(f^\delta) - u\|_2^2,
+```
 
-- The measurements cannot confirm or refute the second term. This is the source of plausible but wrong details ("hallucinations").
-- When several images fit the data, the network returns their average, hence blurring. This motivates the section on [generative models](#sec-generative-models).
+where the expectation is taken over both $u$ and $f^\delta$.
+
+````{admonition} Result 1: *The ideal learned inverse*
+:class: important
+:label: result-conditional-mean
+
+Let $\mathbb{E}\,\|u\|_2^2 < \infty$. The solution of {eq}`learned_inverse_expected` is the *posterior mean* $\Psi(f^\delta) = \mathbb{E}[u \,|\, f^\delta]$. For noise-free data, $f = Ku$, it can be split as
+
+$$
+\Psi(f) = \underbrace{K^\dagger f}_{\text{from the data}} + \underbrace{\mathbb{E}\left[(I - K^\dagger K)u \,|\, f\right]}_{\text{from the training images}}.
+$$
+````
+
+```{admonition} Proof
+:class: important, dropdown
+
+Let $\mu(f^\delta) = \mathbb{E}[u \,|\, f^\delta]$. For fixed $f^\delta$, expanding the square gives
+
+$$
+\mathbb{E}\left[\|\Psi(f^\delta) - u\|_2^2 \,|\, f^\delta\right] = \|\Psi(f^\delta) - \mu(f^\delta)\|_2^2 + \mathbb{E}\left[\|\mu(f^\delta) - u\|_2^2 \,|\, f^\delta\right],
+$$
+
+because the cross term $2\langle \Psi(f^\delta) - \mu(f^\delta), \mu(f^\delta) - \mathbb{E}[u\,|\,f^\delta]\rangle$ vanishes. The second term does not depend on $\Psi$, so the expression is minimal for $\Psi(f^\delta) = \mu(f^\delta)$. Since this holds for every $f^\delta$, it also minimises the expectation over $f^\delta$.
+
+For noise-free data we write $u = K^\dagger K u + (I - K^\dagger K)u = K^\dagger f + (I - K^\dagger K)u$ and take the expectation conditioned on $f$.
+```
+
+The first term is familiar: it is the minimum-norm solution. The second term lies in the null-space of $K$ and is the network's best guess of what we did not measure, based on the training images with the same data. The pseudo-inverse sets this component to zero. A learned inverse gives it a non-zero value, which may well make the reconstruction look much better.
+
+It is important to realise that *the measurements can neither confirm nor refute this guess*. Whatever the second term is, it does not contribute to the residual $K\Psi(f) - f$. When the training images are representative of the image we want to reconstruct, the guess will on average be a good one. When they are not, the network may add plausible looking details that are not there, or leave out ones that are. Such errors are often called *hallucinations*.
+
+A second consequence is that the ideal learned inverse returns an *average*. If there are several, very different, images that explain the data equally well, the network does not pick one of them but returns their mean. This explains why learned reconstructions often look somewhat blurred. Moreover, we do not learn from the result that there were several possibilities. We return to this issue in the section on [generative models](#sec-generative-models).
 
 ### Stability
 
-- **Result 2 (accuracy versus stability):** if $\Psi$ has Lipschitz constant $L$, then for any two images $u, u'$ with noise-free data $f=Ku$ and $f'=Ku'$,
+The regularised pseudo-inverse is stable because we choose $r_\alpha$ such that small singular values do not lead to large amplification. For a learned inverse, we did not make such a choice explicitly. Can we expect it to be stable nevertheless? We measure stability by the *Lipschitz constant* of $\Psi$, i.e., the smallest $L$ for which
 
-  $$\|\Psi(f)-u\| + \|\Psi(f')-u'\| \geq \|u-u'\| - L\,\|K(u-u')\|.$$
+$$
+\|\Psi(f) - \Psi(f')\|_2 \leq L \|f - f'\|_2 \quad \text{for all} \quad f,f' \in \mathbb{R}^m.
+$$
 
-- If $u-u'$ lies (almost) in the null-space, $\Psi$ cannot be both accurate on the two images and stable.
-- Fitting such a pair in the training set therefore *forces* a large $L$. More training data or a larger network does not help.
-- **Example:** $K = (1\;\;1)$, for which $K^\dagger$ is perfectly stable. Take training images on the curve $u_2 = -u_1 + u_1^3$. Then $f = u_1^3$, and the learned inverse has $u_1 = f^{1/3}$, with infinite slope at $f=0$. The instability comes entirely from the training set.
-- **Post-processing:** $\text{Lip}(\Psi_\theta)\leq \text{Lip}(N_\theta)\,\|K_\alpha^\dagger\|$. The classical step is under control, but the network still has to be.
-- **Training with noise:** for small noise and a good fit, adding noise with variance $\sigma^2$ to the training data acts approximately as a penalty $\sigma^2\|\nabla \Psi_\theta\|_F^2$. This is the learned counterpart of Tikhonov regularisation.
-- In practice: small, targeted perturbations can cause large artefacts (Antun et al.).
+For a linear map this is the matrix norm. The following result shows that there is a trade-off between stability and accuracy.
+
+````{admonition} Result 2: *Accuracy versus stability*
+:class: important
+:label: result-accuracy-stability
+
+Let $\Psi : \mathbb{R}^m \rightarrow \mathbb{R}^n$ have Lipschitz constant $L$. For any two images $u, u'$ with noise-free data $f = Ku$ and $f' = Ku'$ we have
+
+$$
+\|\Psi(f) - u\|_2 + \|\Psi(f') - u'\|_2 \geq \|u - u'\|_2 - L\,\|K(u - u')\|_2.
+$$
+````
+
+The proof is left as an [exercise](#ex-accuracy-stability). Now suppose that the difference between the two images lies almost in the null-space of $K$, so that $\|K(u-u')\|_2$ is much smaller than $\|u - u'\|_2$. If $L$ is moderate, the right-hand side is approximately $\|u - u'\|_2$ and the reconstruction must be wrong for at least one of the two images. If, on the other hand, $\Psi$ is accurate for both images, then $L$ must be at least of the order of $\|u - u'\|_2/\|K(u-u')\|_2$, which is large.
+
+This holds for *any* reconstruction method, but has a particular meaning for a learned inverse. The training problem {eq}`learned_inverse` rewards accuracy on the training images, and nothing else. If the training set contains two such images and the network manages to fit both, it *has to be* unstable. A larger network or more training data does not help. More results of this kind can be found in {cite}`gottschling2025troublesome`.
+
+The following example shows that a learned inverse may even be unstable when the pseudo-inverse is perfectly stable.
+
+````{admonition} Example: *An ill-posed learned inverse*
+
+Consider the underdetermined system from [](./discrete_ip_regularization.md), with $K = (1\;\; 1)$ and pseudo-inverse $K^\dagger f = (f/2,f/2)^T$. Since $\|K^\dagger\|_2 = 1/\sqrt{2}$, there is no issue with stability.
+
+Suppose that all training images lie on the curve $u_2 = -u_1 + u_1^3$. The corresponding noise-free data are given by $f = u_1 + u_2 = u_1^3$. For each $f$ there is exactly one image on the curve that fits the data, so the ideal learned inverse is given by
+
+$$
+\Psi(f) = \left(f^{1/3}, f - f^{1/3}\right)^T.
+$$
+
+This gives a perfect reconstruction for all images on the curve. However, its derivative is unbounded at $f = 0$, so $\Psi$ is not Lipschitz continuous. The reason is that at $u = 0$ the curve is tangent to the null-space of $K$, which is spanned by $(1,-1)^T$. Nearby training images thus differ mainly by an element of the null-space. The ill-posedness is caused entirely by the choice of training images.
+
+The effect of noise in the training data is shown in {numref}`learned_inverse_curve`. By [Result 1](#result-conditional-mean), the ideal learned inverse is now the posterior mean. It is much less steep at $f = 0$, but no longer reproduces the training images exactly.
+
+```{figure} #learned_inverse_curve-cell
+:width: 600px
+:label: learned_inverse_curve
+
+The ideal learned inverse for training images on the curve $u_2 = -u_1 + u_1^3$, for various noise levels $\sigma$ in the training data. Left: the reconstructed images, together with the training images and the null-space of $K$. Right: the first component of the reconstruction as a function of the data. The larger the noise level in the training data, the smaller the slope at $f=0$.
+```
+````
+
+```{code-cell} ipython3
+:label: learned_inverse_curve-cell
+:tags: [hide-cell]
+
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib as mpl
+mpl.rcParams['figure.dpi'] = 300
+
+# training images on a curve and corresponding data
+t = np.linspace(-1.3,1.3,5001)
+u = np.stack([t,-t+t**3])
+Ku = u[0] + u[1]
+
+# ideal learned inverse: average of training images, weighted by the likelihood of the data
+def Psi(f,sigma):
+    weights = np.exp(-(f[:,None] - Ku[None,:])**2/(2*sigma**2))
+    return (u@weights.T)/np.sum(weights,axis=1)
+
+f = np.linspace(-1.5,1.5,601)
+
+# plot
+fig,ax = plt.subplots(1,2)
+
+ax[0].plot(u[0],u[1],'k',lw=3,alpha=.3,label=r'training images ($\sigma = 0$)')
+ax[0].plot([-1,1],[1,-1],'k:',label='null-space')
+ax[0].plot(f/2,f/2,'k--',label=r'$K^\dagger f$')
+ax[1].plot(f,np.cbrt(f),'k',lw=3,alpha=.3)
+ax[1].plot(f,f/2,'k--')
+for sigma in [0.05,0.2,0.5]:
+    v = Psi(f,sigma)
+    ax[0].plot(v[0],v[1],label=r'$\sigma = $'+str(sigma))
+    ax[1].plot(f,v[0])
+
+ax[0].set_xlabel(r'$u_1$')
+ax[0].set_ylabel(r'$u_2$')
+ax[0].set_aspect('equal')
+ax[1].set_xlabel(r'$f$')
+ax[1].set_ylabel(r'$\Psi_1(f)$')
+
+fig.set_figwidth(10)
+fig.tight_layout(rect=(0,.08,1,1))
+fig.legend(*ax[0].get_legend_handles_labels(),loc='lower center',ncol=6)
+plt.show()
+```
+
+There are a few ways to control the stability of a learned inverse.
+
+**Use a stable classical method.** For the post-processing approach we have
+
+$$
+\text{Lip}(\Psi_\theta) \leq \text{Lip}(N_\theta)\,\|K_\alpha^\dagger\|_2,
+$$
+
+where $\text{Lip}(\cdot)$ denotes the Lipschitz constant. The second factor is under control through $\alpha$. This does not settle the matter, as the network may still have a large Lipschitz constant, but we no longer need the network to undo the ill-posedness of $K$.
+
+**Train with noisy data.** Adding noise to the training data acts as a form of regularisation. To see this, let $f^\delta = f + \epsilon$, with $\epsilon$ having mean zero and variance $\sigma^2 I$, and approximate $\Psi_\theta(f + \epsilon) \approx \Psi_\theta(f) + \nabla \Psi_\theta(f)\epsilon$ for small noise. Taking the expectation over the noise we find
+
+$$
+\mathbb{E}_{\epsilon}\,\|\Psi_\theta(f + \epsilon) - u\|_2^2 \approx \|\Psi_\theta(f) - u\|_2^2 + \sigma^2 \|\nabla\Psi_\theta(f)\|_F^2,
+$$
+
+where $\|\cdot\|_F$ denotes the Frobenius norm. Training with noise thus approximately penalises large derivatives of $\Psi_\theta$ {cite}`bishop1995training`. (We ignored a second-order term that is also proportional to $\sigma^2$, but which is small when $\Psi_\theta(f)$ fits $u$ well.) In the linear case, this leads to Tikhonov regularisation with $\alpha = \sigma^2$, as you will show in the [exercises](#ex-learned-ill-posedness).
+
+**Penalise the Lipschitz constant.** We can also add a penalty on (an estimate of) the Lipschitz constant to the training problem, or restrict the weights such that the Lipschitz constant is bounded by design.
+
+By [Result 2](#result-accuracy-stability), all of these come at the cost of a lower accuracy for some images. This is the learned counterpart of the bias-variance trade-off. In practice, these precautions are necessary: small perturbations of the data, specifically chosen to have a large effect, were found to cause severe artefacts in the results of several learned reconstruction methods {cite}`antun2020instabilities`.
 
 ### Choosing the training data
 
-- Images: representative of the application, including the rare features that matter (e.g. pathologies).
-- Noise: at the level expected in practice.
-- Testing: look beyond the average error, using perturbed data, images from outside the training class and the residual $\|K\Psi_\theta(f)-f\|$.
+Both the null-space components and the stability of the learned inverse are thus determined to a large extent by the training data. When putting together a training set and evaluating the result, it is good to keep the following in mind.
+
+* *Images.* The training images should be representative of the application, *including* rare features that matter. If the goal is to find tumours, a training set of healthy patients is not a good choice, even if healthy patients are far more common.
+* *Noise.* The noise in the training data should have the level that we expect in practice. Too little noise leads to an unstable map, while too much noise leads to a needlessly large bias.
+* *Simulated data.* We often generate training data by applying $K$ to a set of images. The network then implicitly assumes that $K$ is exact, and may not perform well on real data if it is not.
+* *Testing.* A small average error on images that resemble the training images tells us little about either stability or hallucinations. It is therefore useful to also test on data with (worst-case) perturbations and on images with features that were not in the training set. A large residual $\|K\Psi_\theta(f^\delta) - f^\delta\|_2$ indicates that something is wrong. Remember, however, that a small residual does not guarantee that the null-space components are correct.
 
 (sec-generative-models)=
 ## Generative models
@@ -298,23 +555,81 @@ From most interpretable to most flexible:
 
 ## Exercises
 
-*Outline, to be written out.*
+*The exercises on the learned inverse are complete; the others are an outline.*
 
 ### Linear learned inverse
 
-Collect the training images and data as columns of $X$ and $Y$, and take $\Psi(f) = Wf$. Show that $W = XY^\dagger$ is the minimum-norm solution of the training problem. For noise-free data, show that $W=K^\dagger$ if $XX^*$ is a (non-zero) multiple of the identity.
+Collect the training images and data as columns of the matrices $X = (u_1, \ldots, u_N)$ and $Y = (f_1^\delta, \ldots, f_N^\delta)$, and consider a linear reconstruction map $\Psi(f) = Wf$ with $W\in\mathbb{R}^{n\times m}$.
+
+1. Show that $W = XY^\dagger$ solves the training problem {eq}`learned_inverse`, and that it is the solution with the smallest Frobenius norm.
+2. For noise-free data, show that $W=K^\dagger$ if $XX^*$ is a (non-zero) multiple of the identity.
+
+```{admonition} Answer
+:class: hint, dropdown
+
+1. The training problem is equivalent to minimising $\|WY - X\|_F^2 = \|Y^*W^* - X^*\|_F^2$. This is a separate least-squares problem with matrix $Y^*$ for each column of $W^*$. The minimum-norm solution is given by the pseudo-inverse, so $W^* = (Y^*)^\dagger X^* = (Y^\dagger)^*X^*$ and hence $W = XY^\dagger$.
+
+2. Let $XX^* = cI$ with $c > 0$ and $Y = KX$. Using $Y^\dagger = Y^*(YY^*)^\dagger$ we find
+
+$$W = XX^*K^*(KXX^*K^*)^\dagger = cK^*(cKK^*)^\dagger = K^*(KK^*)^\dagger = K^\dagger.$$
+```
 
 ### Null-space components
 
-For noise-free data, use the SVD of $K$ to split $W$ into $K^\dagger$ and a part determined by the training images.
+We continue with the linear learned inverse for noise-free data. Let $C = \frac{1}{N}XX^*$ and let $K = U_k\Sigma_kV_k^*$ have rank $k$. Collect an orthonormal basis for the null-space of $K$ in the columns of $V_0$. Define $C_{kk} = V_k^*CV_k$ and $C_{0k} = V_0^*CV_k$, and assume that $C_{kk}$ is invertible.
 
+1. Show that $W = K^\dagger + V_0C_{0k}C_{kk}^{-1}\Sigma_k^{-1}U_k^*$.
+2. Interpret the second term. When does it vanish?
+
+```{admonition} Answer
+:class: hint, dropdown
+
+1. As in the previous exercise we have $W = CK^*(KCK^*)^\dagger$. We find $KCK^* = U_k\Sigma_kC_{kk}\Sigma_kU_k^*$, so $(KCK^*)^\dagger = U_k\Sigma_k^{-1}C_{kk}^{-1}\Sigma_k^{-1}U_k^*$. Because $V_kV_k^* + V_0V_0^* = I$ we can write $CK^* = CV_k\Sigma_kU_k^* = (V_kC_{kk} + V_0C_{0k})\Sigma_kU_k^*$. Multiplying the two gives
+
+$$W = (V_k + V_0C_{0k}C_{kk}^{-1})\Sigma_k^{-1}U_k^*,$$
+
+and the first term is $K^\dagger = V_k\Sigma_k^{-1}U_k^*$.
+
+2. The second term predicts the null-space component from the measured component $V_k^*u = \Sigma_k^{-1}U_k^*f$ through *linear regression* on the training images. It is the linear counterpart of the second term in [Result 1](#result-conditional-mean). It vanishes when $C_{0k} = 0$, i.e., when the two components are uncorrelated in the training images. The training images then give us no (linear) information on the null-space.
+```
+
+(ex-learned-ill-posedness)=
 ### Ill-posedness of the learned inverse
 
-Show that rich, noise-free training data gives $\|W\|_2\geq\|K^\dagger\|_2$, and that white noise in the training data leads to Tikhonov regularisation.
+1. Under the assumptions of the previous exercise, show that $\|W\|_2\geq\|K^\dagger\|_2$. What does this say about training with noise-free data?
+2. Now add noise to the training data, $f_j^\delta = Ku_j + \epsilon_j$, with $\epsilon_j$ independent of the images, with mean zero and variance $\sigma^2I$. Show that for $N\rightarrow\infty$ we get $W = CK^*(KCK^* + \sigma^2I)^{-1}$, with $C$ now denoting the limit of $\frac{1}{N}XX^*$. Show that $C = I$ yields Tikhonov regularisation.
 
+```{admonition} Answer
+:class: hint, dropdown
+
+1. The two terms of $W$ map to orthogonal subspaces, so
+
+$$\|Wf\|_2^2 = \|K^\dagger f\|_2^2 + \|V_0C_{0k}C_{kk}^{-1}\Sigma_k^{-1}U_k^*f\|_2^2 \geq \|K^\dagger f\|_2^2$$
+
+for all $f$, and hence $\|W\|_2 \geq \|K^\dagger\|_2 = 1/\sigma_k$. A rich set of training images with noise-free data thus leads to a learned inverse that is at least as unstable as the pseudo-inverse.
+
+2. Let $E = (\epsilon_1, \ldots, \epsilon_N)$ so that $Y = KX + E$. By the law of large numbers we have $\frac{1}{N}EE^* \rightarrow \sigma^2I$ and $\frac{1}{N}XE^* \rightarrow 0$. Hence $\frac{1}{N}XY^* \rightarrow CK^*$ and $\frac{1}{N}YY^* \rightarrow KCK^* + \sigma^2I$. Since the latter is invertible, $W = XY^*(YY^*)^{-1}$ converges to the given expression.
+
+For $C = I$ we get $W = K^*(KK^* + \sigma^2I)^{-1}$. From $K^*(KK^* + \sigma^2I) = (K^*K + \sigma^2I)K^*$ it follows that this is equal to $(K^*K + \sigma^2I)^{-1}K^*$, which is Tikhonov regularisation with $\alpha = \sigma^2$.
+```
+
+(ex-accuracy-stability)=
 ### Accuracy versus stability
 
-Prove Result 2 using the triangle inequality.
+1. Prove [Result 2](#result-accuracy-stability).
+2. Let $\Psi$ be exact for two training images $u$ and $u'$ with $K(u-u') \neq 0$. Give a lower bound for its Lipschitz constant. What happens if $K(u-u') = 0$ and $u \neq u'$?
+
+```{admonition} Answer
+:class: hint, dropdown
+
+1. By the triangle inequality we have
+
+$$\|u - u'\|_2 \leq \|u - \Psi(f)\|_2 + \|\Psi(f) - \Psi(f')\|_2 + \|\Psi(f') - u'\|_2.$$
+
+The middle term is bounded by $L\|f - f'\|_2 = L\|K(u-u')\|_2$. Re-arranging gives the desired result.
+
+2. The left-hand side in Result 2 is zero, so $L \geq \|u-u'\|_2/\|K(u-u')\|_2$. If $K(u-u') = 0$ the two images have the same data, so $\Psi$ cannot be exact for both.
+```
 
 ### Linear generative model
 
