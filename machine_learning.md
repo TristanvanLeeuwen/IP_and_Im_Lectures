@@ -791,52 +791,82 @@ Training the denoiser involves neither $K$ nor the noise in the measurements, so
 (sec-unrolled)=
 ## Unrolled and learned iterative methods
 
-*Outline, to be written out.*
+A learned inverse is fast, but we do not know what happens inside the network. A learned regulariser keeps the physics and what we learned about the images apart, but we need to solve an optimisation problem for each reconstruction. In this section we look for a middle ground: we take a *fixed, small* number of iterations of an optimisation method, and learn parts of them.
 
-- A learned inverse is fast but hides the physics. A learned regulariser keeps the physics, but needs many iterations.
-- Compromise: take a *fixed, small* number of iterations and learn parts of them. The proximal gradient method of [](./numerical_optimisation.md) alternates a data step and a prior step:
+As a starting point we take the proximal gradient method from [](./numerical_optimisation.md). For the variational problem {eq}`learned_variational` with a regulariser $R$, it is given by
 
-  $$u_{k+1}=\text{prox}_{\lambda\alpha R}\big(u_k-\lambda K^*(Ku_k-f^\delta)\big).$$
+$$
+u_{k+1} = \text{prox}_{\lambda\alpha R}\left(u_k - \lambda K^*(Ku_k - f^\delta)\right).
+$$
+
+Each iteration consists of two steps. The first improves the fit to the data and uses only $K$. The second makes the image more plausible and uses only $R$.
 
 ### From iterations to a trained network
 
-- **Unrolling:** stop after $M$ iterations and replace the proximal operator with a learned map:
+We now stop after $M$ iterations, and replace the proximal operator with a network. This is called *unrolling*:
 
-  $$u_{k+1}=N_{\theta_k}\big(u_k-\lambda_kK^*(Ku_k-f^\delta)\big),\qquad \Psi_\theta(f^\delta)=u_M.$$
+```{math}
+:label: unrolled
+u_{k+1} = N_{\theta_k}\left(u_k - \lambda_kK^*(Ku_k - f^\delta)\right), \quad k = 0,\ldots,M-1, \qquad \Psi_\theta(f^\delta) = u_M.
+```
 
-- Each iteration is a layer: a fixed linear part from the physics, followed by a learned nonlinear part.
-- **Example (LISTA):** for $\ell_1$-regularisation the proximal operator is soft thresholding, which acts as an activation function. The iteration already looks like a neural network.
-- **What to learn**, from little to much: only the step sizes $\lambda_k$, one shared $N_\theta$, or a separate $N_{\theta_k}$ for each layer.
-- **Training:** this is a learned inverse with a special architecture, trained end-to-end on pairs with the same loss. Result 1 applies again: the ideal output is the posterior mean.
-  - *Compared with plug-and-play:* the iteration looks the same, but there the denoiser is trained separately, on images only. Here the networks are tuned to $K$, the noise level and $M$.
-  - *Compared with bilevel learning:* the lower-level problem is solved with only $M$ iterations.
-  - *Compared with AUTOMAP:* $K$ is built in and does not have to be learned, so fewer parameters and training pairs are needed.
-- **Cost:** each training step applies $K$ and $K^*$ $M$ times and stores all intermediate images.
+We can view the result as one large network, in which each iteration is a layer. Every layer has a linear part, which is determined by the physics, followed by a learned, nonlinear part. An overview of such methods is given in {cite}`monga2021algorithm`.
+
+````{admonition} Example: *Learning to find sparse solutions*
+
+For $\ell_1$-regularisation, the proximal operator is soft thresholding, $S_\tau(v) = \text{sign}(v)\max(|v| - \tau,0)$, applied element-wise. The proximal gradient method can then be written as
+
+$$
+u_{k+1} = S_\tau(Wu_k + Bf^\delta),
+$$
+
+with $W = I - \lambda K^*K$, $B = \lambda K^*$ and $\tau = \lambda\alpha$. This already looks like a neural network, with soft thresholding as activation function. In the *learned iterative soft thresholding algorithm* (LISTA) the matrices $W$, $B$ and the threshold $\tau$ are learned from examples {cite}`gregor2010learning`. The aim is to get a good approximation of the solution in far fewer iterations than the original method needs.
+````
+
+We can choose how much to learn. In order of increasing flexibility, we could learn only the step sizes $\lambda_k$, a single network $N_\theta$ that is used in every layer, or a different network $N_{\theta_k}$ for each layer.
+
+An unrolled method is a learned inverse with a special architecture. We train it in the same way, by solving {eq}`learned_inverse` with training pairs $(u_j,f_j^\delta)$, where $\theta$ now contains the parameters of all layers. [Result 1](#result-conditional-mean) thus applies here as well: the best we can achieve is the posterior mean. It is instructive to compare unrolling to the other methods we have seen.
+
+* *AUTOMAP* has to learn the physics from the training pairs. Here, $K$ and $K^*$ are built in. We therefore need fewer parameters, and typically fewer training pairs.
+* *Bilevel learning* requires solving a variational problem for each training pair. Here, we replace the solution by the result of only $M$ iterations.
+* *Plug-and-play* uses the same iteration. There, however, the denoiser is trained separately, on images only, and can be re-used. Here, the networks are trained to work well in combination with this particular $K$, noise level and number of iterations. This typically gives better results in the situation we trained for, but we have to train again when the situation changes.
+
+To compute the gradient with respect to $\theta$, we need to propagate it through all layers. For each training pair, this requires applying $K$ and $K^*$ a number of times proportional to $M$, and storing all intermediate images. For large-scale problems, such as three-dimensional tomography, this limits the number of layers that we can use.
 
 ### Stability
 
-- **Result 9 (stability):** if each $N_{\theta_k}$ has Lipschitz constant at most $\ell$, the initial guess does not depend on the data and $0\leq\lambda_k\leq2/\|K\|_2^2$, then
+Because the physics is built in, one might expect an unrolled method to be stable. As for the learned inverse, we measure this by the Lipschitz constant.
 
-  $$\text{Lip}(\Psi_\theta)\leq\|K\|_2\sum_{k=0}^{M-1}\lambda_k\,\ell^{M-k}.$$
+````{admonition} Result 9: *Stability of an unrolled method*
+:class: important
+:label: result-unrolled-stability
 
-  - For $\ell<1$ it is bounded for any $M$, for $\ell=1$ it grows at most linearly with $M$, and for $\ell>1$ possibly exponentially.
-- **Built-in physics does not guarantee stability:** freely learned step sizes can reproduce $K^\dagger$ exactly (see the [exercise on learned step sizes](#ex-learned-step-sizes)). Result 2 applies here as well.
+Let each of the networks $N_{\theta_k}$ in {eq}`unrolled` have Lipschitz constant at most $\ell$, let $0\leq\lambda_k\leq 2/\|K\|_2^2$, and let the initial guess $u_0$ not depend on the data. Then
+
+$$
+\text{Lip}(\Psi_\theta) \leq \|K\|_2\sum_{k=0}^{M-1}\lambda_k\,\ell^{M-k}.
+$$
+````
+
+The proof is left as an [exercise](#ex-unrolled-stability). If $\ell < 1$, the bound remains finite however many layers we use. For $\ell = 1$ it grows at most linearly with $M$, and for $\ell > 1$ it may grow exponentially. If we want a stable method we thus need to control the Lipschitz constants of the networks *and* the step sizes.
+
+Nothing in the training problem ensures this. In fact, if we do not restrict the step sizes, we can choose them such that an unrolled method *without* any network is exactly equal to the pseudo-inverse $K^\dagger$, no matter how ill-conditioned $K$ is. You will show this in the [exercises](#ex-learned-step-sizes). If we train with noise-free data, these step sizes may well be the ones we find. The precautions we discussed for the learned inverse, such as adding noise to the training data, are therefore just as relevant here. By [Result 2](#result-accuracy-stability), they again come at the cost of accuracy.
 
 ```{admonition} Remark: *Continuing beyond $M$ iterations*
-An unrolled method is trained to give a good result after exactly $M$ iterations. Continuing the iterations only makes sense if all layers are the same, $N_{\theta_k} = N_\theta$ and $\lambda_k = \lambda$. They converge to a fixed point
+An unrolled method is trained to give a good result after exactly $M$ iterations. Continuing the iterations only makes sense if all layers are the same, i.e., $N_{\theta_k} = N_\theta$ and $\lambda_k = \lambda$. They then converge to a fixed point
 
-$$u = N_\theta\big(u - \lambda K^*(Ku - f^\delta)\big)$$
+$$u = N_\theta\left(u - \lambda K^*(Ku - f^\delta)\right)$$
 
-under one of the following conditions:
+under either of the following conditions:
 
-* $N_\theta$ has Lipschitz constant $\ell<1$ and $0<\lambda\leq2/\|K\|_2^2$. The iteration is then a contraction, with a unique fixed point that does not depend on the initial guess. Letting $M\to\infty$ in Result 9, the fixed point depends on the data with Lipschitz constant at most $\lambda\|K\|_2\,\ell/(1-\ell)$.
-* $N_\theta$ is *firmly non-expansive*, as is the proximal operator of a convex function, $0<\lambda<2/\|K\|_2^2$, and a fixed point exists. The fixed point need not be unique.
+* $N_\theta$ has Lipschitz constant $\ell<1$ and $0<\lambda\leq2/\|K\|_2^2$. The iteration is then a contraction, with a unique fixed point that does not depend on the initial guess. Letting $M\rightarrow\infty$ in Result 9, we see that the fixed point depends on the data with Lipschitz constant at most $\lambda\|K\|_2\,\ell/(1-\ell)$.
+* $N_\theta$ is *firmly non-expansive*, meaning that $\|N_\theta(v) - N_\theta(v')\|_2^2 \leq \langle N_\theta(v) - N_\theta(v'),v-v'\rangle$ for all $v,v'$, $0<\lambda<2/\|K\|_2^2$, and a fixed point exists. The proximal operator of a convex function has this property. The fixed point need not be unique.
 
-Convergence does not mean that the fixed point is a good reconstruction: the training only considered iterate $M$. For this, the fixed point itself should be used in the training, as is done in *deep equilibrium models*.
+Convergence does not mean that the fixed point is a good reconstruction, as the training only considered the result after $M$ iterations. Continuing may even make the result worse. To avoid this, we can train the fixed point itself to be close to the training images, as is done in *deep equilibrium models* {cite}`gilton2021deep`.
 ```
 
 ```{admonition} Remark: *Is there still a variational problem?*
-In general not, for the same reasons as for [plug-and-play](#sec-denoisers), so Results 5-7 do not apply. If all layers are the same and $N_\theta$ is the proximal operator of $\lambda\alpha R_\theta$ for some convex $R_\theta$, the fixed points are the solutions of the variational problem, and we are back at the learned regulariser.
+In general there is not, for the same reasons as for [plug-and-play](#sec-denoisers), so Results 5-7 do not apply. The exception is when all layers are the same and $N_\theta$ is the proximal operator of $\lambda\alpha R_\theta$ for some convex $R_\theta$. The fixed points are then the solutions of the variational problem {eq}`learned_variational`, and we are back at the learned regulariser.
 ```
 
 ```{admonition} Remark: *Learned primal-dual*
@@ -844,7 +874,7 @@ A powerful extension is the *learned primal-dual* method {cite}`adler2018learned
 
 $$h_{k+1} = \Gamma_{\theta_k}(h_k, Ku_k, f^\delta), \qquad u_{k+1} = \Lambda_{\theta_k}(u_k, K^*h_{k+1}).$$
 
-Both proximal operators are replaced by networks, so that the method learns to process the data *and* the image. It thus combines pre- and post-processing in a single method, with $K$ and $K^*$ connecting the two.
+Both proximal operators are replaced by networks, $\Gamma_{\theta_k}$ and $\Lambda_{\theta_k}$, so that the method learns to process the data *and* the image. It thus combines pre- and post-processing in a single method, with $K$ and $K^*$ connecting the two.
 ```
 
 ## Overview
@@ -861,8 +891,6 @@ Both proximal operators are replaced by networks, so that the method learns to p
 - **Common theme:** in all four, the null-space components come from the training data, for the non-amortised generative model through the prior.
 
 ## Exercises
-
-*The exercises on the learned inverse, generative models and learned regularisers are complete; the others are an outline.*
 
 ### Linear learned inverse
 
@@ -1154,19 +1182,84 @@ The elements of $A_0u + b_0$ are affine in $u$, and hence convex, so the element
 (ex-learned-step-sizes)=
 ### Learned step sizes
 
-Let $K$ have $M$ distinct non-zero singular values. Show that $M$ gradient steps, starting from $u_0=0$ and with step sizes $\lambda_k=1/\sigma_k^2$, give $K^\dagger$. What does this say about the stability of learned step sizes?
+Let $K$ have $M$ distinct non-zero singular values, $s_0 > s_1 > \ldots > s_{M-1} > 0$. We perform $M$ gradient steps, $u_{k+1} = u_k - \lambda_kK^*(Ku_k - f)$, starting from $u_0 = 0$.
+
+1. Show that the step sizes $\lambda_k = 1/s_k^2$ give $u_M = K^\dagger f$.
+2. What does this say about the stability of a method with learned step sizes? Why does it not contradict [Result 9](#result-unrolled-stability)?
+
+```{admonition} Answer
+:class: hint, dropdown
+
+1. Let $(u_i,v_i,\sigma_i)$ denote the singular system of $K$, and let $c_{k,i} = \langle v_i,u_k\rangle$ be the coefficients of the iterates. They satisfy
+
+$$c_{k+1,i} = c_{k,i} - \lambda_k\sigma_i\left(\sigma_ic_{k,i} - \langle u_i,f\rangle\right).$$
+
+The difference with the coefficients of the pseudo-inverse, $e_{k,i} = c_{k,i} - \langle u_i,f\rangle/\sigma_i$, thus satisfies $e_{k+1,i} = (1 - \lambda_k\sigma_i^2)e_{k,i}$, so that
+
+$$e_{M,i} = e_{0,i}\prod_{k=0}^{M-1}(1 - \lambda_k\sigma_i^2).$$
+
+Each $\sigma_i$ is equal to one of the $s_k$, for which $1 - \lambda_k\sigma_i^2 = 0$. Hence $e_{M,i} = 0$ for all $i$. Since the iterates start at zero and all updates are in the range of $K^*$, there is no null-space component, so $u_M = K^\dagger f$.
+
+2. The Lipschitz constant of the method is $\|K^\dagger\|_2 = 1/s_{M-1}$, which is large if $K$ is ill-conditioned. Learned step sizes can thus undo the regularising effect of stopping after a small number of iterations. For noise-free training data, this choice gives a perfect fit when the images have no null-space components. There is no contradiction with Result 9, as the condition $\lambda_k\leq 2/\|K\|_2^2 = 2/s_0^2$ is violated when $s_{M-1} < s_0/\sqrt{2}$.
+```
 
 ### Linear layers
 
-Take $N(v)=(I+\lambda\alpha L)^{-1}v$ in every layer, with $L$ symmetric positive definite, and show that the fixed point of the iteration is the solution for the quadratic regulariser.
+Take the linear map $N(v) = (I + \lambda\alpha L)^{-1}v$ in every layer, with $L$ symmetric positive definite, and a fixed step size $0 < \lambda\leq 2/\|K\|_2^2$. Show that the iteration converges for $M\rightarrow\infty$, and that the limit is the solution of the variational problem with the quadratic regulariser $R(u) = \frac12\langle u,Lu\rangle$.
+
+```{admonition} Answer
+:class: hint, dropdown
+
+Let $\mu > 0$ denote the smallest eigenvalue of $L$. The Lipschitz constant of $N$ is $\|(I + \lambda\alpha L)^{-1}\|_2 = 1/(1 + \lambda\alpha\mu) < 1$. Since $\|I - \lambda K^*K\|_2\leq 1$, the iteration is a contraction, and converges to a unique fixed point. This fixed point satisfies
+
+$$(I + \lambda\alpha L)u = u - \lambda K^*(Ku - f^\delta),$$
+
+and hence $K^*(Ku - f^\delta) + \alpha Lu = 0$. This is the optimality condition of the variational problem. Indeed, $N$ is the proximal operator of $\lambda\alpha R$.
+```
 
 ### Soft thresholding as a network
 
-Write the proximal gradient method for $\ell_1$-regularisation as a network with layers $u_{k+1}=S(Wu_k+Bf^\delta)$, where $S$ denotes soft thresholding, and identify $W$ and $B$. This is the starting point of LISTA, in which $W$, $B$ and the threshold are learned.
+Consider $\ell_1$-regularisation, i.e., $R(u) = \|u\|_1$.
 
+1. Show that the proximal gradient method can be written as $u_{k+1} = S_\tau(Wu_k + Bf^\delta)$, where $S_\tau$ denotes soft thresholding, and give $W$, $B$ and $\tau$.
+2. Write $S_\tau$ as a combination of two ReLU functions.
+3. How many parameters do we need to learn if we learn a different $W$, $B$ and $\tau$ for each layer? Compare this to learning only $\lambda$ and $\tau$ for each layer.
+
+```{admonition} Answer
+:class: hint, dropdown
+
+1. The proximal operator of $\lambda\alpha\|\cdot\|_1$ is $S_\tau$ with $\tau = \lambda\alpha$. The gradient step gives $u_k - \lambda K^*(Ku_k - f^\delta) = (I - \lambda K^*K)u_k + \lambda K^*f^\delta$, so $W = I - \lambda K^*K$ and $B = \lambda K^*$.
+
+2. With $\varphi(t) = \max(t,0)$ we have $S_\tau(v) = \varphi(v - \tau) - \varphi(-v-\tau)$. For $v > \tau$ only the first term is non-zero, for $v < -\tau$ only the second one is, and for $|v|\leq\tau$ both are zero.
+
+3. For $K\in\mathbb{R}^{m\times n}$ we need $n^2 + nm + 1$ parameters for each layer, compared to only two. Learning the complete matrices is thus only possible for small problems, or when we impose additional structure, such as convolutions.
+```
+
+(ex-unrolled-stability)=
 ### Stability of an unrolled method
 
-Prove Result 9. Hint: bound the difference between the iterates for data $f$ and $f'$ recursively.
+1. Prove [Result 9](#result-unrolled-stability). Hint: bound the difference between the iterates for data $f$ and $f'$ recursively.
+2. How does the bound change if we take $u_0 = K_\alpha^\dagger f^\delta$ as initial guess?
+
+```{admonition} Answer
+:class: hint, dropdown
+
+1. Let $u_k$ and $u_k'$ denote the iterates for data $f$ and $f'$. We have
+
+$$\|u_{k+1} - u_{k+1}'\|_2 \leq \ell\,\|(I - \lambda_kK^*K)(u_k - u_k') + \lambda_kK^*(f - f')\|_2.$$
+
+The eigenvalues of $I - \lambda_kK^*K$ are between $1 - \lambda_k\|K\|_2^2 \geq -1$ and $1$, so its norm is at most one. Hence
+
+$$\|u_{k+1} - u_{k+1}'\|_2 \leq \ell\left(\|u_k - u_k'\|_2 + \lambda_k\|K\|_2\|f - f'\|_2\right).$$
+
+Since $u_0 = u_0'$, applying this repeatedly gives
+
+$$\|u_M - u_M'\|_2 \leq \|K\|_2\sum_{k=0}^{M-1}\lambda_k\ell^{M-k}\,\|f-f'\|_2,$$
+
+because the contribution of iteration $k$ is multiplied by $\ell$ in that iteration and in the $M-k-1$ iterations that follow.
+
+2. The difference between the initial guesses is at most $\|K_\alpha^\dagger\|_2\|f - f'\|_2$, and is multiplied by $\ell$ in all $M$ iterations. This adds the term $\ell^M\|K_\alpha^\dagger\|_2$ to the bound.
+```
 
 ## Assignments
 

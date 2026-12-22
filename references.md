@@ -21,12 +21,15 @@ numbering:
 {cite:t}`bishop1995training`
 {cite:t}`Dashti2017`
 {cite:t}`efron2011tweedie`
+{cite:t}`gilton2021deep`
 {cite:t}`gottschling2025troublesome`
+{cite:t}`gregor2010learning`
 {cite:t}`hansen1990discrete`
 {cite:t}`jin2017deep`
 {cite:t}`johnson1984density`
 {cite:t}`kunisch2013bilevel`
 {cite:t}`lunz2018adversarial`
+{cite:t}`monga2021algorithm`
 {cite:t}`moselhy2012bayesian`
 {cite:t}`mukherjee2023learned`
 {cite:t}`nocedal2006numerical`
