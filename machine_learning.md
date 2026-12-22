@@ -35,7 +35,7 @@ In this lecture we discuss how machine learning can be used to solve inverse pro
 
 - In [](./discrete_ip_regularization.md) we replaced $K^{-1}$ by a designed map $K_\alpha^\dagger$. Here we learn the map from training pairs $(u_j, f_j^\delta)$:
 
-  $$\min_\theta \frac1N\sum_{j=1}^N \|R_\theta(f_j^\delta) - u_j\|_2^2.$$
+  $$\min_\theta \frac1N\sum_{j=1}^N \|\Psi_\theta(f_j^\delta) - u_j\|_2^2.$$
 
 - Three designs, which differ in how much of the physics they keep:
 
@@ -43,7 +43,7 @@ In this lecture we discuss how machine learning can be used to solve inverse pro
 |---|---|---|
 | Pre-processing | $K_\alpha^\dagger\circ N_\theta$ | correction of the data |
 | Post-processing | $N_\theta\circ K_\alpha^\dagger$ | correction of the image |
-| Fully learned | $R_\theta$ | everything, including $K^\dagger$ |
+| Fully learned | $\Psi_\theta$ | everything, including $K^\dagger$ |
 
 - Two questions for each design: where does the null-space component of the solution come from, and is the map stable?
 
@@ -55,7 +55,7 @@ In this lecture we discuss how machine learning can be used to solve inverse pro
 - **Post-processing:** remove noise and artefacts from a classical reconstruction (e.g. FBPConvNet for sparse-view CT).
   - The network only has to learn an image-to-image map, for which convolutional networks work well.
   - It can add null-space components, but may also change what was measured correctly.
-- **Null-space networks:** $R_\theta = (I + (I-K^\dagger K)N_\theta)\circ K_\alpha^\dagger$ adds only null-space components, so $KR_\theta(f) = KK_\alpha^\dagger f$.
+- **Null-space networks:** $\Psi_\theta = (I + (I-K^\dagger K)N_\theta)\circ K_\alpha^\dagger$ adds only null-space components, so $K\Psi_\theta(f) = KK_\alpha^\dagger f$.
 - *Figure:* sparse-view tomography with FBP, post-processed FBP and ground truth.
 
 ### Fully learned reconstruction: AUTOMAP
@@ -76,22 +76,22 @@ In this lecture we discuss how machine learning can be used to solve inverse pro
 
 ### Stability
 
-- **Result 2 (accuracy versus stability):** if $R$ has Lipschitz constant $L$, then for any two images $u, u'$ with noise-free data $f=Ku$ and $f'=Ku'$,
+- **Result 2 (accuracy versus stability):** if $\Psi$ has Lipschitz constant $L$, then for any two images $u, u'$ with noise-free data $f=Ku$ and $f'=Ku'$,
 
-  $$\|R(f)-u\| + \|R(f')-u'\| \geq \|u-u'\| - L\,\|K(u-u')\|.$$
+  $$\|\Psi(f)-u\| + \|\Psi(f')-u'\| \geq \|u-u'\| - L\,\|K(u-u')\|.$$
 
-- If $u-u'$ lies (almost) in the null-space, $R$ cannot be both accurate on the two images and stable.
+- If $u-u'$ lies (almost) in the null-space, $\Psi$ cannot be both accurate on the two images and stable.
 - Fitting such a pair in the training set therefore *forces* a large $L$. More training data or a larger network does not help.
 - **Example:** $K = (1\;\;1)$, for which $K^\dagger$ is perfectly stable. Take training images on the curve $u_2 = -u_1 + u_1^3$. Then $f = u_1^3$, and the learned inverse has $u_1 = f^{1/3}$, with infinite slope at $f=0$. The instability comes entirely from the training set.
-- **Post-processing:** $\text{Lip}(R_\theta)\leq \text{Lip}(N_\theta)\,\|K_\alpha^\dagger\|$. The classical step is under control, but the network still has to be.
-- **Training with noise:** for small noise and a good fit, adding noise with variance $\sigma^2$ to the training data acts approximately as a penalty $\sigma^2\|\nabla R_\theta\|_F^2$. This is the learned counterpart of Tikhonov regularisation.
+- **Post-processing:** $\text{Lip}(\Psi_\theta)\leq \text{Lip}(N_\theta)\,\|K_\alpha^\dagger\|$. The classical step is under control, but the network still has to be.
+- **Training with noise:** for small noise and a good fit, adding noise with variance $\sigma^2$ to the training data acts approximately as a penalty $\sigma^2\|\nabla \Psi_\theta\|_F^2$. This is the learned counterpart of Tikhonov regularisation.
 - In practice: small, targeted perturbations can cause large artefacts (Antun et al.).
 
 ### Choosing the training data
 
 - Images: representative of the application, including the rare features that matter (e.g. pathologies).
 - Noise: at the level expected in practice.
-- Testing: look beyond the average error, using perturbed data, images from outside the training class and the residual $\|KR_\theta(f)-f\|$.
+- Testing: look beyond the average error, using perturbed data, images from outside the training class and the residual $\|K\Psi_\theta(f)-f\|$.
 
 (sec-generative-models)=
 ## Generative models
@@ -154,12 +154,75 @@ More powerful generative models exist, such as variational autoencoders, generat
 
 ## Learned regularisers
 
-*To be written: learning the regularisation functional of a variational formulation from data. Builds on [](./variational_formulations.md).*
+*Outline, to be written out.*
 
+- A learned inverse mixes everything in one map: the physics, the noise level and the image prior. If one of them changes, we have to retrain.
+- Alternative: keep the variational formulation of [](./variational_formulations.md) and learn only the regulariser $R_\theta$:
+
+  $$\widetilde u = K_\alpha^\dagger(f^\delta) = \text{argmin}_u\ \textstyle{\frac{1}{2}}\|Ku-f^\delta\|_2^2+\alpha R_\theta(u).$$
+
+- Each ingredient has its own place: $K$ is the physics, $\alpha$ handles the noise level, and $R_\theta$ holds what was learned about images.
+- **Price:** each reconstruction requires solving an optimisation problem.
+
+### Parametrising the regulariser
+
+From most interpretable to most flexible:
+
+- **Learned filters:** $R_\theta(u)=\sum_i\sum_x\rho_i\big((h_i * u)(x)\big)$ with learned filters $h_i$ and potentials $\rho_i$.
+  - Finite-difference filters with $\rho=|\cdot|$ give (anisotropic) total variation.
+  - If $R_\theta$ depends only on $\nabla u$, the Euler-Lagrange equations give a learned nonlinear diffusion, as in the Perona-Malik example.
+- **Convex networks:** non-negative weights between layers and convex, non-decreasing activations make $R_\theta$ convex in $u$. Adding $\frac{\mu}{2}\|u\|_2^2$ makes it strongly convex.
+- **General networks:** more expressive, but fewer guarantees.
+- **Interpretation:** $R_\theta(u)$ can be evaluated for any image, as a score of how plausible it is. The filters can be plotted.
+
+### Guarantees from the variational formulation
+
+- **Result 5 (well-posedness):** if $R_\theta$ is finite and $\mu$-strongly convex, there is a unique minimiser for *every* $K$, $f^\delta$ and $\alpha>0$, not just those used in training. This follows from the [existence and uniqueness theorem](#thm-regularised-existence).
+- **Result 6 (stability):** under the same conditions, the [stability theorem](#thm-regularised-stability) gives
+
+  $$\|K_\alpha^\dagger(f)-K_\alpha^\dagger(f')\|_2\leq\frac{1}{2\sqrt{\alpha\mu}}\|f-f'\|_2.$$
+
+  - The bound does not depend on $K$, and for $\mu=1$ it equals the bound for Tikhonov regularisation.
+  - Stability is now built in by design, instead of depending on the training data.
+- **Result 7 (vanishing noise):** if $\alpha\to0$ and $\delta^2/\alpha\to0$ as the noise level $\delta\to0$, the [convergence theorem](#thm-regularised-convergence) shows that the reconstruction converges to
+
+  $$\text{argmin}_u\ R_\theta(u)\quad\text{such that}\quad Ku=f.$$
+
+  - This generalises the pseudo-inverse, for which $R(u)=\frac12\|u\|_2^2$.
+  - The regulariser selects the null-space component, so this still comes from the training data.
+- **What the guarantees do not say:** the solution is stable, not necessarily accurate. By Result 2, stability limits the accuracy.
+- **Limits of convexity:** for the circle example with $f=0$, a strongly convex regulariser with the same symmetry as the training set again gives $(0,0)$. The non-convex $R(u)=(\|u\|_2^2-1)^2$ recovers both solutions, but uniqueness is lost.
+
+### Learning the regulariser
+
+| Approach | Idea | Needs | Depends on $K$ and noise? |
+|---|---|---|---|
+| Bilevel | make the reconstruction match $u_j$ | pairs | yes |
+| Adversarial | low on true images, high on images with artefacts | unpaired images and data | through the artefacts |
+| Prior-based | $R_\theta\approx-\log\pi_{\text{prior}}$ | images only | no |
+
+- **Bilevel learning** is the direct counterpart of the learned inverse:
+
+  $$\min_\theta\frac1N\sum_{j=1}^N\|\widetilde u_\theta(f_j^\delta)-u_j\|_2^2,$$
+
+  with $\widetilde u_\theta(f_j^\delta)$ the solution of the variational problem for data $f_j^\delta$.
+  - For smooth $R_\theta$, the gradient follows by differentiating the optimality condition $K^*(K\widetilde u-f^\delta)+\alpha\nabla R_\theta(\widetilde u)=0$.
+  - It is expensive, which motivates the section on [unrolling](#sec-unrolled).
+- **Prior-based learning** links to the [generative models](#sec-generative-models): the reconstruction is the MAP estimate, with $\alpha=\sigma^2$. Learning the prior through denoising leads to [plug-and-play methods](#sec-plug-and-play).
+
+### Re-using the regulariser
+
+- **New noise level:** adjust $\alpha$, for example with the parameter-choice strategies of [](./ip_function_spaces.md).
+- **New forward operator:** replace $K$. Results 5-7 still hold, but accuracy is not guaranteed.
+- **Caveat:** with bilevel learning, $R_\theta$ is mainly shaped where the training operator gave little information. A new operator with a different null-space may rely on parts of $R_\theta$ that were never properly learned.
+- *Figure:* one regulariser used for two operators and two noise levels, next to a learned inverse trained for only one of these cases.
+
+(sec-plug-and-play)=
 ## Plug-and-play priors
 
 *To be written: using a learned denoiser in place of a proximal operator. Builds on [](./numerical_optimisation.md).*
 
+(sec-unrolled)=
 ## Unrolled and learned iterative methods
 
 *To be written: turning a fixed number of iterations of an optimisation method into a network with learned parameters. Builds on [](./numerical_optimisation.md).*
@@ -170,7 +233,7 @@ More powerful generative models exist, such as variational autoencoders, generat
 
 ### Linear learned inverse
 
-Collect the training images and data as columns of $X$ and $Y$, and take $R(f) = Wf$. Show that $W = XY^\dagger$ is the minimum-norm solution of the training problem. For noise-free data, show that $W=K^\dagger$ if $XX^*$ is a (non-zero) multiple of the identity.
+Collect the training images and data as columns of $X$ and $Y$, and take $\Psi(f) = Wf$. Show that $W = XY^\dagger$ is the minimum-norm solution of the training problem. For noise-free data, show that $W=K^\dagger$ if $XX^*$ is a (non-zero) multiple of the identity.
 
 ### Null-space components
 
@@ -206,6 +269,26 @@ Show that $m$ is affine in $f^\delta$ and that $B$ does not depend on it, so tha
 
 For $b=0$, show that the posterior mean of $u$ is the linear learned inverse for noisy training data, and that $A=I$ gives Tikhonov regularisation.
 
+### Quadratic regulariser
+
+In this and the following two exercises, take $R(u)=\frac12\langle u,Lu\rangle$ with $L$ symmetric positive definite. Show that $\widetilde u=(K^*K+\alpha L)^{-1}K^*f^\delta$. For $L=C^{-1}$, with $C$ the (invertible) covariance of the training images, and $\alpha=\sigma^2$, show that this is the linear learned inverse for noisy training data.
+
+### Re-using a quadratic regulariser
+
+Conclude that $L=C^{-1}$ is the right choice for *every* $K$ and $\sigma$, whereas the linear learned inverse $W$ has to be relearned.
+
+### Null-space components of the regularised solution
+
+Let $\alpha\to0$ and show that, for $L=C^{-1}$, the null-space component is the one found for the noise-free linear learned inverse.
+
+### Stability for smooth regularisers
+
+For differentiable $R_\theta$, give a short proof of Result 6 by subtracting the optimality conditions for $f$ and $f'$.
+
+### Convex networks
+
+Show that a network with non-negative weights between layers and convex, non-decreasing activations is a convex function of its input. Why may the weights that act directly on the input be negative?
+
 ## Assignments
 
 *Outline, to be written out. Assignments for the other sections to be added.*
@@ -217,3 +300,7 @@ Learn a reconstruction map for the convolution problem from [](./discrete_ip_reg
 ### Uncertainty in deconvolution
 
 Continue with the deconvolution problem of the previous assignment. Fit a linear generative model to the training set and sample the posterior. Test the coverage of the credible intervals for images inside and outside the training class.
+
+### A re-usable regulariser for deconvolution
+
+Learn a regulariser for the deconvolution problem of the first assignment. Re-use it for another kernel width and noise level, and compare the result with the learned inverse.
