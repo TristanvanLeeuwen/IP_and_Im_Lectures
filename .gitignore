@@ -1,2 +1,5 @@
 # MyST build outputs
 _build
+
+# Python virtual environment (see README)
+.venv
