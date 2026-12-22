@@ -208,7 +208,23 @@ From most interpretable to most flexible:
   with $\widetilde u_\theta(f_j^\delta)$ the solution of the variational problem for data $f_j^\delta$.
   - For smooth $R_\theta$, the gradient follows by differentiating the optimality condition $K^*(K\widetilde u-f^\delta)+\alpha\nabla R_\theta(\widetilde u)=0$.
   - It is expensive, which motivates the section on [unrolling](#sec-unrolled).
-- **Prior-based learning** links to the [generative models](#sec-generative-models): the reconstruction is the MAP estimate, with $\alpha=\sigma^2$. Learning the prior through denoising leads to [plug-and-play methods](#sec-plug-and-play).
+- **Prior-based learning** links to the [generative models](#sec-generative-models): the reconstruction is the MAP estimate, with $\alpha=\sigma^2$. One way to learn the prior is through [denoising](#sec-denoisers).
+
+(sec-denoisers)=
+### Denoisers as learned priors (plug-and-play)
+
+- **Training a denoiser:** this is the learned inverse with $K=I$. It needs only images, to which we add noise with variance $\tau^2$:
+
+  $$\min_\theta\mathbb{E}\,\|D_\theta(u+\tau\eta)-u\|_2^2, \qquad \eta\sim N(0,I).$$
+
+- **Result 8 (Tweedie's formula):** the ideal denoiser gives the gradient of the log-prior, with $\pi_\tau$ the prior smoothed by the noise:
+
+  $$D(v)=v+\tau^2\nabla\log\pi_\tau(v).$$
+
+- So $\nabla R(v)=(v-D_\theta(v))/\tau^2$ is a learned regulariser, known only through its gradient. That is enough for the gradient-based methods of [](./numerical_optimisation.md).
+- **Plug-and-play:** alternatively, use $D_\theta$ in place of the proximal operator in the proximal gradient method or ADMM.
+- **Re-use:** training involves neither $K$ nor the measurement noise, so the same denoiser serves many problems.
+- **Caveat:** this is a special case of a learned regulariser only if the denoiser comes from one. A trained network is in general not exactly a gradient or a proximal operator, so there may be no underlying $R_\theta$. Results 5-7 then do not apply, and convergence needs extra conditions on $D_\theta$, such as a bounded Lipschitz constant.
 
 ### Re-using the regulariser
 
@@ -216,11 +232,6 @@ From most interpretable to most flexible:
 - **New forward operator:** replace $K$. Results 5-7 still hold, but accuracy is not guaranteed.
 - **Caveat:** with bilevel learning, $R_\theta$ is mainly shaped where the training operator gave little information. A new operator with a different null-space may rely on parts of $R_\theta$ that were never properly learned.
 - *Figure:* one regulariser used for two operators and two noise levels, next to a learned inverse trained for only one of these cases.
-
-(sec-plug-and-play)=
-## Plug-and-play priors
-
-*To be written: using a learned denoiser in place of a proximal operator. Builds on [](./numerical_optimisation.md).*
 
 (sec-unrolled)=
 ## Unrolled and learned iterative methods
@@ -284,6 +295,10 @@ Let $\alpha\to0$ and show that, for $L=C^{-1}$, the null-space component is the 
 ### Stability for smooth regularisers
 
 For differentiable $R_\theta$, give a short proof of Result 6 by subtracting the optimality conditions for $f$ and $f'$.
+
+### Denoiser for a Gaussian prior
+
+Let $u\sim N(0,C)$ with $C$ invertible. Show that the ideal denoiser is $D=C(C+\tau^2I)^{-1}$, and that it is the proximal operator of $\frac{\tau^2}{2}\langle u,C^{-1}u\rangle$. Show that Tweedie's formula gives the quadratic regulariser with $L=(C+\tau^2I)^{-1}$. What happens as $\tau\to0$?
 
 ### Convex networks
 

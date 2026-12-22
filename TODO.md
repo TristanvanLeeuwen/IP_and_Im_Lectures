@@ -48,7 +48,7 @@ Section outline in place (chapter 7, Lecture 10 in the tour), following the flow
   - [ ] Fully learned reconstruction: AUTOMAP.
 - [ ] **Generative models:** learned distributions over images for uncertainty quantification (ties in to chapter 4, statistical perspective).
 - [ ] **Learned regularisers:** learning the regulariser of a variational formulation (ties in to chapter 5, variational formulations).
-- [ ] **Plug-and-play priors:** learned denoisers in place of proximal operators (ties in to chapter 6, numerical optimisation).
+  - [ ] Plug-and-play: learned denoisers as priors, in place of proximal operators (ties in to chapter 6, numerical optimisation).
 - [ ] **Unrolled and learned iterative methods:** iterations of an optimisation method as a network with learned parameters (ties in to chapter 6).
 - [ ] **Exercises.**
 - [ ] **Assignments.**
