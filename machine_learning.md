@@ -96,7 +96,61 @@ In this lecture we discuss how machine learning can be used to solve inverse pro
 (sec-generative-models)=
 ## Generative models
 
-*To be written: learning a probability distribution over images and using it for uncertainty quantification. Builds on [](./statistical_perspective.md).*
+*Outline, to be written out.*
+
+- The ideal learned inverse returns only $\mathbb{E}[u\,|\,f^\delta]$: one image, without uncertainty, which may not resemble any plausible image.
+- **Running example:** $K=(1\;\;1)$, with training images spread uniformly over the unit circle.
+  - For $f=0$ two images fit: $\pm(1,-1)/\sqrt2$. Their mean is $(0,0)$, which is not on the circle.
+  - By symmetry, the noise-free posterior mean is $K^\dagger f$ for *every* $f$. The learned inverse has gained nothing over the pseudo-inverse, although the training set is very informative.
+- **Goal:** draw samples from $\pi_{\text{post}}(u|f^\delta)$, the answer to the inverse problem according to [](./statistical_perspective.md).
+- Two steps: learn a prior from images alone, then learn to sample the posterior for the data at hand.
+
+### Learning the prior
+
+- **Generative model:** a nonlinear map $G_\theta:\mathbb{R}^d\to\mathbb{R}^n$ that takes reference samples $z\sim N(0,I)$ to images $u=G_\theta(z)$, usually with $d\ll n$.
+- **Training:** choose $\theta$ so that the distribution of $G_\theta(z)$ matches that of the training images, for some distance $D$ between distributions:
+
+  $$\min_\theta D\big((G_\theta)_\#N(0,I),\ \pi_{\text{prior}}\big).$$
+
+- This needs only images: no data, no pairs and no knowledge of $K$. The same prior can be reused when the acquisition changes.
+- *Example:* for the circle, $G(z) = (\cos 2\pi\Phi(z), \sin 2\pi\Phi(z))$ with $\Phi$ the normal cumulative distribution function.
+
+```{admonition} Remark: *More powerful generative models*
+More powerful generative models exist, such as variational autoencoders, generative adversarial networks, normalising flows and diffusion models. The simple map used here is enough to show the ideas.
+```
+
+### Sampling from the posterior
+
+- **Result 3 (latent posterior):** for $f^\delta = Ku+\epsilon$ with Gaussian noise, posterior samples are $u=G_\theta(z)$ with $z$ drawn from
+
+  $$\pi(z|f^\delta)\propto\exp\left(-\frac{1}{2\sigma^2}\|KG_\theta(z)-f^\delta\|_2^2-\frac12\|z\|_2^2\right).$$
+
+- The problem is now low-dimensional with a simple prior, but $G_\theta$ makes it non-Gaussian. MCMC is one option.
+- **Learning to sample:** for the *given* $f^\delta$, learn an invertible map $T_\phi$ from reference samples $w\sim N(0,I)$ to the latent posterior by minimising the Kullback-Leibler divergence. Up to a constant, this is
+
+  $$\min_\phi \mathbb{E}_w\left[\frac{1}{2\sigma^2}\|KG_\theta(T_\phi(w))-f^\delta\|_2^2+\frac12\|T_\phi(w)\|_2^2-\log|\det\nabla T_\phi(w)|\right].$$
+
+- The terms are data fit, prior, and a term that keeps the samples spread out. Without the last one, all samples collapse onto the MAP estimate for $z$.
+- A new sample then costs one evaluation of $G_\theta\circ T_\phi$. Mean, variance and other statistics follow by averaging.
+- **Caveat:** if $T_\phi$ is too simple, it may find only one of several modes and underestimate the uncertainty. The circle shows this.
+- *Figure:* prior samples, posterior samples and posterior mean for the circle.
+
+### Amortised sampling
+
+- The map $T_\phi$ has to be retrained for each new $f^\delta$.
+- Amortised alternative: learn one map $T_\phi(w,f^\delta)$ for all data, by averaging the objective over $f^\delta$. Training is expensive, sampling for new data is cheap.
+- As with the learned inverse, it is only reliable for data similar to the training data.
+
+### What do the samples tell us?
+
+- **Result 4 (null-space):** split $u=u_r+u_0$ into row-space and null-space components. The likelihood depends only on $u_r$, so
+
+  $$\pi_{\text{post}}(u|f^\delta)=\pi_{\text{post}}(u_r|f^\delta)\,\pi_{\text{prior}}(u_0|u_r).$$
+
+- Given $u_r$, the uncertainty in the null-space comes entirely from the training set. Unlike the learned inverse, the samples make this visible.
+- **Limitation:** all samples lie in the range of $G_\theta$. If the true image does not, they can all agree and still be wrong.
+- **Stability:** for fixed $\sigma>0$ the posterior depends continuously on the data, but the dependence gets worse as $\sigma\to0$.
+- **Checks:** are the residuals consistent with the noise level, and do the credible intervals cover the truth for held-out images?
 
 ## Learned regularisers
 
@@ -130,6 +184,28 @@ Show that rich, noise-free training data gives $\|W\|_2\geq\|K^\dagger\|_2$, and
 
 Prove Result 2 using the triangle inequality.
 
+### Linear generative model
+
+In this and the following exercises, take $G(z)=Az+b$ with $z\sim N(0,I)$, so that all distributions are Gaussian. Show that the prior is $N(b,AA^*)$, and that the best $A$ for given $d$ follows from the leading eigenvectors of the covariance of the training images (principal component analysis). Is $A$ unique?
+
+### Latent posterior
+
+Show that the latent posterior is Gaussian with covariance and mean
+
+$$S=(I+\sigma^{-2}A^*K^*KA)^{-1},\qquad m=\sigma^{-2}SA^*K^*(f^\delta-Kb).$$
+
+### Learning to sample
+
+Take $T(w)=m+Bw$ and show that minimising the objective for $T$ gives the mean $m$ of the previous exercise and $BB^*=S$. What happens without the log-determinant?
+
+### Amortisation
+
+Show that $m$ is affine in $f^\delta$ and that $B$ does not depend on it, so that amortisation is free in the linear case.
+
+### Posterior mean and the learned inverse
+
+For $b=0$, show that the posterior mean of $u$ is the linear learned inverse for noisy training data, and that $A=I$ gives Tikhonov regularisation.
+
 ## Assignments
 
 *Outline, to be written out. Assignments for the other sections to be added.*
@@ -137,3 +213,7 @@ Prove Result 2 using the triangle inequality.
 ### Learning to deconvolve
 
 Learn a reconstruction map for the convolution problem from [](./discrete_ip_regularization.md). Design a good and a bad training set, and compare the stability of the resulting maps.
+
+### Uncertainty in deconvolution
+
+Continue with the deconvolution problem of the previous assignment. Fit a linear generative model to the training set and sample the posterior. Test the coverage of the credible intervals for images inside and outside the training class.
