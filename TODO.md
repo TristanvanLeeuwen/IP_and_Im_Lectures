@@ -41,18 +41,18 @@ Merged into `master` and deployed. Conda env `jb2` (JB 2.2.0); config in `myst.y
 
 ## Phase 1 – New lecture: Machine learning for imaging (`machine_learning.md`)
 
-Developed on the branch `machine-learning-chapter`. Chapter 7, lecture ten in the tour, following the flow of the course. The main text and all exercises are written out and need proofreading; the assignments are still outlines. `[~]` below means partly done or outlined. When everything is done, remove the "under construction" note at the top of the chapter.
+Developed on the branch `machine-learning-chapter`. Chapter 7, lecture ten in the tour, following the flow of the course. The chapter is written out and needs proofreading. When everything is done, remove the "under construction" note at the top of the chapter.
 
-- [x] **Learned inverse:** learning the reconstruction map from training pairs. Written out, with answers to its four exercises; to be proofread.
+- [x] **Learned inverse:** learning the reconstruction map from training pairs. Written out; to be proofread.
   - [x] Pre- and post-processing (e.g. FBPConvNet).
   - [x] Fully learned reconstruction: AUTOMAP.
-- [x] **Generative models:** learning to sample from the posterior for a given prior, amortised sampling from training pairs, and mode collapse and averaging, for uncertainty quantification (ties in to chapter 4, statistical perspective). Written out, with answers to its five exercises; to be proofread.
-- [x] **Learned regularisers:** learning the regulariser of a variational formulation (ties in to chapter 5, variational formulations). Written out, with answers to its six exercises; to be proofread.
+- [x] **Generative models:** learning to sample from the posterior for a given prior, amortised sampling from training pairs, and mode collapse and averaging, for uncertainty quantification (ties in to chapter 4, statistical perspective). Written out; to be proofread.
+- [x] **Learned regularisers:** learning the regulariser of a variational formulation (ties in to chapter 5, variational formulations). Written out; to be proofread.
   - [x] Plug-and-play: learned denoisers as priors, in place of proximal operators (ties in to chapter 6, numerical optimisation).
-- [x] **Unrolled and learned iterative methods:** iterations of an optimisation method as a network with learned parameters (ties in to chapter 6). Written out, with answers to its four exercises; to be proofread.
+- [x] **Unrolled and learned iterative methods:** iterations of an optimisation method as a network with learned parameters (ties in to chapter 6). Written out; to be proofread.
 - [x] **Overview:** closing table comparing the four approaches, common themes and when to use which. Written out; to be proofread.
-- [~] **Exercises.** 19 written, all with dropdown answers, mostly on the linear case of each section. Make a selection or group them by section.
-- [~] **Assignments.** 4 outlined, all on the deconvolution problem of chapter 2. Add starter code.
+- [x] **Exercises.** Three, with worked answers that combine analysis and computation: what a linear learned inverse learns, bimodal posteriors, and expressiveness versus stability. To be proofread.
+- [x] **Assignments.** Three open-ended ones with shared starter code: break a learned inverse, how much should we learn, and what has the regulariser learned. To be proofread.
 - [ ] Add references to `references.bib` (those for all sections are done; still to do: Ulyanov et al. DIP, if we want to mention it). Then run `make references`. Check the entry for Gregor & LeCun (LISTA), and the venues of Song et al., Amos et al. and Lunz et al., which were added from memory.
 - [ ] Figures (in code cells, or in `images/machine_learning/`):
   - [x] sparse-view tomography: FBP, post-processed FBP and ground truth (small network in numpy, trained at build time in about 10 seconds);

@@ -245,7 +245,19 @@ $$
 $$
 ````
 
-The proof is left as an [exercise](#ex-accuracy-stability). Now suppose that the difference between the two images lies almost in the null-space of $K$, so that $\|K(u-u')\|_2$ is much smaller than $\|u - u'\|_2$. If $L$ is moderate, the right-hand side is approximately $\|u - u'\|_2$ and the reconstruction must be wrong for at least one of the two images. If, on the other hand, $\Psi$ is accurate for both images, then $L$ must be at least of the order of $\|u - u'\|_2/\|K(u-u')\|_2$, which is large.
+```{admonition} Proof
+:class: important, dropdown
+
+By the triangle inequality we have
+
+$$
+\|u - u'\|_2 \leq \|u - \Psi(f)\|_2 + \|\Psi(f) - \Psi(f')\|_2 + \|\Psi(f') - u'\|_2.
+$$
+
+The middle term is bounded by $L\|f - f'\|_2 = L\|K(u-u')\|_2$. Re-arranging gives the desired result.
+```
+
+Suppose that the difference between the two images lies almost in the null-space of $K$, so that $\|K(u-u')\|_2$ is much smaller than $\|u - u'\|_2$. If $L$ is moderate, the right-hand side is approximately $\|u - u'\|_2$ and the reconstruction must be wrong for at least one of the two images. If, on the other hand, $\Psi$ is accurate for both images, then $L$ must be at least of the order of $\|u - u'\|_2/\|K(u-u')\|_2$, which is large.
 
 This holds for *any* reconstruction method, but has a particular meaning for a learned inverse. The training problem {eq}`learned_inverse` rewards accuracy on the training images, and nothing else. If the training set contains two such images and the network manages to fit both, it *has to be* unstable. A larger network or more training data does not help. More results of this kind can be found in {cite}`gottschling2025troublesome`.
 
@@ -335,7 +347,7 @@ $$
 \mathbb{E}_{\epsilon}\,\|\Psi_\theta(f + \epsilon) - u\|_2^2 \approx \|\Psi_\theta(f) - u\|_2^2 + \sigma^2 \|\nabla\Psi_\theta(f)\|_F^2,
 $$
 
-where $\|\cdot\|_F$ denotes the Frobenius norm. Training with noise thus approximately penalises large derivatives of $\Psi_\theta$ {cite}`bishop1995training`. (We ignored a second-order term that is also proportional to $\sigma^2$, but which is small when $\Psi_\theta(f)$ fits $u$ well.) In the linear case, this leads to Tikhonov regularisation with $\alpha = \sigma^2$, as you will show in the [exercises](#ex-learned-ill-posedness).
+where $\|\cdot\|_F$ denotes the Frobenius norm. Training with noise thus approximately penalises large derivatives of $\Psi_\theta$ {cite}`bishop1995training`. (We ignored a second-order term that is also proportional to $\sigma^2$, but which is small when $\Psi_\theta(f)$ fits $u$ well.) In the linear case, this leads to Tikhonov regularisation with $\alpha = \sigma^2$, as you will show in the [exercises](#ex-linear-learned-inverse).
 
 **Penalise the Lipschitz constant.** We can also add a penalty on (an estimate of) the Lipschitz constant to the training problem, or restrict the weights such that the Lipschitz constant is bounded by design.
 
@@ -428,7 +440,13 @@ The first two terms are familiar. Together they make up the objective that we mi
 
 In practice, we replace the expectation by an average over randomly drawn reference samples and minimise over $\phi$ with a gradient-based method. We need to know $K$, $\sigma$ and the prior, but no training pairs. We also do not need the normalisation constant of the posterior, which is usually impossible to compute. The map has to be designed such that it is invertible and such that the determinant is easy to compute, for example by making $\nabla T_\phi$ triangular. Such maps are known as *normalising flows* {cite}`papamakarios2021normalizing`. An early application to inverse problems is given in {cite}`moselhy2012bayesian`.
 
-Once the map is trained, each new sample costs just one evaluation of $T_\phi$. This makes it an attractive alternative to the MCMC methods mentioned in [](./statistical_perspective.md). The mean, the variance, or the probability that a certain feature is present can all be estimated by averaging over samples. When the prior is Gaussian and $T_\phi$ is linear, everything can be worked out by hand; see the [exercises](#ex-gaussian-posterior).
+Once the map is trained, each new sample costs just one evaluation of $T_\phi$. This makes it an attractive alternative to the MCMC methods mentioned in [](./statistical_perspective.md). The mean, the variance, or the probability that a certain feature is present can all be estimated by averaging over samples. For a Gaussian prior $N(0,C)$ we can even write down the map: the posterior is then $N(m,S)$ with
+
+$$
+S = (C^{-1} + \sigma^{-2}K^*K)^{-1}, \quad m = \sigma^{-2}SK^*f^\delta,
+$$
+
+and $T(w) = m + S^{1/2}w$ generates samples from it. For other priors, the map is in general nonlinear and has to be learned.
 
 ### Amortised sampling
 
@@ -621,7 +639,19 @@ $$
 z_{1} = \varphi(A_0u + b_0), \quad z_{k+1} = \varphi(W_kz_k + A_ku + b_k), \quad R_\theta(u) = \sum_i (z_M)_i + \textstyle{\frac{\mu}{2}}\|u\|_2^2,
 $$
 
-where the elements of $W_k$ are non-negative and the activation function $\varphi$ (applied element-wise) is convex and non-decreasing, such as the ReLU {cite}`amos2017input`. You will show in the [exercises](#ex-convex-networks) that the network is indeed convex in $u$. Due to the last term, $R_\theta$ is $\mu$-strongly convex.
+where the elements of $W_k$ are non-negative and the activation function $\varphi$ (applied element-wise) is convex and non-decreasing, such as the ReLU {cite}`amos2017input`. The network is then convex in $u$, and due to the last term, $R_\theta$ is $\mu$-strongly convex.
+
+```{admonition} Proof
+:class: important, dropdown
+
+We use induction to show that all elements of $z_k$ are convex functions of $u$. If $g$ is convex and $\varphi$ is convex and non-decreasing, then $\varphi\circ g$ is convex, because for $t\in[0,1]$
+
+$$
+\varphi(g(tu + (1-t)u')) \leq \varphi(tg(u) + (1-t)g(u')) \leq t\varphi(g(u)) + (1-t)\varphi(g(u')).
+$$
+
+The elements of $A_0u + b_0$ are affine in $u$, and hence convex, so the elements of $z_1$ are convex. If the elements of $z_k$ are convex, then so are those of $W_kz_k + A_ku + b_k$, as these are the sum of a combination of convex functions with non-negative weights and an affine function. Hence, the elements of $z_{k+1}$ are convex. Note that $A_k$ may have negative elements, because an affine function is convex regardless of the sign of its coefficients.
+```
 
 **General networks.** Finally, we can use any network that maps an image to a number. This is the most expressive option, but as we will see it comes with fewer guarantees.
 
@@ -849,9 +879,33 @@ $$
 $$
 ````
 
-The proof is left as an [exercise](#ex-unrolled-stability). If $\ell < 1$, the bound remains finite however many layers we use. For $\ell = 1$ it grows at most linearly with $M$, and for $\ell > 1$ it may grow exponentially. If we want a stable method we thus need to control the Lipschitz constants of the networks *and* the step sizes.
+```{admonition} Proof
+:class: important, dropdown
 
-Nothing in the training problem ensures this. In fact, if we do not restrict the step sizes, we can choose them such that an unrolled method *without* any network is exactly equal to the pseudo-inverse $K^\dagger$, no matter how ill-conditioned $K$ is. You will show this in the [exercises](#ex-learned-step-sizes). If we train with noise-free data, these step sizes may well be the ones we find. The precautions we discussed for the learned inverse, such as adding noise to the training data, are therefore just as relevant here. By [Result 2](#result-accuracy-stability), they again come at the cost of accuracy.
+Let $u_k$ and $u_k'$ denote the iterates for data $f$ and $f'$. We have
+
+$$
+\|u_{k+1} - u_{k+1}'\|_2 \leq \ell\,\|(I - \lambda_kK^*K)(u_k - u_k') + \lambda_kK^*(f - f')\|_2.
+$$
+
+The eigenvalues of $I - \lambda_kK^*K$ are between $1 - \lambda_k\|K\|_2^2 \geq -1$ and $1$, so its norm is at most one. Hence
+
+$$
+\|u_{k+1} - u_{k+1}'\|_2 \leq \ell\left(\|u_k - u_k'\|_2 + \lambda_k\|K\|_2\|f - f'\|_2\right).
+$$
+
+Since $u_0 = u_0'$, applying this repeatedly gives
+
+$$
+\|u_M - u_M'\|_2 \leq \|K\|_2\sum_{k=0}^{M-1}\lambda_k\ell^{M-k}\,\|f-f'\|_2,
+$$
+
+because the contribution of iteration $k$ is multiplied by $\ell$ in that iteration and in the $M-k-1$ iterations that follow.
+```
+
+In practice, one often takes $u_0 = K_\alpha^\dagger f^\delta$. The same argument shows that this adds the term $\ell^M\|K_\alpha^\dagger\|_2$ to the bound. If $\ell < 1$, the bound remains finite however many layers we use. For $\ell = 1$ it grows at most linearly with $M$, and for $\ell > 1$ it may grow exponentially. If we want a stable method we thus need to control the Lipschitz constants of the networks *and* the step sizes.
+
+Nothing in the training problem ensures this. In fact, if we do not restrict the step sizes, we can choose them such that an unrolled method *without* any network is exactly equal to the pseudo-inverse $K^\dagger$, no matter how ill-conditioned $K$ is. You will show this in the [exercises](#ex-expressiveness). If we train with noise-free data, these step sizes may well be the ones we find. The precautions we discussed for the learned inverse, such as adding noise to the training data, are therefore just as relevant here. By [Result 2](#result-accuracy-stability), they again come at the cost of accuracy.
 
 ```{admonition} Remark: *Continuing beyond $M$ iterations*
 An unrolled method is trained to give a good result after exactly $M$ iterations. Continuing the iterations only makes sense if all layers are the same, i.e., $N_{\theta_k} = N_\theta$ and $\lambda_k = \lambda$. They then converge to a fixed point
@@ -905,391 +959,439 @@ In all cases, the result is only as good as the training data. The advice on [ch
 
 ## Exercises
 
-### Linear learned inverse
+(ex-linear-learned-inverse)=
+### What does a linear learned inverse learn?
 
-Collect the training images and data as columns of the matrices $X = (u_1, \ldots, u_N)$ and $Y = (f_1^\delta, \ldots, f_N^\delta)$, and consider a linear reconstruction map $\Psi(f) = Wf$ with $W\in\mathbb{R}^{n\times m}$.
+We consider a learned inverse that is a linear map, $\Psi(f) = Wf$, so that we can compare it to the methods from the previous lectures. The training data are $f_j^\delta = Ku_j + \epsilon_j$, where the noise $\epsilon_j$ is independent of the images, with mean zero and variance $\sigma^2I$. We assume that we have infinitely many training pairs, and that the matrix $C = \mathbb{E}[uu^*]$ is invertible.
 
-1. Show that $W = XY^\dagger$ solves the training problem {eq}`learned_inverse`, and that it is the solution with the smallest Frobenius norm.
-2. For noise-free data, show that $W=K^\dagger$ if $XX^*$ is a (non-zero) multiple of the identity.
+1. Show that for $\sigma > 0$ the training problem {eq}`learned_inverse_expected` is solved by $W = CK^*(KCK^* + \sigma^2I)^{-1}$.
+2. Show that $Wf^\delta$ is also the solution of the variational problem
 
-```{admonition} Answer
+$$\min_u \textstyle{\frac{1}{2}}\|Ku - f^\delta\|_2^2 + \textstyle{\frac{\sigma^2}{2}}\langle u,C^{-1}u\rangle.$$
+
+What do we get for $C = I$? What would you do with this result when $K$ or $\sigma$ changes?
+
+3. Now consider noise-free training data, for which $W = CK^*(KCK^*)^\dagger$. Let $K = U_k\Sigma_kV_k^*$ have rank $k$, and collect an orthonormal basis for the null-space of $K$ in the columns of $V_0$. Show that
+
+$$W = K^\dagger + V_0C_{0k}C_{kk}^{-1}\Sigma_k^{-1}U_k^*, \quad C_{kk} = V_k^*CV_k, \quad C_{0k} = V_0^*CV_k,$$
+
+and that $\|W\|_2 \geq \|K^\dagger\|_2$. Interpret the second term.
+
+4. Let $K$ represent a convolution, sampled at every other grid point, as defined in the code below. Learn $W$ from signals that consist of a single block, with and without noise in the training data. Do the same for a set of smooth training signals. Compare the results to the pseudo-inverse and to Tikhonov regularisation, for noisy data of both types of signals. Can you explain the differences?
+
+````{admonition} Answer
 :class: hint, dropdown
 
-1. The training problem is equivalent to minimising $\|WY - X\|_F^2 = \|Y^*W^* - X^*\|_F^2$. This is a separate least-squares problem with matrix $Y^*$ for each column of $W^*$. The minimum-norm solution is given by the pseudo-inverse, so $W^* = (Y^*)^\dagger X^* = (Y^\dagger)^*X^*$ and hence $W = XY^\dagger$.
+1. Setting the derivative of $\mathbb{E}\,\|Wf^\delta - u\|_2^2$ with respect to $W$ to zero gives $W\,\mathbb{E}[f^\delta(f^\delta)^*] = \mathbb{E}[u(f^\delta)^*]$. Because the noise is independent of $u$ and has mean zero, we have $\mathbb{E}[f^\delta(f^\delta)^*] = KCK^* + \sigma^2I$, which is invertible, and $\mathbb{E}[u(f^\delta)^*] = CK^*$.
 
-2. Let $XX^* = cI$ with $c > 0$ and $Y = KX$. Using $Y^\dagger = Y^*(YY^*)^\dagger$ we find
+2. The solution of the variational problem satisfies $(K^*K + \sigma^2C^{-1})u = K^*f^\delta$. From
 
-$$W = XX^*K^*(KXX^*K^*)^\dagger = cK^*(cKK^*)^\dagger = K^*(KK^*)^\dagger = K^\dagger.$$
+$$(K^*K + \sigma^2C^{-1})CK^* = K^*KCK^* + \sigma^2K^* = K^*(KCK^* + \sigma^2I)$$
+
+we find $(K^*K + \sigma^2C^{-1})^{-1}K^* = CK^*(KCK^* + \sigma^2I)^{-1} = W$. The linear learned inverse is thus a classical variational method, with a quadratic regulariser that is learned from the training images. For $C = I$ we retrieve Tikhonov regularisation with $\alpha = \sigma^2$. If $K$ or $\sigma$ changes, we have to learn $W$ again. The regulariser depends only on the images, so we can keep $C$ and solve the variational problem with the new $K$ and $\sigma$.
+
+3. We have $KCK^* = U_k\Sigma_kC_{kk}\Sigma_kU_k^*$, and hence $(KCK^*)^\dagger = U_k\Sigma_k^{-1}C_{kk}^{-1}\Sigma_k^{-1}U_k^*$. Because $V_kV_k^* + V_0V_0^* = I$, we can write $CK^* = (V_kC_{kk} + V_0C_{0k})\Sigma_kU_k^*$. Multiplying the two gives the desired expression, with $K^\dagger = V_k\Sigma_k^{-1}U_k^*$. The two terms map to orthogonal subspaces, so $\|Wf\|_2 \geq \|K^\dagger f\|_2$ for all $f$.
+
+    The second term predicts the null-space component from the measured component through *linear regression* on the training images. It is the linear counterpart of the second term in [Result 1](#result-conditional-mean). If the two components are uncorrelated in the training images, it vanishes and we are left with the pseudo-inverse.
+
+4. The results are shown in {numref}`exercise_linear`, and the table below lists the norm of each matrix and the relative errors for noisy data.
+
+| | $\Vert W\Vert_2$ | error for blocks | error for smooth signals |
+|---|---|---|---|
+| Pseudo-inverse | 123 | 0.88 | 0.59 |
+| Tikhonov | 25 | 0.32 | 0.20 |
+| Trained on blocks, no noise | 127 | 0.93 | 0.64 |
+| Trained on blocks, noise | 5.0 | 0.17 | 0.05 |
+| Trained on smooth signals, noise | 1.6 | 0.33 | 0.01 |
+
+Without noise in the training data, the learned inverse is as unstable as the pseudo-inverse, in agreement with part 3. With noise in the training data, it is more stable *and* more accurate than Tikhonov regularisation, because it knows which signals to expect. When trained on smooth signals, the learned inverse always returns a smooth signal. This works very well for smooth signals but not for blocks, and nothing in the result warns us.
+
+```{figure} #exercise_linear-cell
+:width: 600px
+:label: exercise_linear
+
+Reconstruction of a block from noisy data with a linear learned inverse, for three different training sets.
+```
+````
+
+```{code-cell} ipython3
+:label: exercise_linear-cell
+:tags: [hide-cell]
+
+import numpy as np
+import scipy.linalg as la
+import matplotlib.pyplot as plt
+import matplotlib as mpl
+mpl.rcParams['figure.dpi'] = 300
+
+# set random seed
+np.random.seed(1)
+
+# forward operator: convolution, measured at every other grid point
+n = 64
+a = 500
+sigma = 0.02
+x = np.linspace(0,1,n)
+K = la.toeplitz(np.exp(-a*x**2)/((n-1)*np.sqrt(np.pi/a)))[::2]
+m = K.shape[0]
+
+# training signals
+def blocks(N):
+    edges = np.sort(np.random.rand(2,N),axis=0)
+    height = 0.5 + np.random.rand(N)
+    return height*((x[:,None] > edges[0]) & (x[:,None] < edges[1]))
+
+def smooth(N):
+    k = np.arange(1,6)
+    return np.sin(np.pi*np.outer(x,k))@(np.random.randn(5,N)/k[:,None])
+
+# reconstruction matrices
+def learn(U,sigma):
+    F = K@U + sigma*np.random.randn(m,U.shape[1])
+    return (U@F.T)@la.pinv(F@F.T)
+
+N = 20000
+W = {'pseudo-inverse': la.pinv(K),
+     'Tikhonov': K.T@la.inv(K@K.T + sigma**2*np.eye(m)),
+     'blocks, no noise': learn(blocks(N),0),
+     'blocks, noise': learn(blocks(N),sigma),
+     'smooth, noise': learn(smooth(N),sigma)}
+
+# plot reconstructions of a block from noisy data
+u = 1.0*(abs(x - 0.5) < .2)
+f = K@u + sigma*np.random.randn(m)
+
+fig,ax = plt.subplots(1,3,sharey=True)
+for k,name in enumerate(['blocks, no noise','blocks, noise','smooth, noise']):
+    ax[k].plot(x,u,'k--',label='ground truth')
+    ax[k].plot(x,W['Tikhonov']@f,alpha=.5,label='Tikhonov')
+    ax[k].plot(x,W[name]@f,label='learned inverse')
+    ax[k].set_title(name)
+    ax[k].set_xlabel(r'$x$')
+ax[0].set_ylabel(r'$u(x)$')
+fig.set_size_inches(10,3.5)
+fig.tight_layout(rect=(0,.08,1,1))
+fig.legend(*ax[0].get_legend_handles_labels(),loc='lower center',ncol=3)
+plt.show()
 ```
 
-(ex-null-space-components)=
-### Null-space components
+```{code-cell} ipython3
+:tags: [hide-cell]
 
-We continue with the linear learned inverse for noise-free data. Let $C = \frac{1}{N}XX^*$ and let $K = U_k\Sigma_kV_k^*$ have rank $k$. Collect an orthonormal basis for the null-space of $K$ in the columns of $V_0$. Define $C_{kk} = V_k^*CV_k$ and $C_{0k} = V_0^*CV_k$, and assume that $C_{kk}$ is invertible.
-
-1. Show that $W = K^\dagger + V_0C_{0k}C_{kk}^{-1}\Sigma_k^{-1}U_k^*$.
-2. Interpret the second term. When does it vanish?
-
-```{admonition} Answer
-:class: hint, dropdown
-
-1. As in the previous exercise we have $W = CK^*(KCK^*)^\dagger$. We find $KCK^* = U_k\Sigma_kC_{kk}\Sigma_kU_k^*$, so $(KCK^*)^\dagger = U_k\Sigma_k^{-1}C_{kk}^{-1}\Sigma_k^{-1}U_k^*$. Because $V_kV_k^* + V_0V_0^* = I$ we can write $CK^* = CV_k\Sigma_kU_k^* = (V_kC_{kk} + V_0C_{0k})\Sigma_kU_k^*$. Multiplying the two gives
-
-$$W = (V_k + V_0C_{0k}C_{kk}^{-1})\Sigma_k^{-1}U_k^*,$$
-
-and the first term is $K^\dagger = V_k\Sigma_k^{-1}U_k^*$.
-
-2. The second term predicts the null-space component from the measured component $V_k^*u = \Sigma_k^{-1}U_k^*f$ through *linear regression* on the training images. It is the linear counterpart of the second term in [Result 1](#result-conditional-mean). It vanishes when $C_{0k} = 0$, i.e., when the two components are uncorrelated in the training images. The training images then give us no (linear) information on the null-space.
-```
-
-(ex-learned-ill-posedness)=
-### Ill-posedness of the learned inverse
-
-1. Under the assumptions of the previous exercise, show that $\|W\|_2\geq\|K^\dagger\|_2$. What does this say about training with noise-free data?
-2. Now add noise to the training data, $f_j^\delta = Ku_j + \epsilon_j$, with $\epsilon_j$ independent of the images, with mean zero and variance $\sigma^2I$. Show that for $N\rightarrow\infty$ we get $W = CK^*(KCK^* + \sigma^2I)^{-1}$, with $C$ now denoting the limit of $\frac{1}{N}XX^*$. Show that $C = I$ yields Tikhonov regularisation.
-
-```{admonition} Answer
-:class: hint, dropdown
-
-1. The two terms of $W$ map to orthogonal subspaces, so
-
-$$\|Wf\|_2^2 = \|K^\dagger f\|_2^2 + \|V_0C_{0k}C_{kk}^{-1}\Sigma_k^{-1}U_k^*f\|_2^2 \geq \|K^\dagger f\|_2^2$$
-
-for all $f$, and hence $\|W\|_2 \geq \|K^\dagger\|_2 = 1/\sigma_k$. A rich set of training images with noise-free data thus leads to a learned inverse that is at least as unstable as the pseudo-inverse.
-
-2. Let $E = (\epsilon_1, \ldots, \epsilon_N)$ so that $Y = KX + E$. By the law of large numbers we have $\frac{1}{N}EE^* \rightarrow \sigma^2I$ and $\frac{1}{N}XE^* \rightarrow 0$. Hence $\frac{1}{N}XY^* \rightarrow CK^*$ and $\frac{1}{N}YY^* \rightarrow KCK^* + \sigma^2I$. Since the latter is invertible, $W = XY^*(YY^*)^{-1}$ converges to the given expression.
-
-For $C = I$ we get $W = K^*(KK^* + \sigma^2I)^{-1}$. From $K^*(KK^* + \sigma^2I) = (K^*K + \sigma^2I)K^*$ it follows that this is equal to $(K^*K + \sigma^2I)^{-1}K^*$, which is Tikhonov regularisation with $\alpha = \sigma^2$.
-```
-
-(ex-accuracy-stability)=
-### Accuracy versus stability
-
-1. Prove [Result 2](#result-accuracy-stability).
-2. Let $\Psi$ be exact for two training images $u$ and $u'$ with $K(u-u') \neq 0$. Give a lower bound for its Lipschitz constant. What happens if $K(u-u') = 0$ and $u \neq u'$?
-
-```{admonition} Answer
-:class: hint, dropdown
-
-1. By the triangle inequality we have
-
-$$\|u - u'\|_2 \leq \|u - \Psi(f)\|_2 + \|\Psi(f) - \Psi(f')\|_2 + \|\Psi(f') - u'\|_2.$$
-
-The middle term is bounded by $L\|f - f'\|_2 = L\|K(u-u')\|_2$. Re-arranging gives the desired result.
-
-2. The left-hand side in Result 2 is zero, so $L \geq \|u-u'\|_2/\|K(u-u')\|_2$. If $K(u-u') = 0$ the two images have the same data, so $\Psi$ cannot be exact for both.
-```
-
-(ex-gaussian-posterior)=
-### Gaussian posterior
-
-In this and the following three exercises we take the prior $N(0,C)$ with $C$ invertible, and noise $\epsilon\sim N(0,\sigma^2I)$. Show that the posterior is Gaussian with covariance and mean
-
-$$S = (C^{-1} + \sigma^{-2}K^*K)^{-1}, \qquad m = \sigma^{-2}SK^*f^\delta.$$
-
-```{admonition} Answer
-:class: hint, dropdown
-
-Up to a constant, we have
-
-$$-\log\pi_{\text{post}}(u|f^\delta) = \frac{1}{2\sigma^2}\|Ku - f^\delta\|_2^2 + \frac12\langle u, C^{-1}u\rangle = \frac12\langle u,S^{-1}u\rangle - \sigma^{-2}\langle u,K^*f^\delta\rangle + \text{const}.$$
-
-Because $\sigma^{-2}K^*f^\delta = S^{-1}m$, completing the square gives $\frac12\langle u - m,S^{-1}(u-m)\rangle + \text{const}$, which corresponds to $N(m,S)$.
-```
-
-### Learning to sample
-
-Take $T(w) = c + Bw$ with $B$ invertible.
-
-1. Show that minimising the objective in [Result 3](#result-learning-to-sample) gives $c = m$ and $BB^* = S$, with $m$ and $S$ from the previous exercise. Is $B$ unique?
-2. What happens if we leave out the log-determinant?
-
-```{admonition} Answer
-:class: hint, dropdown
-
-1. By the previous exercise, the first two terms of the objective are $\frac12\langle u-m,S^{-1}(u-m)\rangle + \text{const}$ with $u = c + Bw$. Since $\mathbb{E}[w] = 0$ and $\mathbb{E}[ww^*] = I$, the objective is
-
-$$\frac12\langle c-m,S^{-1}(c-m)\rangle + \frac12\|S^{-1/2}B\|_F^2 - \log|\det B| + \text{const}.$$
-
-The first term gives $c = m$. For the others, let $\mu_i$ denote the singular values of $S^{-1/2}B$. Then $\log|\det B| = \sum_i\log\mu_i + \text{const}$, so we need to minimise $\sum_i\left(\frac12\mu_i^2 - \log\mu_i\right)$. The minimum is attained for $\mu_i = 1$, so $S^{-1/2}B$ is an orthogonal matrix and $BB^* = S$. The matrix $B$ is not unique: we can replace it by $BQ$ for any orthogonal $Q$. This is because $Qw$ has the same distribution as $w$.
-
-2. We then minimise $\frac12\|S^{-1/2}B\|_F^2$, which gives $B = 0$. All samples are equal to $m$, which is also the MAP estimate.
-```
-
-### Amortisation
-
-1. Conclude from the previous exercises that a map of the form $T(w,f^\delta) = Wf^\delta + Bw$ can sample from the posterior for *all* data.
-2. Show that learning $W$ and $B$ from infinitely many training pairs, as in [Result 4](#result-amortised-sampling), gives $Wf^\delta = m$ and $BB^* = S$. Do we need to know $C$?
-
-```{admonition} Answer
-:class: hint, dropdown
-
-1. The mean $m = \sigma^{-2}SK^*f^\delta$ is linear in $f^\delta$ and the covariance $S$ does not depend on $f^\delta$. We can thus take $W = \sigma^{-2}SK^*$ and one $B$ with $BB^* = S$ for all data.
-
-2. We have $T^{-1}(u,f^\delta) = B^{-1}(u - Wf^\delta)$, so the objective is
-
-$$\frac12\mathbb{E}\,\|B^{-1}(u - Wf^\delta)\|_2^2 + \log|\det B|.$$
-
-Write $u - Wf^\delta = (u - m) + (m - Wf^\delta)$. Given $f^\delta$, the first part has mean zero and covariance $S$, while the second part is fixed. The first term is therefore equal to $\frac12\|B^{-1}S^{1/2}\|_F^2 + \frac12\mathbb{E}\,\|B^{-1}(m - Wf^\delta)\|_2^2$. The latter vanishes for $Wf^\delta = m$. With $\mu_i$ the singular values of $B^{-1}S^{1/2}$ it remains to minimise $\sum_i\left(\frac12\mu_i^2 - \log\mu_i\right)$, which gives $\mu_i = 1$ and hence $BB^* = S$.
-
-We do not need to know $C$: the objective only involves the training pairs. The covariance $C$ is learned implicitly.
-```
-
-(ex-posterior-mean)=
-### Posterior mean and the learned inverse
-
-Show that $m = Wf^\delta$, with $W$ the linear learned inverse for noisy training data from the [exercise on ill-posedness](#ex-learned-ill-posedness). What do we get for $C = I$?
-
-```{admonition} Answer
-:class: hint, dropdown
-
-We have
-
-$$S^{-1}CK^* = K^* + \sigma^{-2}K^*KCK^* = \sigma^{-2}K^*(KCK^* + \sigma^2I).$$
-
-Multiplying by $S$ from the left and by $(KCK^* + \sigma^2I)^{-1}$ from the right gives $\sigma^{-2}SK^* = CK^*(KCK^* + \sigma^2I)^{-1} = W$. For $C = I$ this is Tikhonov regularisation with $\alpha = \sigma^2$. In the Gaussian case, the ideal learned inverse is thus linear.
+# norm and relative error for noisy data
+tests = {'blocks': blocks(1000), 'smooth': smooth(1000)}
+print(f"{'':18s}{'norm':>8s}" + ''.join(f'{t:>10s}' for t in tests))
+for name in W:
+    err = []
+    for U in tests.values():
+        F = K@U + sigma*np.random.randn(m,U.shape[1])
+        err.append(la.norm(W[name]@F - U)/la.norm(U))
+    print(f'{name:18s}{la.norm(W[name],2):8.1f}' + ''.join(f'{e:10.2f}' for e in err))
 ```
 
 (ex-bimodal)=
-### Fitting a bimodal posterior
+### Two solutions, one answer
 
-Consider a one-dimensional posterior with two modes,
+In the section on generative models we saw an example of a posterior distribution with two modes. We study this in one dimension, with
 
-$$\pi_{\text{post}} = \textstyle{\frac12}N(-1,s^2) + \textstyle{\frac12}N(1,s^2),$$
+$$\pi_{\text{post}} = \textstyle{\frac12}N(-1,s^2) + \textstyle{\frac12}N(1,s^2), \quad s \ll 1.$$
 
-with $s \ll 1$, and the linear map $T(w) = c + bw$ with $b > 0$ and $w\sim N(0,1)$. The generated samples then have distribution $\pi_\phi = N(c,b^2)$.
+We can think of $u$ as the null-space component of the image in [the example](#example-circle).
 
-1. Find the $c$ and $b$ that minimise $D_{\text{KL}}(\pi_{\text{post}}\,\|\,\pi_\phi)$. Sketch the result. What goes wrong?
-2. Now consider $D_{\text{KL}}(\pi_\phi\,\|\,\pi_{\text{post}})$. Show that it is at most $\log 2$ for $c = 1$, $b = s$. Show that for $c = 0$ it tends to infinity as $s\rightarrow 0$, whatever the value of $b$. What goes wrong here?
-3. *Bonus:* What kind of map, or network architecture, could represent both modes? Would this be enough to avoid the problems found above?
+1. What does the ideal learned inverse return? Compare the posterior density at this point to that at $u = 1$. What does a variational method with a strongly convex regulariser return, if the functional is symmetric, $J(-u) = J(u)$?
+2. We try to do better by learning to sample, using the linear map $T(w) = c + bw$ with $b > 0$ and $w\sim N(0,1)$. The samples have distribution $\pi_\phi = N(c,b^2)$. Find the $c$ and $b$ that minimise $D_{\text{KL}}(\pi_{\text{post}}\,\|\,\pi_\phi)$.
+3. Now consider $D_{\text{KL}}(\pi_\phi\,\|\,\pi_{\text{post}})$. Show that it is at most $\log 2$ for $c = 1$, $b = s$. Show that for $c = 0$ it tends to infinity as $s\rightarrow 0$, whatever the value of $b$.
+4. Minimise both divergences numerically for $s = 0.3$, starting from various initial guesses for $c$. Which solutions do you find? What happens for larger $s$?
+5. *Bonus:* What kind of map, or network architecture, could represent both modes? Would this be enough to avoid the problems found above?
 
-```{admonition} Answer
+````{admonition} Answer
 :class: hint, dropdown
 
-1. Up to a constant, the divergence is
+1. The ideal learned inverse returns the posterior mean, which is $u = 0$ by symmetry. The ratio of the densities at $u = 0$ and $u = 1$ is approximately $2e^{-1/(2s^2)}$, which for $s = 0.3$ is less than one percent. A strongly convex functional has a unique minimiser. If $u$ is a minimiser of a symmetric functional then so is $-u$, so it has to be $u = 0$. Both methods thus give an answer that is very unlikely.
+
+2. Up to a constant, the divergence is
 
 $$-\mathbb{E}_{u\sim\pi_{\text{post}}}\left[\log\pi_\phi(u)\right] = \log b + \frac{\mathbb{E}\,(u-c)^2}{2b^2} + \text{const}.$$
 
 It is minimised by the mean and variance of the posterior: $c = 0$ and $b^2 = 1 + s^2$. The result is a wide Gaussian centred between the modes, where the posterior is almost zero. This is mode averaging.
 
-2. For $c = 1$, $b = s$ we have $\pi_{\text{post}} \geq \frac12\pi_\phi$, so $\log(\pi_\phi/\pi_{\text{post}}) \leq \log 2$ and the same holds for its mean. For $c = 0$ we use that $\pi_{\text{post}}(u) \leq \frac{1}{s\sqrt{2\pi}}\exp\left(-\frac{(|u|-1)^2}{2s^2}\right)$ to find
+3. For $c = 1$, $b = s$ we have $\pi_{\text{post}} \geq \frac12\pi_\phi$, so $\log(\pi_\phi/\pi_{\text{post}}) \leq \log 2$ and the same holds for its mean. For $c = 0$ we use that $\pi_{\text{post}}(u) \leq \frac{1}{s\sqrt{2\pi}}\exp\left(-\frac{(|u|-1)^2}{2s^2}\right)$ to find
 
 $$D_{\text{KL}}(\pi_\phi\,\|\,\pi_{\text{post}}) \geq \frac{\mathbb{E}\,(b|w|-1)^2}{2s^2} + \log\frac{s}{b} - \frac12.$$
 
-Since $\mathbb{E}|w| = \sqrt{2/\pi}$, we have $\mathbb{E}\,(b|w|-1)^2 = b^2 - 2b\sqrt{2/\pi} + 1 \geq 1 - 2/\pi > 0$, and it grows like $b^2$ for large $b$. The first term therefore dominates as $s\rightarrow0$. It is much better to describe one mode well than to cover both: this is mode collapse. By symmetry, $c = -1$ is just as good, and the initialisation determines which mode is found.
+Since $\mathbb{E}|w| = \sqrt{2/\pi}$, we have $\mathbb{E}\,(b|w|-1)^2 = b^2 - 2b\sqrt{2/\pi} + 1 \geq 1 - 2/\pi > 0$, and it grows like $b^2$ for large $b$. The first term therefore dominates as $s\rightarrow0$. It is much better to describe one mode well than to cover both: this is mode collapse.
 
-3. The map needs to be nonlinear. In one dimension, $T = F^{-1}\circ\Phi$ is exact, with $F$ and $\Phi$ the cumulative distribution functions of the posterior and the standard normal distribution. A network with enough layers can approximate it. However, the samples have to be split at $w = 0$, where the slope is $T'(0) = s\,e^{1/(2s^2)}$. A continuous map can thus only separate the modes by being extremely steep, and always generates some samples in between.
+4. The results are shown in {numref}`exercise_bimodal`. The first divergence always leads to $c = 0$. For the second one, the result depends on the initial guess. When starting close to one of the modes, we end up in that mode, with $b \approx s$. When starting close to $c = 0$, we get stuck in a local minimum at $c = 0$, $b\approx 0.9$, for which the divergence is larger. For larger $s$ the two modes overlap, and the only minimum is at $c = 0$.
+
+```{figure} #exercise_bimodal-cell
+:width: 600px
+:label: exercise_bimodal
+
+Fitting a Gaussian to a bimodal posterior. Left: the posterior for $s = 0.3$ and the results for both divergences. Right: $D_{\text{KL}}(\pi_\phi\,\|\,\pi_{\text{post}})$ as a function of $c$, for the best possible $b$. For small $s$ there are several local minima.
+```
+
+5. The map needs to be nonlinear. In one dimension, $T = F^{-1}\circ\Phi$ is exact, with $F$ and $\Phi$ the cumulative distribution functions of the posterior and the standard normal distribution. A network with enough layers can approximate it. However, the samples have to be split at $w = 0$, where the slope is $T'(0) = s\,e^{1/(2s^2)}$. A continuous map can thus only separate the modes by being extremely steep, and always generates some samples in between.
 
     An alternative is to build the modes into the architecture: first pick one of several maps $T_k(w) = c_k + b_kw$ at random, with learned probabilities, and then apply it. This is a *mixture* model, and two components are enough here.
 
     A richer map solves mode averaging, as the posterior can now be represented. It does not automatically solve mode collapse: both components may still end up in the same mode, which remains a poor solution in which the training can get stuck.
+````
+
+```{code-cell} ipython3
+:label: exercise_bimodal-cell
+:tags: [hide-cell]
+
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib as mpl
+mpl.rcParams['figure.dpi'] = 300
+from scipy.optimize import minimize
+
+# grid for numerical integration
+u = np.linspace(-6,6,6001)
+h = u[1] - u[0]
+
+# logarithm of the normal distribution and of the bimodal posterior
+def lognormal(c,b):
+    return -(u - c)**2/(2*b**2) - np.log(b*np.sqrt(2*np.pi))
+
+def logpost(s):
+    return np.logaddexp(lognormal(-1,s),lognormal(1,s)) - np.log(2)
+
+# Kullback-Leibler divergence between two densities, given their logarithms
+def KL(logp,logq):
+    return h*np.sum(np.exp(logp)*(logp - logq))
+
+s = 0.3
+post = logpost(s)
+
+# minimise both divergences over c and log(b), from various initial guesses
+def fit(divergence,c0):
+    c,logb = minimize(lambda p: divergence(lognormal(p[0],np.exp(p[1]))),[c0,np.log(0.5)]).x
+    return c, np.exp(logb)
+
+averaging, collapse = [], []
+for c0 in [-1.5,-0.1,0,0.1,1.5]:
+    averaging.append(fit(lambda phi: KL(post,phi),c0))
+    collapse.append(fit(lambda phi: KL(phi,post),c0))
+
+# KL(phi||post) as a function of c, minimised over b
+c = np.linspace(-1.5,1.5,61)
+def profile(s):
+    b = np.linspace(0.05,1.5,150)
+    return [min(KL(lognormal(ci,bi),logpost(s)) for bi in b) for ci in c]
+
+# plot
+fig,ax = plt.subplots(1,2)
+ax[0].plot(u,np.exp(post),'k',lw=3,alpha=.3,label='posterior')
+ax[0].plot(u,np.exp(lognormal(*averaging[0])),label=r'minimising $D_{KL}(\pi_{post}||\pi_\phi)$')
+ax[0].plot(u,np.exp(lognormal(*collapse[-1])),'C1',label=r'minimising $D_{KL}(\pi_\phi||\pi_{post})$')
+ax[0].plot(u,np.exp(lognormal(*collapse[0])),'C1--')
+ax[0].set_xlim(-3,3)
+ax[0].set_ylim(0,2)
+ax[0].set_xlabel(r'$u$')
+ax[0].legend()
+for s in [0.2,0.3,0.6]:
+    ax[1].plot(c,profile(s),label=r'$s = $'+str(s))
+ax[1].axhline(np.log(2),color='k',ls=':',label=r'$\log 2$')
+ax[1].set_xlabel(r'$c$')
+ax[1].set_ylabel(r'$\min_b\, D_{KL}(\pi_\phi||\pi_{post})$')
+ax[1].legend()
+fig.set_size_inches(10,4)
+fig.tight_layout()
+plt.show()
 ```
 
-### Quadratic regulariser
+(ex-expressiveness)=
+### Expressiveness versus stability
 
-In this and the following two exercises we take $R(u) = \frac12\langle u,Lu\rangle$ with $L$ symmetric positive definite.
+How does the choice of the architecture influence the trade-off between accuracy and stability? We study this for the simplest possible unrolled method: $M$ gradient steps with learned step sizes, without any network,
 
-1. Show that the solution of {eq}`learned_variational` is $\widetilde{u} = (K^*K + \alpha L)^{-1}K^*f^\delta$.
-2. Let $C$ denote the (invertible) covariance matrix of the training images. Show that for $L = C^{-1}$ and $\alpha = \sigma^2$ we get the linear learned inverse for noisy training data from the [exercise on ill-posedness](#ex-learned-ill-posedness).
+$$u_{k+1} = u_k - \lambda_kK^*(Ku_k - f^\delta), \quad k = 0,\ldots,M-1, \quad u_0 = 0.$$
 
-```{admonition} Answer
+The number of layers $M$ determines how expressive the method is. Let $(u_i,v_i,\sigma_i)$ denote the singular system of $K$, with rank $r$.
+
+1. Show that the method is of the same form as the regularised pseudo-inverse from [](./discrete_ip_regularization.md):
+
+$$\Psi(f^\delta) = \sum_{i=1}^r \rho(\sigma_i)\langle u_i,f^\delta\rangle v_i, \quad \rho(\sigma) = \frac{1}{\sigma}\left(1 - \prod_{k=0}^{M-1}(1 - \lambda_k\sigma^2)\right).$$
+
+2. Show that we can choose the step sizes such that $\Psi = K^\dagger$ when $M$ is equal to the number of distinct singular values. Why does this not contradict [Result 9](#result-unrolled-stability)? What does this result tell us when $0\leq\lambda_k\leq 2/\|K\|_2^2$?
+3. Let the training data contain noise with variance $\sigma_\epsilon^2I$, independent of the images. Show that the expected squared error is given by
+
+$$\sum_{i=1}^r\left(c_i\left(1 - \sigma_i\rho(\sigma_i)\right)^2 + \sigma_\epsilon^2\rho(\sigma_i)^2\right) + \text{const}, \quad c_i = \mathbb{E}\,\langle v_i,u\rangle^2.$$
+
+4. Learn the step sizes for the convolution problem from the [first exercise](#ex-linear-learned-inverse), with blocks as training signals, by minimising this expression numerically for $M = 1,2,4,8,16$. Do this *(i)* for noise-free training data, *(ii)* for noise-free training data with $\lambda_k\leq 2/\|K\|_2^2$, and *(iii)* for noisy training data. Plot the error for noise-free data against the Lipschitz constant. How does the error for noisy data depend on $M$?
+
+````{admonition} Answer
 :class: hint, dropdown
 
-1. The functional is differentiable and strictly convex, so the solution is found by setting the gradient to zero: $K^*(K\widetilde{u} - f^\delta) + \alpha L\widetilde{u} = 0$. The matrix $K^*K + \alpha L$ is positive definite, and hence invertible.
+1. All updates are in the range of $K^*$, so the iterates have no null-space component. For the coefficients $a_k = \langle v_i,u_k\rangle$ we find $a_{k+1} = a_k - \lambda_k\sigma_i(\sigma_ia_k - \langle u_i,f^\delta\rangle)$, or
 
-2. We have $(K^*K + \sigma^2C^{-1})CK^* = K^*KCK^* + \sigma^2K^* = K^*(KCK^* + \sigma^2I)$. Multiplying with the inverses from the left and the right gives
+$$a_{k+1} - \frac{\langle u_i,f^\delta\rangle}{\sigma_i} = (1 - \lambda_k\sigma_i^2)\left(a_k - \frac{\langle u_i,f^\delta\rangle}{\sigma_i}\right).$$
 
-$$(K^*K + \sigma^2C^{-1})^{-1}K^* = CK^*(KCK^* + \sigma^2I)^{-1} = W.$$
+Applying this $M$ times, starting from $a_0 = 0$, gives the desired result.
+
+2. Let $s_0 > s_1 > \ldots > s_{M-1} > 0$ be the distinct singular values and take $\lambda_k = 1/s_k^2$. For each $\sigma_i$, one of the factors in the product is zero, so $\rho(\sigma_i) = 1/\sigma_i$. Result 9 does not apply when some of these step sizes are larger than $2/\|K\|_2^2 = 2/s_0^2$, which is the case when $K$ is ill-conditioned. If we do restrict the step sizes, the result (with $\ell = 1$, as there is no network) tells us that the Lipschitz constant is at most $\|K\|_2\sum_k\lambda_k \leq 2M/\|K\|_2$, however small the smallest singular value is.
+
+3. The $i$-th coefficient of the error is
+
+$$\langle v_i,\Psi(f^\delta) - u\rangle = \left(\sigma_i\rho(\sigma_i) - 1\right)\langle v_i,u\rangle + \rho(\sigma_i)\langle u_i,\epsilon\rangle.$$
+
+Squaring and taking the expectation, the cross term vanishes because the noise is independent of $u$ and has mean zero. The null-space component of $u$ is not reconstructed and contributes a constant.
+
+4. The results are shown in {numref}`exercise_expressiveness`. In all cases, the Lipschitz constant is $\max_i|\rho(\sigma_i)|$. For noise-free training data, adding layers reduces the error on noise-free data, but at the same time increases the Lipschitz constant. Once $M$ is larger than about four, the error for *noisy* data goes up. A more expressive architecture is then worse. This is the trade-off from [Result 2](#result-accuracy-stability).
+
+    There are two ways out. We can restrict the architecture by bounding the step sizes, which limits the growth of the Lipschitz constant. Or we can train with noisy data, in which case the method learns not to use the additional layers for amplifying noise. In both cases, we give up some accuracy for noise-free data. No matter what we do, the error cannot be smaller than the null-space component, as this architecture has no means to predict it. For this we would need a network.
+
+```{figure} #exercise_expressiveness-cell
+:width: 600px
+:label: exercise_expressiveness
+
+Gradient steps with learned step sizes, for $M = 1,2,4,8,16$ layers. Left: relative error for noise-free data against the Lipschitz constant. Each marker corresponds to a value of $M$, which increases from top to bottom. Right: relative error for data with noise level $0.05$, against the number of layers.
 ```
-
-### Re-using a quadratic regulariser
-
-1. Conclude from the previous exercise that $L = C^{-1}$ is the right choice for *every* $K$ and $\sigma$, whereas the linear learned inverse $W$ has to be relearned.
-2. Take $C = \begin{pmatrix}1&\rho\\\rho&1\end{pmatrix}$ with $|\rho| < 1$, and consider the operators $K_1 = (1\;\;0)$ and $K_2 = (0\;\;1)$ with noise levels $\sigma_1$ and $\sigma_2$. Compute the solution with $L = C^{-1}$ in both cases, with $\alpha$ adjusted to the noise level. Compare this to using the linear learned inverse for $K_1$ and $\sigma_1$ in both cases. What goes wrong if only the noise level changes, and what if the operator changes?
-
-```{admonition} Answer
-:class: hint, dropdown
-
-1. The regulariser with $L = C^{-1}$ depends on the training images only. With this choice, $K$ and $\alpha = \sigma^2$ enter through the variational problem, and for each combination we retrieve the corresponding linear learned inverse. The matrix $W$ itself depends on both $K$ and $\sigma$.
-
-2. We use the expression $\widetilde{u} = CK^*(KCK^* + \sigma^2I)^{-1}f^\delta$. For both operators, $KCK^* = 1$, so
-
-$$\widetilde{u} = \frac{f^\delta}{1 + \sigma_1^2}\begin{pmatrix}1\\\rho\end{pmatrix} \quad \text{for} \quad K_1, \qquad \widetilde{u} = \frac{f^\delta}{1 + \sigma_2^2}\begin{pmatrix}\rho\\1\end{pmatrix} \quad \text{for} \quad K_2.$$
-
-The measured pixel is slightly reduced to account for the noise, and the other pixel is predicted from it using the correlation $\rho$. The linear learned inverse returns the first expression in both cases. If only the noise level changes, the result has the right direction but is multiplied by the wrong factor. If the operator changes, the learned inverse assigns the measurement to the wrong pixel.
-```
-
-### Null-space components of the regularised solution
-
-Take $L = C^{-1}$ and let $\alpha\rightarrow 0$. Show that the solution converges to the noise-free linear learned inverse, $W = CK^*(KCK^*)^\dagger$, applied to the data. What does this say about the null-space component?
-
-```{admonition} Answer
-:class: hint, dropdown
-
-Let $B = KC^{1/2}$. As in the previous exercises we have
-
-$$\widetilde{u} = CK^*(KCK^* + \alpha I)^{-1}f^\delta = C^{1/2}B^*(BB^* + \alpha I)^{-1}f^\delta.$$
-
-The matrix $B^*(BB^* + \alpha I)^{-1}$ is the Tikhonov-regularised pseudo-inverse of $B$, which converges to $B^\dagger = B^*(BB^*)^\dagger$ as $\alpha\rightarrow 0$. The limit is $C^{1/2}B^*(BB^*)^\dagger f^\delta = CK^*(KCK^*)^\dagger f^\delta$.
-
-In the exercise on [null-space components](#ex-null-space-components) we saw that the null-space component of $Wf$ is predicted from the measured component by linear regression on the training images. The same thus holds for the regularised solution. This agrees with Result 7: among all solutions of $Ku = f$, we find the one for which $\langle u,C^{-1}u\rangle$ is smallest.
-```
-
-### Stability for smooth regularisers
-
-Let $R_\theta$ be differentiable and $\mu$-strongly convex, so that $\langle\nabla R_\theta(u) - \nabla R_\theta(u'),u-u'\rangle \geq \mu\|u-u'\|_2^2$. Give a short proof of Result 6 by subtracting the optimality conditions for data $f$ and $f'$.
-
-```{admonition} Answer
-:class: hint, dropdown
-
-Let $u$ and $u'$ be the solutions for data $f$ and $f'$, and let $d = u - u'$. Subtracting the optimality conditions gives
-
-$$K^*Kd + \alpha\left(\nabla R_\theta(u) - \nabla R_\theta(u')\right) = K^*(f - f').$$
-
-Taking the inner product with $d$ and using strong convexity, we find
-
-$$\|Kd\|_2^2 + \alpha\mu\|d\|_2^2 \leq \langle Kd,f-f'\rangle \leq \|Kd\|_2^2 + \textstyle{\frac14}\|f-f'\|_2^2,$$
-
-where the last step follows from $\|Kd - \frac12(f-f')\|_2^2 \geq 0$. Hence $\|d\|_2 \leq \frac{1}{2\sqrt{\alpha\mu}}\|f-f'\|_2$.
-```
-
-### Denoiser for a Gaussian prior
-
-Let $u\sim N(0,C)$ with $C$ invertible.
-
-1. Show that the ideal denoiser is $D = C(C + \tau^2I)^{-1}$, and that it is the proximal operator of $\tau^2R$ with $R(u) = \frac12\langle u,C^{-1}u\rangle$.
-2. Show that Tweedie's formula gives a quadratic regulariser with $L = (C + \tau^2I)^{-1}$. What happens as $\tau\rightarrow 0$?
-
-```{admonition} Answer
-:class: hint, dropdown
-
-1. The ideal denoiser is the posterior mean for $K = I$ and $\sigma = \tau$. By the exercise on the [posterior mean](#ex-posterior-mean), this is $C(C + \tau^2I)^{-1}v$. The proximal operator minimises $\frac12\|u-v\|_2^2 + \frac{\tau^2}{2}\langle u,C^{-1}u\rangle$, so it is given by $(I + \tau^2C^{-1})^{-1}v = C(C + \tau^2I)^{-1}v$. The two are equal because the posterior mean and the MAP estimate coincide in the Gaussian case.
-
-2. We have
-
-$$\nabla R(v) = \frac{1}{\tau^2}\left(v - Dv\right) = \frac{1}{\tau^2}\left((C + \tau^2I) - C\right)(C + \tau^2I)^{-1}v = (C + \tau^2I)^{-1}v,$$
-
-which is the gradient of $\frac12\langle v,(C + \tau^2I)^{-1}v\rangle$. Indeed, $v = u + \tau\eta$ has covariance $C + \tau^2I$. As $\tau\rightarrow 0$ we retrieve $L = C^{-1}$.
-```
-
-(ex-convex-networks)=
-### Convex networks
-
-Consider the convex network from the section on learned regularisers.
-
-1. Show that $R_\theta$ is a convex function of $u$ if the elements of $W_k$ are non-negative and $\varphi$ is convex and non-decreasing.
-2. Why may the elements of $A_k$, which act directly on the input, be negative?
-
-```{admonition} Answer
-:class: hint, dropdown
-
-1. We use induction to show that all elements of $z_k$ are convex functions of $u$. If $g$ is convex and $\varphi$ is convex and non-decreasing, then $\varphi\circ g$ is convex, because for $t\in[0,1]$
-
-$$\varphi(g(tu + (1-t)u')) \leq \varphi(tg(u) + (1-t)g(u')) \leq t\varphi(g(u)) + (1-t)\varphi(g(u')).$$
-
-The elements of $A_0u + b_0$ are affine in $u$, and hence convex, so the elements of $z_1$ are convex. If the elements of $z_k$ are convex, then so are those of $W_kz_k + A_ku + b_k$, as these are the sum of a combination of convex functions with non-negative weights and an affine function. Hence, the elements of $z_{k+1}$ are convex. Finally, $R_\theta$ is a sum of convex functions.
-
-2. An affine function is convex, regardless of the sign of its coefficients. For $W_k$ this does not work, because $-g$ is in general not convex when $g$ is.
-```
-
-(ex-learned-step-sizes)=
-### Learned step sizes
-
-Let $K$ have $M$ distinct non-zero singular values, $s_0 > s_1 > \ldots > s_{M-1} > 0$. We perform $M$ gradient steps, $u_{k+1} = u_k - \lambda_kK^*(Ku_k - f)$, starting from $u_0 = 0$.
-
-1. Show that the step sizes $\lambda_k = 1/s_k^2$ give $u_M = K^\dagger f$.
-2. What does this say about the stability of a method with learned step sizes? Why does it not contradict [Result 9](#result-unrolled-stability)?
-
-```{admonition} Answer
-:class: hint, dropdown
-
-1. Let $(u_i,v_i,\sigma_i)$ denote the singular system of $K$, and let $c_{k,i} = \langle v_i,u_k\rangle$ be the coefficients of the iterates. They satisfy
-
-$$c_{k+1,i} = c_{k,i} - \lambda_k\sigma_i\left(\sigma_ic_{k,i} - \langle u_i,f\rangle\right).$$
-
-The difference with the coefficients of the pseudo-inverse, $e_{k,i} = c_{k,i} - \langle u_i,f\rangle/\sigma_i$, thus satisfies $e_{k+1,i} = (1 - \lambda_k\sigma_i^2)e_{k,i}$, so that
-
-$$e_{M,i} = e_{0,i}\prod_{k=0}^{M-1}(1 - \lambda_k\sigma_i^2).$$
-
-Each $\sigma_i$ is equal to one of the $s_k$, for which $1 - \lambda_k\sigma_i^2 = 0$. Hence $e_{M,i} = 0$ for all $i$. Since the iterates start at zero and all updates are in the range of $K^*$, there is no null-space component, so $u_M = K^\dagger f$.
-
-2. The Lipschitz constant of the method is $\|K^\dagger\|_2 = 1/s_{M-1}$, which is large if $K$ is ill-conditioned. Learned step sizes can thus undo the regularising effect of stopping after a small number of iterations. For noise-free training data, this choice gives a perfect fit when the images have no null-space components. There is no contradiction with Result 9, as the condition $\lambda_k\leq 2/\|K\|_2^2 = 2/s_0^2$ is violated when $s_{M-1} < s_0/\sqrt{2}$.
-```
-
-### Linear layers
-
-Take the linear map $N(v) = (I + \lambda\alpha L)^{-1}v$ in every layer, with $L$ symmetric positive definite, and a fixed step size $0 < \lambda\leq 2/\|K\|_2^2$. Show that the iteration converges for $M\rightarrow\infty$, and that the limit is the solution of the variational problem with the quadratic regulariser $R(u) = \frac12\langle u,Lu\rangle$.
-
-```{admonition} Answer
-:class: hint, dropdown
-
-Let $\mu > 0$ denote the smallest eigenvalue of $L$. The Lipschitz constant of $N$ is $\|(I + \lambda\alpha L)^{-1}\|_2 = 1/(1 + \lambda\alpha\mu) < 1$. Since $\|I - \lambda K^*K\|_2\leq 1$, the iteration is a contraction, and converges to a unique fixed point. This fixed point satisfies
-
-$$(I + \lambda\alpha L)u = u - \lambda K^*(Ku - f^\delta),$$
-
-and hence $K^*(Ku - f^\delta) + \alpha Lu = 0$. This is the optimality condition of the variational problem. Indeed, $N$ is the proximal operator of $\lambda\alpha R$.
-```
-
-### Soft thresholding as a network
-
-Consider $\ell_1$-regularisation, i.e., $R(u) = \|u\|_1$.
-
-1. Show that the proximal gradient method can be written as $u_{k+1} = S_\tau(Wu_k + Bf^\delta)$, where $S_\tau$ denotes soft thresholding, and give $W$, $B$ and $\tau$.
-2. Write $S_\tau$ as a combination of two ReLU functions.
-3. How many parameters do we need to learn if we learn a different $W$, $B$ and $\tau$ for each layer? Compare this to learning only $\lambda$ and $\tau$ for each layer.
-
-```{admonition} Answer
-:class: hint, dropdown
-
-1. The proximal operator of $\lambda\alpha\|\cdot\|_1$ is $S_\tau$ with $\tau = \lambda\alpha$. The gradient step gives $u_k - \lambda K^*(Ku_k - f^\delta) = (I - \lambda K^*K)u_k + \lambda K^*f^\delta$, so $W = I - \lambda K^*K$ and $B = \lambda K^*$.
-
-2. With $\varphi(t) = \max(t,0)$ we have $S_\tau(v) = \varphi(v - \tau) - \varphi(-v-\tau)$. For $v > \tau$ only the first term is non-zero, for $v < -\tau$ only the second one is, and for $|v|\leq\tau$ both are zero.
-
-3. For $K\in\mathbb{R}^{m\times n}$ we need $n^2 + nm + 1$ parameters for each layer, compared to only two. Learning the complete matrices is thus only possible for small problems, or when we impose additional structure, such as convolutions.
-```
-
-(ex-unrolled-stability)=
-### Stability of an unrolled method
-
-1. Prove [Result 9](#result-unrolled-stability). Hint: bound the difference between the iterates for data $f$ and $f'$ recursively.
-2. How does the bound change if we take $u_0 = K_\alpha^\dagger f^\delta$ as initial guess?
-
-```{admonition} Answer
-:class: hint, dropdown
-
-1. Let $u_k$ and $u_k'$ denote the iterates for data $f$ and $f'$. We have
-
-$$\|u_{k+1} - u_{k+1}'\|_2 \leq \ell\,\|(I - \lambda_kK^*K)(u_k - u_k') + \lambda_kK^*(f - f')\|_2.$$
-
-The eigenvalues of $I - \lambda_kK^*K$ are between $1 - \lambda_k\|K\|_2^2 \geq -1$ and $1$, so its norm is at most one. Hence
-
-$$\|u_{k+1} - u_{k+1}'\|_2 \leq \ell\left(\|u_k - u_k'\|_2 + \lambda_k\|K\|_2\|f - f'\|_2\right).$$
-
-Since $u_0 = u_0'$, applying this repeatedly gives
-
-$$\|u_M - u_M'\|_2 \leq \|K\|_2\sum_{k=0}^{M-1}\lambda_k\ell^{M-k}\,\|f-f'\|_2,$$
-
-because the contribution of iteration $k$ is multiplied by $\ell$ in that iteration and in the $M-k-1$ iterations that follow.
-
-2. The difference between the initial guesses is at most $\|K_\alpha^\dagger\|_2\|f - f'\|_2$, and is multiplied by $\ell$ in all $M$ iterations. This adds the term $\ell^M\|K_\alpha^\dagger\|_2$ to the bound.
+````
+
+```{code-cell} ipython3
+:label: exercise_expressiveness-cell
+:tags: [hide-cell]
+
+import numpy as np
+import scipy.linalg as la
+import matplotlib.pyplot as plt
+import matplotlib as mpl
+mpl.rcParams['figure.dpi'] = 300
+from scipy.optimize import minimize
+
+# set random seed
+np.random.seed(1)
+
+# forward operator and training signals from the first exercise
+n = 64
+a = 500
+x = np.linspace(0,1,n)
+K = la.toeplitz(np.exp(-a*x**2)/((n-1)*np.sqrt(np.pi/a)))[::2]
+
+N = 20000
+edges = np.sort(np.random.rand(2,N),axis=0)
+U = (0.5 + np.random.rand(N))*((x[:,None] > edges[0]) & (x[:,None] < edges[1]))
+
+# singular values, coefficients c_i and energy in the null-space
+_,S,Vt = la.svd(K,full_matrices=False)
+c = np.mean((Vt@U)**2,axis=1)
+total = np.mean(np.sum(U**2,axis=0))
+null = total - np.sum(c)
+
+# filter for given step sizes, and expected squared error
+def filt(lam):
+    return (1 - np.prod(1 - np.outer(lam,S**2),axis=0))/S
+
+def error(r,sigma):
+    return np.sum(c*(1 - S*r)**2) + sigma**2*np.sum(r**2) + null
+
+# learn the logarithm of the step sizes, with upper bound lam_max
+def learn(M,sigma,lam_max):
+    best = None
+    for q in [0.9,0.3,0.1,0.03]:
+        lam0 = np.geomspace(0.9*min(1/S[0]**2,q*lam_max),q*lam_max,M)
+        res = minimize(lambda p: np.log(error(filt(np.exp(p)),sigma)),np.log(lam0),
+                       method='L-BFGS-B',bounds=[(None,np.log(lam_max))]*M)
+        if best is None or res.fun < best.fun:
+            best = res
+    return filt(np.exp(best.x))
+
+layers = [1,2,4,8,16]
+free, bounded = 1/S[-1]**2, 2/S[0]**2
+cases = {'free step sizes, no noise': (0,free),
+         'bounded step sizes, no noise': (0,bounded),
+         'free step sizes, noise': (0.05,free)}
+
+# plot
+sigma_test = 0.05
+fig,ax = plt.subplots(1,2)
+for name,(sigma,lam_max) in cases.items():
+    r = [learn(M,sigma,lam_max) for M in layers]
+    lip = [np.max(np.abs(ri)) for ri in r]
+    ax[0].plot(lip,[np.sqrt(error(ri,0)/total) for ri in r],'o-',label=name)
+    ax[1].plot(layers,[np.sqrt(error(ri,sigma_test)/total) for ri in r],'o-',label=name)
+ax[0].axhline(np.sqrt(null/total),color='k',ls=':',label='null-space component')
+ax[0].set_xlabel('Lipschitz constant')
+ax[0].set_ylabel('relative error, noise-free data')
+ax[1].set_xscale('log',base=2)
+ax[1].set_xlabel(r'number of layers $M$')
+ax[1].set_ylabel('relative error, noisy data')
+ax[0].legend()
+fig.set_size_inches(10,4)
+fig.tight_layout()
+plt.show()
 ```
 
 ## Assignments
 
-*Outline, to be written out.*
+The following assignments are open-ended: there is no single correct answer, and part of the challenge is to come up with experiments that support your conclusions. All of them can be done with the one-dimensional deconvolution problem below, but feel free to use another problem. To train nonlinear methods you can use a deep learning library, or a network with random filters in the first layer, as we did for {numref}`postprocessing`.
 
-### Learning to deconvolve
+```{code-cell} ipython3
+import numpy as np
+import scipy.linalg as la
+import matplotlib.pyplot as plt
 
-Learn a reconstruction map for the convolution problem from [](./discrete_ip_regularization.md). Design a good and a bad training set, and compare the stability of the resulting maps.
+# forward operator: convolution, measured at every other grid point
+n = 64
+a = 500
+sigma = 0.02
+x = np.linspace(0,1,n)
+K = la.toeplitz(np.exp(-a*x**2)/((n-1)*np.sqrt(np.pi/a)))[::2]
 
-### Uncertainty in deconvolution
+# training signals, one per column
+def blocks(N):
+    edges = np.sort(np.random.rand(2,N),axis=0)
+    height = 0.5 + np.random.rand(N)
+    return height*((x[:,None] > edges[0]) & (x[:,None] < edges[1]))
 
-Continue with the deconvolution problem of the previous assignment. Fit a Gaussian prior to the training set and learn a linear map that samples the posterior. Test the coverage of the credible intervals for images inside and outside the training class.
+def smooth(N):
+    k = np.arange(1,6)
+    return np.sin(np.pi*np.outer(x,k))@(np.random.randn(5,N)/k[:,None])
 
-### A re-usable regulariser for deconvolution
+# training pairs
+U = blocks(1000)
+F = K@U + sigma*np.random.randn(K.shape[0],U.shape[1])
 
-Learn a regulariser for the deconvolution problem of the first assignment. Re-use it for another kernel width and noise level, and compare the result with the learned inverse.
+# plot some examples
+fig,ax = plt.subplots(1,2,sharey=True)
+ax[0].plot(x,U[:,:3])
+ax[0].set_title('signals')
+ax[1].plot(x[::2],F[:,:3])
+ax[1].set_title('noisy data')
+plt.show()
+```
 
-### Learning step sizes for deconvolution
+### Break a learned inverse
 
-Learn the step sizes of $M$ gradient steps for the deconvolution problem. Compare the result with a fixed step size, and test what happens for other noise levels and for more than $M$ iterations.
+Train a nonlinear learned inverse of your choice and make sure that it performs well on signals that resemble the training signals. Then find out how it fails.
+
+* *Stability.* Find a small perturbation of the data that causes a large change in the reconstruction. How does it compare to a random perturbation of the same size, and to what Tikhonov regularisation does with it?
+* *Null-space.* Split the reconstructions in a row-space and a null-space component. Can you find two signals with (almost) the same data, for which the method is wrong for at least one? Can you make it add a feature that is not there?
+* *Analysis.* Explain your findings using Results 1 and 2. How close is your worst case to the bound in Result 2?
+
+Finally, try to repair the method by changing only the training data. What do you gain, and what do you lose?
+
+### How much should we learn?
+
+Compare at least three methods with an increasing number of learned parameters, for example a linear learned inverse, post-processing, an unrolled method, and a fully learned inverse.
+
+* Map out the trade-off between accuracy and stability by varying the size of the networks, the noise level in the training data, or a bound on the Lipschitz constant. How do you measure the Lipschitz constant of a nonlinear method?
+* Where do classical methods, such as Tikhonov regularisation with various $\alpha$, end up in this picture?
+* How do the results depend on the number of training pairs? And what happens for signals that are different from the training signals?
+* Analyse at least one of the methods theoretically, for example by bounding its Lipschitz constant.
+
+Which method would you recommend, and under which conditions?
+
+### What has the regulariser learned?
+
+Consider a regulariser with learned filters, $R_\theta(u) = \sum_i\sum_x\rho_i((h_i * u)(x))$, with short filters $h_i$ and simple functions $\rho_i$. Choose a way to train it, for example by bilevel learning or by training a denoiser.
+
+* For $\rho_i(t) = t^2$, analyse which regularisers you can represent. How do these relate to (generalised) Tikhonov regularisation, and to the covariance matrix of the training signals?
+* Learn the regulariser for different types of signals, such as blocks and smooth signals, and plot the filters. When do you retrieve a classical regulariser, such as total variation? Does the choice of $\rho_i$ matter more than the choice of the filters?
+* What do you gain by allowing for non-convex $\rho_i$, and which guarantees do you lose?
+* Test whether you can re-use the regulariser for another forward operator or noise level. Compare to a learned inverse that was trained for the original situation.
+
+To what extent can you explain, by looking at the regulariser, what it has learned about the signals?
