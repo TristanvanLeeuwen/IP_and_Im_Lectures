@@ -360,54 +360,48 @@ Both the null-space components and the stability of the learned inverse are thus
   - For $f=0$ two images fit: $\pm(1,-1)/\sqrt2$. Their mean is $(0,0)$, which is not on the circle.
   - By symmetry, the noise-free posterior mean is $K^\dagger f$ for *every* $f$. The learned inverse has gained nothing over the pseudo-inverse, although the training set is very informative.
 - **Goal:** draw samples from $\pi_{\text{post}}(u|f^\delta)$, the answer to the inverse problem according to [](./statistical_perspective.md).
-- Two steps: learn a prior from images alone, then learn to sample the posterior for the data at hand.
 
-### Learning the prior
+### Sampling from the posterior
 
-- **Generative model:** a nonlinear map $G_\theta:\mathbb{R}^d\to\mathbb{R}^n$ that takes reference samples $z\sim N(0,I)$ to images $u=G_\theta(z)$, usually with $d\ll n$.
-- **Training:** choose $\theta$ so that the distribution of $G_\theta(z)$ matches that of the training images, for some distance $D$ between distributions:
+- **Generative model:** a nonlinear map $T_\phi:\mathbb{R}^n\to\mathbb{R}^n$ that takes samples $w\sim N(0,I)$ from a simple reference distribution to samples $u=T_\phi(w)$ from the target distribution. Here, the target is the posterior for the *given* $f^\delta$.
+- **Result 3 (learning to sample):** for $f^\delta=Ku+\epsilon$ with Gaussian noise and $T_\phi$ invertible, the Kullback-Leibler divergence between the distribution of $T_\phi(w)$ and the posterior is, up to a constant,
 
-  $$\min_\theta D\big((G_\theta)_\#N(0,I),\ \pi_{\text{prior}}\big).$$
+  $$\mathbb{E}_w\left[\frac{1}{2\sigma^2}\|KT_\phi(w)-f^\delta\|_2^2-\log\pi_{\text{prior}}(T_\phi(w))-\log|\det\nabla T_\phi(w)|\right].$$
 
-- This needs only images: no data, no pairs and no knowledge of $K$. The same prior can be reused when the acquisition changes.
-- *Example:* for the circle, $G(z) = (\cos 2\pi\Phi(z), \sin 2\pi\Phi(z))$ with $\Phi$ the normal cumulative distribution function.
+  If the maps $T_\phi$ are rich enough, minimising over $\phi$ gives the posterior.
+
+- The first two terms are the variational problem of [](./variational_formulations.md); the third keeps the samples spread out. Without it, all samples collapse onto the MAP estimate.
+- Training needs $K$, $\sigma$ and the prior, but no pairs $(u,f^\delta)$ and not the normalisation constant of the posterior.
+- A new sample then costs one evaluation of $T_\phi$. Mean, variance and other statistics follow by averaging. This is an alternative to MCMC.
+
+### Amortised sampling
+
+- So far, we need an explicit prior and have to retrain $T_\phi$ for each new $f^\delta$. With training pairs $(u_j,f_j^\delta)$, as used for the learned inverse, we can avoid both.
+- Learn a single map $T_\phi(w,f^\delta)$, invertible in $w$, for all data. Let $\pi_\phi(u|f^\delta)$ be the distribution of $T_\phi(w,f^\delta)$ for $w\sim N(0,I)$, and maximise the likelihood of the training pairs, i.e., minimise $-\frac1N\sum_{j=1}^N\log\pi_\phi(u_j|f_j^\delta)$. By the change-of-variables formula this is, up to a constant,
+
+  $$\min_\phi\frac1N\sum_{j=1}^N\left[\frac12\|w_j\|_2^2+\log|\det\nabla_wT_\phi(w_j,f_j^\delta)|\right],\qquad w_j=T_\phi^{-1}(u_j,f_j^\delta),$$
+
+  where the inverse is with respect to $w$, so that $T_\phi(w_j,f_j^\delta)=u_j$.
+- The first term asks that the training images are mapped back to likely reference samples; the second prevents the map from spreading the samples out more than needed. In practice, one often represents $T_\phi^{-1}$ by the network, so that training does not require solving for $w_j$.
+
+- **Result 4 (amortised sampling):** for infinitely many pairs this is, up to a constant, the divergence $D_{KL}(\pi_{\text{post}}\,\|\,\pi_\phi)$, averaged over the data. If the maps are rich enough, the solution samples from $\pi_{\text{post}}(u|f^\delta)$ for (almost) every $f^\delta$, with the distribution of the training images as prior.
+- The prior is thus learned *implicitly*: we never write it down, just as for the learned inverse. The learned inverse gives the mean of this posterior (Result 1), the amortised map gives samples from it.
+- **Price:** training is expensive, sampling is cheap. As for the learned inverse, the map is tied to $K$ and the noise level used in training, and is only reliable for data similar to the training data.
+
+### Mode collapse and mode averaging
+
+- When the posterior has several modes, as in the running example, a trained map can fail in two ways: it misses some of the modes (*mode collapse*), or it fills the space in between them (*mode averaging*). Which of the two is more likely depends on the training objective, because the Kullback-Leibler divergence is not symmetric.
+- **Mode collapse:** training without pairs minimises $D_{KL}(\pi_\phi\,\|\,\pi_{\text{post}})$, which averages over the *generated* samples. A mode that is never sampled does not show up in the objective. This direction is called *mode-seeking*.
+  - All samples then look plausible and fit the data, but the uncertainty is underestimated, and the samples themselves give no warning. Different initialisations of the training may reveal the other modes.
+  - Averaging this objective over $f^\delta$, to amortise it, does not change this.
+- **Mode averaging:** training on pairs minimises $D_{KL}(\pi_{\text{post}}\,\|\,\pi_\phi)$, which averages over the *training images*. Every mode that is missed is heavily penalised, so collapse is much less likely. This direction is called *mass-covering*. If $T_\phi$ is too simple, it can only cover all modes by also generating samples in between them.
+  - The mean and covariance may then be fine, but the individual samples cannot be trusted. For mode collapse it is the other way around.
+- Both problems disappear if the maps are rich enough and the training finds the global minimum. The [exercise on bimodal posteriors](#ex-bimodal) works this out for a simple example.
+- *Figure:* posterior for the circle at $f=0$, with samples that cover both modes, samples that have collapsed onto one of them, samples that fill the space in between, and the posterior mean.
 
 ```{admonition} Remark: *More powerful generative models*
 More powerful generative models exist, such as variational autoencoders, generative adversarial networks, normalising flows and diffusion models. The simple map used here is enough to show the ideas.
 ```
-
-### Sampling from the posterior
-
-- **Result 3 (latent posterior):** for $f^\delta = Ku+\epsilon$ with Gaussian noise, posterior samples are $u=G_\theta(z)$ with $z$ drawn from
-
-  $$\pi(z|f^\delta)\propto\exp\left(-\frac{1}{2\sigma^2}\|KG_\theta(z)-f^\delta\|_2^2-\frac12\|z\|_2^2\right).$$
-
-- The problem is now low-dimensional with a simple prior, but $G_\theta$ makes it non-Gaussian. MCMC is one option.
-- **Learning to sample:** for the *given* $f^\delta$, learn an invertible map $T_\phi$ from reference samples $w\sim N(0,I)$ to the latent posterior by minimising the Kullback-Leibler divergence. Up to a constant, this is
-
-  $$\min_\phi \mathbb{E}_w\left[\frac{1}{2\sigma^2}\|KG_\theta(T_\phi(w))-f^\delta\|_2^2+\frac12\|T_\phi(w)\|_2^2-\log|\det\nabla T_\phi(w)|\right].$$
-
-- The terms are data fit, prior, and a term that keeps the samples spread out. Without the last one, all samples collapse onto the MAP estimate for $z$.
-- A new sample then costs one evaluation of $G_\theta\circ T_\phi$. Mean, variance and other statistics follow by averaging.
-- **Caveat:** if $T_\phi$ is too simple, it may find only one of several modes and underestimate the uncertainty. The circle shows this.
-- *Figure:* prior samples, posterior samples and posterior mean for the circle.
-
-### Amortised sampling
-
-- The map $T_\phi$ has to be retrained for each new $f^\delta$.
-- Amortised alternative: learn one map $T_\phi(w,f^\delta)$ for all data, by averaging the objective over $f^\delta$. Training is expensive, sampling for new data is cheap.
-- As with the learned inverse, it is only reliable for data similar to the training data.
-
-### What do the samples tell us?
-
-- **Result 4 (null-space):** split $u=u_r+u_0$ into row-space and null-space components. The likelihood depends only on $u_r$, so
-
-  $$\pi_{\text{post}}(u|f^\delta)=\pi_{\text{post}}(u_r|f^\delta)\,\pi_{\text{prior}}(u_0|u_r).$$
-
-- Given $u_r$, the uncertainty in the null-space comes entirely from the training set. Unlike the learned inverse, the samples make this visible.
-- **Limitation:** all samples lie in the range of $G_\theta$. If the true image does not, they can all agree and still be wrong.
-- **Stability:** for fixed $\sigma>0$ the posterior depends continuously on the data, but the dependence gets worse as $\sigma\to0$.
-- **Checks:** are the residuals consistent with the noise level, and do the credible intervals cover the truth for held-out images?
 
 ## Learned regularisers
 
@@ -465,7 +459,7 @@ From most interpretable to most flexible:
   with $\widetilde u_\theta(f_j^\delta)$ the solution of the variational problem for data $f_j^\delta$.
   - For smooth $R_\theta$, the gradient follows by differentiating the optimality condition $K^*(K\widetilde u-f^\delta)+\alpha\nabla R_\theta(\widetilde u)=0$.
   - It is expensive, which motivates the section on [unrolling](#sec-unrolled).
-- **Prior-based learning** links to the [generative models](#sec-generative-models): the reconstruction is the MAP estimate, with $\alpha=\sigma^2$. One way to learn the prior is through [denoising](#sec-denoisers).
+- **Prior-based learning** links to the [generative models](#sec-generative-models): with $\alpha=\sigma^2$, the reconstruction is the MAP estimate for the prior $\exp(-R_\theta)$, and the same $R_\theta$ can be used to sample from the posterior. One way to learn the prior is through [denoising](#sec-denoisers).
 
 (sec-denoisers)=
 ### Denoisers as learned priors (plug-and-play)
@@ -547,15 +541,15 @@ From most interpretable to most flexible:
 | | What is learned | $K$ used in reconstruction | Stability | New $K$ or noise level |
 |---|---|---|---|---|
 | Learned inverse | reconstruction map | no, or only in $K_\alpha^\dagger$ | depends on training | retrain |
-| Generative model | prior | yes | posterior is stable for $\sigma>0$ | re-use the prior, sample again |
+| Generative model | sampling map | in training, unless amortised | posterior is stable for $\sigma>0$ | retrain (keep the prior, unless amortised) |
 | Learned regulariser | regulariser | yes | by design, if strongly convex | re-use, adjust $\alpha$ |
 | Unrolled method | parts of an iteration | yes | depends on $\ell$, $\lambda_k$ and $M$ | usually retrain |
 
-- **Common theme:** in all four, the null-space components come from the training data.
+- **Common theme:** in all four, the null-space components come from the training data, for the non-amortised generative model through the prior.
 
 ## Exercises
 
-*The exercises on the learned inverse are complete; the others are an outline.*
+*The exercises on the learned inverse and on fitting a bimodal posterior are complete; the others are an outline.*
 
 ### Linear learned inverse
 
@@ -631,27 +625,58 @@ The middle term is bounded by $L\|f - f'\|_2 = L\|K(u-u')\|_2$. Re-arranging giv
 2. The left-hand side in Result 2 is zero, so $L \geq \|u-u'\|_2/\|K(u-u')\|_2$. If $K(u-u') = 0$ the two images have the same data, so $\Psi$ cannot be exact for both.
 ```
 
-### Linear generative model
+### Gaussian posterior
 
-In this and the following exercises, take $G(z)=Az+b$ with $z\sim N(0,I)$, so that all distributions are Gaussian. Show that the prior is $N(b,AA^*)$, and that the best $A$ for given $d$ follows from the leading eigenvectors of the covariance of the training images (principal component analysis). Is $A$ unique?
+In this and the following three exercises, take the prior $N(0,C)$ with $C$ invertible, so that all distributions are Gaussian. Show that the posterior has covariance and mean
 
-### Latent posterior
-
-Show that the latent posterior is Gaussian with covariance and mean
-
-$$S=(I+\sigma^{-2}A^*K^*KA)^{-1},\qquad m=\sigma^{-2}SA^*K^*(f^\delta-Kb).$$
+$$S=(C^{-1}+\sigma^{-2}K^*K)^{-1},\qquad m=\sigma^{-2}SK^*f^\delta.$$
 
 ### Learning to sample
 
-Take $T(w)=m+Bw$ and show that minimising the objective for $T$ gives the mean $m$ of the previous exercise and $BB^*=S$. What happens without the log-determinant?
+Take $T(w)=c+Bw$ with $B$ invertible and show that minimising the objective in Result 3 gives $c=m$ and $BB^*=S$, with $m$ and $S$ from the previous exercise. Is $B$ unique? What happens without the log-determinant?
 
 ### Amortisation
 
-Show that $m$ is affine in $f^\delta$ and that $B$ does not depend on it, so that amortisation is free in the linear case.
+Show that $m$ is linear in $f^\delta$ and that $S$ does not depend on it. Conclude that a map of the form $T(w,f^\delta)=Wf^\delta+Bw$ suffices for all data. Show that learning $W$ and $B$ from infinitely many training pairs, as in Result 4, gives $Wf^\delta=m$ and $BB^*=S$, without specifying $C$.
 
 ### Posterior mean and the learned inverse
 
-For $b=0$, show that the posterior mean of $u$ is the linear learned inverse for noisy training data, and that $A=I$ gives Tikhonov regularisation.
+Show that $m$ is the linear learned inverse for noisy training data with image covariance $C$, applied to $f^\delta$, and that $C=I$ gives Tikhonov regularisation.
+
+(ex-bimodal)=
+### Fitting a bimodal posterior
+
+Consider a one-dimensional posterior with two modes,
+
+$$\pi_{\text{post}} = \textstyle{\frac12}N(-1,s^2) + \textstyle{\frac12}N(1,s^2),$$
+
+with $s \ll 1$, and the linear map $T(w) = c + bw$ with $b > 0$ and $w\sim N(0,1)$. The generated samples then have distribution $\pi_\phi = N(c,b^2)$.
+
+1. Find the $c$ and $b$ that minimise $D_{KL}(\pi_{\text{post}}\,\|\,\pi_\phi)$. Sketch the result. What goes wrong?
+2. Now consider $D_{KL}(\pi_\phi\,\|\,\pi_{\text{post}})$. Show that it is at most $\log 2$ for $c = 1$, $b = s$. Show that for $c = 0$ it tends to infinity as $s\rightarrow 0$, whatever the value of $b$. What goes wrong here?
+3. *Bonus:* What kind of map, or network architecture, could represent both modes? Would this be enough to avoid the problems found above?
+
+```{admonition} Answer
+:class: hint, dropdown
+
+1. Up to a constant, the divergence is
+
+$$-\mathbb{E}_{u\sim\pi_{\text{post}}}\left[\log\pi_\phi(u)\right] = \log b + \frac{\mathbb{E}\,(u-c)^2}{2b^2} + \text{const}.$$
+
+It is minimised by the mean and variance of the posterior: $c = 0$ and $b^2 = 1 + s^2$. The result is a wide Gaussian centred between the modes, where the posterior is almost zero. This is mode averaging.
+
+2. For $c = 1$, $b = s$ we have $\pi_{\text{post}} \geq \frac12\pi_\phi$, so $\log(\pi_\phi/\pi_{\text{post}}) \leq \log 2$ and the same holds for its mean. For $c = 0$ we use that $\pi_{\text{post}}(u) \leq \frac{1}{s\sqrt{2\pi}}\exp\left(-\frac{(|u|-1)^2}{2s^2}\right)$ to find
+
+$$D_{KL}(\pi_\phi\,\|\,\pi_{\text{post}}) \geq \frac{\mathbb{E}\,(b|w|-1)^2}{2s^2} + \log\frac{s}{b} - \frac12.$$
+
+Since $\mathbb{E}|w| = \sqrt{2/\pi}$, we have $\mathbb{E}\,(b|w|-1)^2 = b^2 - 2b\sqrt{2/\pi} + 1 \geq 1 - 2/\pi > 0$, and it grows like $b^2$ for large $b$. The first term therefore dominates as $s\rightarrow0$. It is much better to describe one mode well than to cover both: this is mode collapse. By symmetry, $c = -1$ is just as good, and the initialisation determines which mode is found.
+
+3. The map needs to be nonlinear. In one dimension, $T = F^{-1}\circ\Phi$ is exact, with $F$ and $\Phi$ the cumulative distribution functions of the posterior and the standard normal distribution. A network with enough layers can approximate it. However, the samples have to be split at $w = 0$, where the slope is $T'(0) = s\,e^{1/(2s^2)}$. A continuous map can thus only separate the modes by being extremely steep, and always generates some samples in between.
+
+    An alternative is to build the modes into the architecture: first pick one of several maps $T_k(w) = c_k + b_kw$ at random, with learned probabilities, and then apply it. This is a *mixture* model, and two components are enough here.
+
+    A richer map solves mode averaging, as the posterior can now be represented. It does not automatically solve mode collapse: both components may still end up in the same mode, which remains a poor solution in which the training can get stuck.
+```
 
 ### Quadratic regulariser
 
@@ -708,7 +733,7 @@ Learn a reconstruction map for the convolution problem from [](./discrete_ip_reg
 
 ### Uncertainty in deconvolution
 
-Continue with the deconvolution problem of the previous assignment. Fit a linear generative model to the training set and sample the posterior. Test the coverage of the credible intervals for images inside and outside the training class.
+Continue with the deconvolution problem of the previous assignment. Fit a Gaussian prior to the training set and learn a linear map that samples the posterior. Test the coverage of the credible intervals for images inside and outside the training class.
 
 ### A re-usable regulariser for deconvolution
 
