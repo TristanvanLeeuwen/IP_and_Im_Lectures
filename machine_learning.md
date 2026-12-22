@@ -236,11 +236,69 @@ From most interpretable to most flexible:
 (sec-unrolled)=
 ## Unrolled and learned iterative methods
 
-*To be written: turning a fixed number of iterations of an optimisation method into a network with learned parameters. Builds on [](./numerical_optimisation.md).*
+*Outline, to be written out.*
+
+- A learned inverse is fast but hides the physics. A learned regulariser keeps the physics, but needs many iterations.
+- Compromise: take a *fixed, small* number of iterations and learn parts of them. The proximal gradient method of [](./numerical_optimisation.md) alternates a data step and a prior step:
+
+  $$u_{k+1}=\text{prox}_{\lambda\alpha R}\big(u_k-\lambda K^*(Ku_k-f^\delta)\big).$$
+
+### From iterations to a network
+
+- **Unrolling:** stop after $M$ iterations and replace the proximal operator with a learned map:
+
+  $$u_{k+1}=N_{\theta_k}\big(u_k-\lambda_kK^*(Ku_k-f^\delta)\big),\qquad \Psi_\theta(f^\delta)=u_M.$$
+
+- Each iteration is a layer: a fixed linear part from the physics, followed by a learned nonlinear part.
+- **Example (LISTA):** for $\ell_1$-regularisation the proximal operator is soft thresholding, which acts as an activation function. The iteration already looks like a neural network.
+- **What to learn**, from little to much: only the step sizes $\lambda_k$, one shared $N_\theta$, or a separate $N_{\theta_k}$ for each layer.
+- **Variant:** other methods can be unrolled too, such as primal-dual methods or ADMM.
+
+### Training an unrolled method
+
+- End-to-end on pairs, with the same loss as the learned inverse. Result 1 therefore applies again: the ideal output is the posterior mean.
+- It can be seen as bilevel learning in which the lower-level problem is solved with only $M$ iterations.
+- Compared with AUTOMAP, $K$ is built in and does not have to be learned, so fewer parameters and training pairs are needed.
+- **Cost:** each training step applies $K$ and $K^*$ $M$ times and stores all intermediate images.
+
+### Null-space and stability
+
+- **Null-space:** the data step only changes $u_k$ within the range of $K^*$. Null-space components can only come from the networks and the initial guess, so again from the training data.
+- **Result 9 (stopping early regularises):** without a network, with $u_0=0$ and a fixed step size $\lambda\leq1/\|K\|_2^2$, $M$ steps give
+
+  $$\Psi(f)=\sum_{i=1}^k r_M(\sigma_i)\langle u_i,f\rangle v_i,\qquad r_M(\sigma)=\frac{1-(1-\lambda\sigma^2)^M}{\sigma}\leq\sqrt{\lambda M},$$
+
+  where $(u_i,v_i,\sigma_i)$ is the singular system of $K$ and $k$ its rank.
+  - This is a filter as in [](./discrete_ip_regularization.md), with $1/M$ in the role of $\alpha$.
+- **Result 10 (stability):** if each $N_{\theta_k}$ has Lipschitz constant at most $\ell$, the initial guess does not depend on the data and $0\leq\lambda_k\leq2/\|K\|_2^2$, then
+
+  $$\text{Lip}(\Psi_\theta)\leq\|K\|_2\sum_{k=0}^{M-1}\lambda_k\,\ell^{M-k}.$$
+
+  - For $\ell<1$ it is bounded for any $M$, for $\ell=1$ it grows at most linearly with $M$, and for $\ell>1$ possibly exponentially.
+- **Built-in physics does not guarantee stability:** freely learned step sizes can reproduce $K^\dagger$ exactly (see the [exercise on learned step sizes](#ex-learned-step-sizes)). Result 2 applies here as well.
+
+### Is there still a variational problem?
+
+- In general not: $\Psi_\theta(f^\delta)$ does not minimise a known functional, so Results 5-7 do not apply. A small residual is not guaranteed either.
+- Running more iterations than in training may make the result worse.
+- **Way back:** share the weights and iterate until convergence. If the iteration map is a contraction, there is a unique fixed point (deep equilibrium models). If $N_\theta$ is the proximal operator of $\lambda\alpha R_\theta$, this is the learned regulariser again.
+
+## Overview
+
+*Outline, to be written out.*
+
+| | What is learned | $K$ used in reconstruction | Stability | New $K$ or noise level |
+|---|---|---|---|---|
+| Learned inverse | reconstruction map | no, or only in $K_\alpha^\dagger$ | depends on training | retrain |
+| Generative model | prior | yes | posterior is stable for $\sigma>0$ | re-use the prior, sample again |
+| Learned regulariser | regulariser | yes | by design, if strongly convex | re-use, adjust $\alpha$ |
+| Unrolled method | parts of an iteration | yes | depends on $\ell$, $\lambda_k$ and $M$ | usually retrain |
+
+- **Common theme:** in all four, the null-space components come from the training data.
 
 ## Exercises
 
-*Outline, to be written out. Exercises for the other sections to be added.*
+*Outline, to be written out.*
 
 ### Linear learned inverse
 
@@ -304,9 +362,30 @@ Let $u\sim N(0,C)$ with $C$ invertible. Show that the ideal denoiser is $D=C(C+\
 
 Show that a network with non-negative weights between layers and convex, non-decreasing activations is a convex function of its input. Why may the weights that act directly on the input be negative?
 
+### Early stopping
+
+Derive the filter $r_M$ in Result 9 and show that $r_M(\sigma)\leq\sqrt{\lambda M}$.
+
+(ex-learned-step-sizes)=
+### Learned step sizes
+
+Let $K$ have $M$ distinct non-zero singular values. Show that $M$ gradient steps, starting from $u_0=0$ and with step sizes $\lambda_k=1/\sigma_k^2$, give $K^\dagger$. What does this say about the stability of learned step sizes?
+
+### Linear layers
+
+Take $N(v)=(I+\lambda\alpha L)^{-1}v$ in every layer, with $L$ symmetric positive definite, and show that the fixed point of the iteration is the solution for the quadratic regulariser.
+
+### Soft thresholding as a network
+
+Write the proximal gradient method for $\ell_1$-regularisation as a network with layers $u_{k+1}=S(Wu_k+Bf^\delta)$, where $S$ denotes soft thresholding, and identify $W$ and $B$. This is the starting point of LISTA, in which $W$, $B$ and the threshold are learned.
+
+### Stability of an unrolled method
+
+Prove Result 10. Hint: bound the difference between the iterates for data $f$ and $f'$ recursively.
+
 ## Assignments
 
-*Outline, to be written out. Assignments for the other sections to be added.*
+*Outline, to be written out.*
 
 ### Learning to deconvolve
 
@@ -319,3 +398,7 @@ Continue with the deconvolution problem of the previous assignment. Fit a linear
 ### A re-usable regulariser for deconvolution
 
 Learn a regulariser for the deconvolution problem of the first assignment. Re-use it for another kernel width and noise level, and compare the result with the learned inverse.
+
+### Learning step sizes for deconvolution
+
+Learn the step sizes of $M$ gradient steps for the deconvolution problem. Compare the result with a fixed step size, and test what happens for other noise levels and for more than $M$ iterations.
