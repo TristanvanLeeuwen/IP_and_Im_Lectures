@@ -649,6 +649,10 @@ From most interpretable to most flexible:
   - It is expensive, which motivates the section on [unrolling](#sec-unrolled).
 - **Prior-based learning** links to the [generative models](#sec-generative-models): with $\alpha=\sigma^2$, the reconstruction is the MAP estimate for the prior $\exp(-R_\theta)$, and the same $R_\theta$ can be used to sample from the posterior. One way to learn the prior is through [denoising](#sec-denoisers).
 
+```{admonition} Remark: *Re-using a learned regulariser*
+For a new noise level we only need to adjust $\alpha$, for example with the parameter-choice strategies of [](./ip_function_spaces.md). For a new forward operator we replace $K$. Results 5-7 still hold in both cases, but accuracy is not guaranteed. A prior-based regulariser is the safest choice, as it was learned from images only. With bilevel (and, to a lesser extent, adversarial) learning, $R_\theta$ is mainly shaped where the training operator gave little information. A new operator with a different null-space may rely on parts of $R_\theta$ that were never properly learned.
+```
+
 (sec-denoisers)=
 ### Denoisers as learned priors (plug-and-play)
 
@@ -662,15 +666,11 @@ From most interpretable to most flexible:
 
 - So $\nabla R(v)=(v-D_\theta(v))/\tau^2$ is a learned regulariser, known only through its gradient. That is enough for the gradient-based methods of [](./numerical_optimisation.md).
 - **Plug-and-play:** alternatively, use $D_\theta$ in place of the proximal operator in the proximal gradient method or ADMM.
-- **Re-use:** training involves neither $K$ nor the measurement noise, so the same denoiser serves many problems.
 - **Caveat:** this is a special case of a learned regulariser only if the denoiser comes from one. A trained network is in general not exactly a gradient or a proximal operator, so there may be no underlying $R_\theta$. Results 5-7 then do not apply, and convergence needs extra conditions on $D_\theta$, such as a bounded Lipschitz constant.
 
-### Re-using the regulariser
-
-- **New noise level:** adjust $\alpha$, for example with the parameter-choice strategies of [](./ip_function_spaces.md).
-- **New forward operator:** replace $K$. Results 5-7 still hold, but accuracy is not guaranteed.
-- **Caveat:** with bilevel learning, $R_\theta$ is mainly shaped where the training operator gave little information. A new operator with a different null-space may rely on parts of $R_\theta$ that were never properly learned.
-- *Figure:* one regulariser used for two operators and two noise levels, next to a learned inverse trained for only one of these cases.
+```{admonition} Remark: *Re-using a denoiser*
+Training involves neither $K$ nor the noise in the measurements, so the same denoiser can be used for many problems. The strength $\tau$ of the denoiser takes over (part of) the role of $\alpha$, so ideally we train it for a range of $\tau$.
+```
 
 (sec-unrolled)=
 ## Unrolled and learned iterative methods
@@ -923,7 +923,8 @@ In this and the following two exercises, take $R(u)=\frac12\langle u,Lu\rangle$ 
 
 ### Re-using a quadratic regulariser
 
-Conclude that $L=C^{-1}$ is the right choice for *every* $K$ and $\sigma$, whereas the linear learned inverse $W$ has to be relearned.
+1. Conclude that $L=C^{-1}$ is the right choice for *every* $K$ and $\sigma$, whereas the linear learned inverse $W$ has to be relearned.
+2. Take $C=\begin{pmatrix}1&\rho\\\rho&1\end{pmatrix}$ with $|\rho|<1$, and consider the operators $K_1=(1\;\;0)$ and $K_2=(0\;\;1)$ with noise levels $\sigma_1$ and $\sigma_2$. Compute the solution with $L=C^{-1}$ in both cases. Compare this to using the linear learned inverse for $K_1$ and $\sigma_1$ in both cases. What goes wrong if only the noise level changes, and what if the operator changes?
 
 ### Null-space components of the regularised solution
 

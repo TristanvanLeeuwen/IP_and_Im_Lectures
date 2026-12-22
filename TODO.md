@@ -58,8 +58,7 @@ Developed on the branch `machine-learning-chapter`. Detailed bullet-point outlin
 - [ ] Figures (in code cells, or in `images/machine_learning/`):
   - [x] sparse-view tomography: FBP, post-processed FBP and ground truth (small network in numpy, trained at build time in about 10 seconds);
   - [x] ill-posed learned inverse for training images on a curve;
-  - [x] circle example: posterior samples (both modes, collapsed onto one, and spread out in between) and posterior mean;
-  - [ ] one learned regulariser re-used for two operators and two noise levels, next to a learned inverse.
+  - [x] circle example: posterior samples (both modes, collapsed onto one, and spread out in between) and posterior mean.
 - [x] Added to the TOC and PDF articles in `myst.yml`, the lecture tour in `intro.md`, with a `numbering:` block (chapter 7); application chapters renumbered 8–11.
 
 ## Phase 2 – Revising existing material
