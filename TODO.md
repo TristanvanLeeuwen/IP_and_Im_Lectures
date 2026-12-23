@@ -11,7 +11,7 @@ Decided in December 2026. For each item: outline first, then write it out, in th
 
 - [ ] **Compressed sensing** (`magnetic_resonance_imaging.md`). No separate section, as the chapter already covers the idea. Extend the MRI assignment: compare regular and random undersampling, with $\ell_1$ or TV regularisation.
 - [x] **Sampling (MCMC)** (`statistical_perspective.md`). Section on Metropolis-Hastings and Langevin sampling, with an example, an exercise and an assignment.
-- [x] **Stochastic gradient methods** (`numerical_optimisation.md`). Subsection after line search with a convergence theorem and the Kaczmarz method as example, and an exercise. Linked from chapter 7.
+- [x] **Stochastic gradient methods** (`numerical_optimisation.md`). Subsection after line search with a convergence theorem (sketch of the proof, with reference) and the Kaczmarz method as example, and an exercise. Linked from chapter 7.
 - [ ] **Appendix "Background and notation".** One short appendix with the matrix facts, weak convergence and the Fourier conventions, from `linear_algebra.md`, `functional_analysis.md` and `fourier_sampling.md`. Correct the errors in these (pseudo-inverse for $m<n$, signs and constants in the Fourier rules). Then delete these files, `statistics.md`, `convex_analysis.md` and `variational_analysis.md`.
 - [ ] **Assignment on image processing** (`image_processing.md`). Deblurring with Tikhonov regularisation in the Fourier domain, using only chapters 1 and 2: choice of $\alpha$, and the effect of an inexact blur kernel.
 

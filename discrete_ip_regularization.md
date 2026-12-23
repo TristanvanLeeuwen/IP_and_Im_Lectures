@@ -561,7 +561,7 @@ We can estimate the density distribution in the subsurface by measuring the loca
 
 $$Ku(x) = \int_0^1 \frac{u(y)}{(1 + (x-y)^2)^{3/2}} \mathrm{d}y.$$
 
-Upon discretisation with stepsize $h = 1/n$, the inverse problem can be cast as a system of $n$ equations in $n$ unknowns $Ku = f$.
+Upon discretisation with step size $h = 1/n$, the inverse problem can be cast as a system of $n$ equations in $n$ unknowns $Ku = f$.
 
 You can use the code provided below to generate the matrix and noisy data for a given $u(x)$
 

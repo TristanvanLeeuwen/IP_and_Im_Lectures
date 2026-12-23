@@ -135,17 +135,17 @@ Output:
 ```
 ````
 
-````{admonition} Definition: *Wolfe linesearch*
+````{admonition} Definition: *Wolfe line search*
 :class: important
 
-A possible disadvantage of the backtracking linesearch introduced earlier is that it may end up choosing very small stepsizes. To obtain a stepsize that yields a new iterate at which the slope of $J$ is not too large, we introduce the following condition
+A possible disadvantage of the backtracking line search introduced earlier is that it may end up choosing very small step sizes. To obtain a step size that yields a new iterate at which the slope of $J$ is not too large, we introduce the following condition
 
 ```{math}
 :label: wolfe2
 |\langle J'(u_k + \lambda d_k), d_k\rangle| \leq c_2 |\langle J'(u_k), d_k\rangle|,
 ```
 
-where $c_2$ is a small constant satisfying $0 < c_1 < c_2 < 1$. The conditions {eq}`wolfe1` and {eq}`wolfe2`, are referred to as the *strong Wolfe conditions*. Existence of a stepsize satisfying these conditions is again guaranteed by the regularity of $J$ (cf. {cite}`nocedal2006numerical`, lemma 3.1). Finding such a $\lambda$ is a little more involved than the backtracking procedure outlined above (cf. {cite}`nocedal2006numerical`, algorithm 3.5). Luckily, the `SciPy` library provides an implementation of this algorithm (cf. [`scipy.optimize.line_search`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.line_search.html))
+where $c_2$ is a small constant satisfying $0 < c_1 < c_2 < 1$. The conditions {eq}`wolfe1` and {eq}`wolfe2`, are referred to as the *strong Wolfe conditions*. Existence of a step size satisfying these conditions is again guaranteed by the regularity of $J$ (cf. {cite}`nocedal2006numerical`, lemma 3.1). Finding such a $\lambda$ is a little more involved than the backtracking procedure outlined above (cf. {cite}`nocedal2006numerical`, algorithm 3.5). Luckily, the `SciPy` library provides an implementation of this algorithm (cf. [`scipy.optimize.line_search`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.line_search.html))
 ````
 
 (sec-stochastic-gradient)=
@@ -186,35 +186,15 @@ then $\mathbb{E}\,\|u_k - u_*\|_2^2 \rightarrow 0$ as $k\rightarrow\infty$.
 ```{admonition} Proof
 :class: important, dropdown
 
-First, we bound the size of the stochastic gradients. The function $h(v) = J_j(v) - \langle J_j'(u_*), v\rangle$ is convex with $h'(u_*) = 0$, so it is minimal at $u_*$. Since $h'$ is Lipschitz continuous with constant $L$, we have for any $u$
-
-$$h(u_*) \leq h\left(u - L^{-1}h'(u)\right) \leq h(u) - \textstyle{\frac{1}{2L}}\|h'(u)\|_2^2.$$
-
-With $h'(u) = J_j'(u) - J_j'(u_*)$ this gives
-
-$$\|J_j'(u) - J_j'(u_*)\|_2^2 \leq 2L\left(J_j(u) - J_j(u_*) - \langle J_j'(u_*), u - u_*\rangle\right).$$
-
-Now take the average over $j$. The last term vanishes because $J'(u_*) = 0$. Using that $\|a + b\|_2^2 \leq 2\|a\|_2^2 + 2\|b\|_2^2$ we find
-
-$$\frac{1}{N}\sum_{j=1}^N\|J_j'(u)\|_2^2 \leq 4L\left(J(u) - J(u_*)\right) + 2\sigma_*^2.$$
-
-Next, we expand the error and take the expectation over $j_k$:
+We only give a sketch of the proof, and refer to {cite}`gower2019sgd`, Thm. 3.1 for the details on the fixed step size. Expanding the square and taking the expectation over $j_k$ gives
 
 $$\mathbb{E}\left[\|u_{k+1} - u_*\|_2^2 \,|\, u_k\right] = \|u_k - u_*\|_2^2 - 2\lambda_k\langle J'(u_k), u_k - u_*\rangle + \lambda_k^2\,\mathbb{E}\left[\|J_{j_k}'(u_k)\|_2^2 \,|\, u_k\right].$$
 
-Strong convexity gives $\langle J'(u_k), u_k - u_*\rangle \geq J(u_k) - J(u_*) + \textstyle{\frac{\mu}{2}}\|u_k - u_*\|_2^2$. Combining this with the bound on the gradients yields
-
-$$\mathbb{E}\left[\|u_{k+1} - u_*\|_2^2 \,|\, u_k\right] \leq (1 - \lambda_k\mu)\|u_k - u_*\|_2^2 - 2\lambda_k(1 - 2\lambda_kL)\left(J(u_k) - J(u_*)\right) + 2\lambda_k^2\sigma_*^2.$$
-
-The second term is not positive for $\lambda_k \leq (2L)^{-1}$. Hence, $e_k = \mathbb{E}\,\|u_k - u_*\|_2^2$ satisfies
+The second term is bounded using the strong convexity of $J$. For the last term, convexity and smoothness of the $J_j$ give a bound in terms of $J(u_k) - J(u_*)$ and $\sigma_*^2$. For $\lambda_k \leq (2L)^{-1}$ the terms involving $J(u_k) - J(u_*)$ can be dropped, and we find that $e_k = \mathbb{E}\,\|u_k - u_*\|_2^2$ satisfies
 
 $$e_{k+1} \leq (1 - \lambda_k\mu)e_k + 2\lambda_k^2\sigma_*^2.$$
 
-For a fixed step size, we apply this recursively and use that $\sum_{i=0}^\infty (1-\lambda\mu)^i = (\lambda\mu)^{-1}$ to obtain the first result. For the second result, we apply it recursively starting from iteration $m$ to find
-
-$$e_k \leq e_m\prod_{i=m}^{k-1}(1 - \lambda_i\mu) + 2\sigma_*^2\sum_{i=m}^\infty\lambda_i^2.$$
-
-The second term can be made arbitrarily small by picking $m$ large enough. For this $m$, the first term tends to zero as $k\rightarrow\infty$, because $\prod_i (1 - \lambda_i\mu) \leq \exp\left(-\mu\sum_i\lambda_i\right)$ and the sum of the step sizes diverges.
+Applying this recursively for a fixed step size, and summing the resulting geometric series, yields the first result. For decreasing step sizes, the first condition ensures that the influence of the initial error vanishes, while the second ensures that the accumulated contribution of the variance does so as well.
 ```
 
 We see that for a fixed step size, the iterates initially converge linearly, but only to a neighbourhood of the minimiser. A smaller step size gives a smaller neighbourhood, at the cost of slower convergence. By decreasing the step size we can converge to the minimiser itself. Note that the conditions on the step sizes are the same as the ones we will encounter for the [subgradient descent method](#sec-subgradient-descent).
@@ -487,7 +467,7 @@ Let $J : \mathbb{R}^n \rightarrow \mathbb{R}$ be a convex, $L-$ Lipschitz-contin
 
 $$\min_{k\in\{0,1,\ldots,n-1\}} J(u_k) - J(u_*) \leq \frac{\|u_0 - u_*\|_2^2 + L^2 \sum_{k=0}^{n-1}\lambda_k^2}{2\sum_{k=0}^{n-1}\lambda_k}.$$
 
-Thus, $J(u_k) \rightarrow J(u_*)$ as $k\rightarrow \infty$ when the stepsize satisfy
+Thus, $J(u_k) \rightarrow J(u_*)$ as $k\rightarrow \infty$ when the step sizes satisfy
 
 $$\sum_{k=0}^{\infty} \lambda_k = \infty, \quad \sum_{k=0}^{\infty} \lambda_k^2 < \infty.$$
 ```
@@ -514,12 +494,12 @@ $$ 2 \left(\min_{i\in\{0,1,\ldots,k\}} J(u_i) - J(u_*)\right) \sum_{i=0}^k \lamb
 which can be used to yield the desired result.
 ```
 
-```{admonition} Remark: *Convergence rate for a fixed stepsize*
+```{admonition} Remark: *Convergence rate for a fixed step size*
 If we choose $\lambda_k = \lambda$, we get
 
 $$\min_{k\in\{0,1,\ldots,n-1\}} J(u_k) - J(u_*) \leq \frac{\|u_0 - u_*\|_2^2 + L^2 \lambda^2 n^2}{2\lambda n}.$$
 
-we can guarantee that $\min_{k\in\{0,1,\ldots,n-1\}} J(u_k) - J(u_*) \leq \epsilon$ by picking stepsize $\lambda = \epsilon/L^2$ and doing $n = (\|u_0-u_*\|_2L/\epsilon)^2$ iterations. However, for *smooth* convex functions we derive a stronger result that gradient-descent requires only $\mathcal{O}(1/\epsilon)$ iterations (use exercise 6.4.2, the Lipschitz property, and the subgradient inequality). For smooth *strongly* convex functionals we can strengthen the result even further and show that we only need $\mathcal{O}(\log 1/\epsilon)$ iterations (see exercise 6.4.1). The proofs are left as an exercise.
+we can guarantee that $\min_{k\in\{0,1,\ldots,n-1\}} J(u_k) - J(u_*) \leq \epsilon$ by picking step size $\lambda = \epsilon/L^2$ and doing $n = (\|u_0-u_*\|_2L/\epsilon)^2$ iterations. However, for *smooth* convex functions we derive a stronger result that gradient-descent requires only $\mathcal{O}(1/\epsilon)$ iterations (use exercise 6.4.2, the Lipschitz property, and the subgradient inequality). For smooth *strongly* convex functionals we can strengthen the result even further and show that we only need $\mathcal{O}(\log 1/\epsilon)$ iterations (see exercise 6.4.1). The proofs are left as an exercise.
 ```
 
 ### Proximal gradient methods
@@ -570,7 +550,7 @@ u_{k+1} = \text{prox}_{\lambda R}\left(u_k - \lambda D'(u_k)\right).
 ```{admonition} Theorem: *Convergence of the proximal point iteration*
 :class: important
 
-Let $J = D + R$ be a functional with $D$ smooth and $R$ convex. Denote the Lipschitz constant of $D'$ by $L_D$. The iterates produced by {eq}`proximal_gradient` with a fixed stepsize $\lambda = 1/L_D$ converge to a fixed point, $u_*$, of {eq}`proximal_gradient`.
+Let $J = D + R$ be a functional with $D$ smooth and $R$ convex. Denote the Lipschitz constant of $D'$ by $L_D$. The iterates produced by {eq}`proximal_gradient` with a fixed step size $\lambda = 1/L_D$ converge to a fixed point, $u_*$, of {eq}`proximal_gradient`.
 
 If, in addition, $D$ is convex the iterates converges sublinearly to a minimiser $u_*$:
 
@@ -950,7 +930,7 @@ with $a = 1$ and $b = 100$. The function has a global minimum at $(a, a^2)$.
 
 * Implement the method from exercise 1 and test convergence from various initial points. Does the method always converge? How small do you need to pick $\alpha$? How fast?
 
-* Implement a linesearch strategy to ensure that $\alpha_k$ satisfies the Wolfe conditions, does $\alpha$ vary a lot?
+* Implement a line search strategy to ensure that $\alpha_k$ satisfies the Wolfe conditions, does $\alpha$ vary a lot?
 
 ```{admonition} Answer
 :class: tip, dropdown
@@ -959,7 +939,7 @@ with $a = 1$ and $b = 100$. The function has a global minimum at $(a, a^2)$.
 
 * We observe linear convergence for small enough $\alpha$
 
-* Using a linesearch we obtain faster convergence by allowing larger steps in the beginning.
+* Using a line search we obtain faster convergence by allowing larger steps in the beginning.
 ```
 
 ```{code-cell} ipython3
@@ -991,16 +971,16 @@ def steep(f,x0,alpha,niter):
         x[k+1] = x[k] - alpha*gk
     return x
 
-# steepest descent with linesearch
+# steepest descent with line search
 def steep_wolfe(f,x0,alpha0,niter):
     n = len(x0)
     x = np.zeros((niter,n))
     x[0] = x0
     for k in range(niter-1):
         fk,gk,_ = f(x[k])
-        pk = -alpha0*gk #reference stepsize
+        pk = -alpha0*gk #reference step size
         alpha = line_search(lambda x : rosenbrock(x)[0], lambda x : rosenbrock(x)[1], x[k], pk)[0]
-        if alpha: # check if linesearch was successfull
+        if alpha: # check if line search was successful
             x[k+1] = x[k] + alpha*pk
         else: # if not, use regular step
             x[k+1] = x[k] + pk
@@ -1075,7 +1055,7 @@ plt.show()
 ```{code-cell} ipython3
 :tags: [hide-cell]
 
-# run steepest descent with linesearch
+# run steepest descent with line search
 L = 12122
 alpha = 1.99/L
 maxiter = 50000
@@ -1408,7 +1388,7 @@ def subgradient(K, f_delta, alpha, L, t, niter):
         objective[k] = 0.5*np.linalg.norm(K@u - f_delta,2)**2 + alpha*np.linalg.norm(L@u,1)
         # compute (sub) gradient
         gr = (K.T@(K@u - f_delta) + alpha*L.T@np.sign(L@u))
-        # update with stepsize t
+        # update with step size t
         u = u - t*gr
     return u, objective
 
