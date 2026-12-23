@@ -41,7 +41,7 @@ Merged into `master` and deployed. Conda env `jb2` (JB 2.2.0); config in `myst.y
 
 ## Phase 1 – New lecture: Machine learning for imaging (`machine_learning.md`)
 
-Developed on the branch `machine-learning-chapter`. Chapter 7, lecture ten in the tour, following the flow of the course. The chapter is written out and needs proofreading. When everything is done, remove the "under construction" note at the top of the chapter.
+Merged into `master` and deployed. Chapter 7, lecture ten in the tour, following the flow of the course. The chapter is written out and needs proofreading.
 
 - [x] **Learned inverse:** learning the reconstruction map from training pairs. Written out; to be proofread.
   - [x] Pre- and post-processing (e.g. FBPConvNet).
@@ -75,7 +75,7 @@ Developed on the branch `machine-learning-chapter`. Chapter 7, lecture ten in th
 - [ ] `discrete_ip_regularization.md`: review.
 - [ ] `ip_function_spaces.md`: review.
 - [ ] `statistical_perspective.md`: review. Possibly add a short section on sampling (MCMC) as groundwork for generative priors.
-- [ ] `variational_formulations.md`: review. The theorems on existence, stability and convergence of regularised least-squares are restored, with new proofs (on the branch `machine-learning-chapter`): proofread these. Fill in the examples that are still empty (`...`).
+- [ ] `variational_formulations.md`: review. The theorems on existence, stability and convergence of regularised least-squares are restored, with new proofs, and the empty examples (Tikhonov, $\ell_1$, Sobolev, TV) are filled in: proofread these.
 - [ ] `numerical_optimisation.md`: review. Possibly add stochastic gradient methods, as groundwork for ML training.
 - [ ] `image_processing.md`: remove the duplicate "## Image processing" heading, add assignments (currently none), fix "libaries".
 - [ ] `tomography.md`: review.

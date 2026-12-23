@@ -23,10 +23,6 @@ numbering:
 
 # Machine learning for imaging
 
-```{note}
-This chapter is under construction.
-```
-
 In this lecture we discuss how machine learning can be used to solve inverse problems in imaging. The sections follow the flow of the course: we start by learning the inverse directly, then revisit the statistical, variational and optimisation perspectives of the previous lectures and see how each can be combined with learning.
 
 ## Learned inverse

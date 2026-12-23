@@ -381,13 +381,13 @@ Finally, we can show that $J$ is *strongly convex* with constant $\alpha$ by sho
 
 ```
 
-```{admonition} Example: *$\ell_1-regularization$*
+```{admonition} Example: *$\ell_1$-regularization*
 
 Consider
 
 $$J(u) = \textstyle{\frac{1}{2}}\|Ku - f^\delta\|_{\ell_2}^2 + \alpha \|u\|_{\ell_1},$$
 
-with $K : \ell_2 \rightarrow \ell_2$ a bounded operator. Again, we can easily see that $J$ is bounded from below.
+with $K : \ell_2 \rightarrow \ell_2$ a bounded operator. Again, we can easily see that $J$ is bounded from below. It is also convex and l.s.c., and since $\|u\|_{\ell_1} \geq \|u\|_{\ell_2}$ it is coercive on $\ell_2$. Hence, a minimizer exists. The $\ell_1$-norm is not strictly convex, so uniqueness is only guaranteed when $K$ is injective, unless we make additional assumptions on $K$.
 
 Note that the regularised solution is determined for all $f^\delta \in \ell_2$, regardless of the Picard condition.
 
@@ -396,15 +396,27 @@ Note that the regularised solution is determined for all $f^\delta \in \ell_2$, 
 ```{admonition} Example: *Sobolev regularization*
 Consider
 
-$$J(u) = \textstyle{\frac{1}{2}}\|Ku - f^\delta\|_{L^2(\Omega)}^2 + \textstyle{\frac{\alpha}{2}}\|\nabla u\|_{L^2(\Omega)}^2.$$
+$$J(u) = \textstyle{\frac{1}{2}}\|Ku - f^\delta\|_{L^2(\Omega)}^2 + \textstyle{\frac{\alpha}{2}}\|\nabla u\|_{L^2(\Omega)}^2,$$
+
+with $\Omega$ bounded, connected and sufficiently regular, and $K$ a bounded operator on $L^2(\Omega)$. The regularization term vanishes for constant functions, so on its own it is neither coercive nor strictly convex. To see what this means for $J$, we split $u = \overline{u} + v$, with $\overline{u}$ the mean of $u$. The [Poincaré inequality](https://en.wikipedia.org/wiki/Poincar%C3%A9_inequality) states that
+
+$$\|v\|_{L^2(\Omega)} \leq C\|\nabla u\|_{L^2(\Omega)},$$
+
+so the regularization term controls $v$. The mean $\overline{u}$ has to be controlled by the data. This is possible when $K$ does not map constant functions to zero. In that case $J$ is coercive on $H^1(\Omega)$. It is also strictly convex, because $\|Kh\|_{L^2(\Omega)}^2 + \alpha\|\nabla h\|_{L^2(\Omega)}^2 = 0$ implies that $h$ is constant with $Kh = 0$, and hence that $h = 0$. We conclude that there is a unique minimizer.
+
+If $K$ does map constant functions to zero, for example when it only measures differences, we can add any constant to a solution without changing the value of $J$.
 ```
 
 ```{admonition} Example: *Total variation regularization*
 
 Let
 
-$$J(u) = \textstyle{\frac{1}{2}}\|Ku - f^\delta\|_{L^2(\Omega)}^2 + \alpha TV(u).$$
+$$J(u) = \textstyle{\frac{1}{2}}\|Ku - f^\delta\|_{L^2(\Omega)}^2 + \alpha TV(u),$$
 
+with $\Omega \subset \mathbb{R}^2$ bounded, connected and sufficiently regular, and $K$ a bounded operator on $L^2(\Omega)$ that does not map constant functions to zero. We can show the existence of a minimizer in the same way as for Sobolev regularization, now using that $\|v\|_{L^2(\Omega)} \leq C\,TV(u)$ and that $TV$ is convex and l.s.c. There are two important differences, however.
+
+* *Uniqueness.* The Total Variation is not strictly convex. For example, all increasing functions on $[0,1]$ with the same boundary values have the same Total Variation. Uniqueness is thus only guaranteed when $K$ is injective, unless we make additional assumptions on $K$.
+* *Edges.* A function that is piecewise constant, with a jump along a (smooth) curve, has finite Total Variation but is not in $H^1(\Omega)$. This is why $TV$-regularization is often preferred for images with sharp edges.
 ```
 
 
@@ -441,14 +453,44 @@ J'(u_*) = 0.
 
 ````
 
-```{admonition} Example: *Tikhonov regularization on \mathbb{R}^n*
-...
+```{admonition} Example: *Tikhonov regularization on $\mathbb{R}^n$*
+
+Consider again
+
+$$J(u) = \textstyle{\frac{1}{2}}\|Ku - f^\delta\|_2^2 + \textstyle{\frac{\alpha}{2}}\|u\|_2^2.$$
+
+Expanding the squares, we find
+
+$$J(u + h) = J(u) + \langle K^*(Ku - f^\delta) + \alpha u, h\rangle + \textstyle{\frac{1}{2}}\|Kh\|_2^2 + \textstyle{\frac{\alpha}{2}}\|h\|_2^2.$$
+
+The last two terms are bounded by $\textstyle{\frac{1}{2}}(\|K\|_2^2 + \alpha)\|h\|_2^2$, so they vanish in the limit {eq}`frechet`. Hence, $J$ is Fréchet differentiable with $J'(u)h = \langle K^*(Ku - f^\delta) + \alpha u, h\rangle$. We can identify $J'(u)$ with the gradient $\nabla J(u) = K^*(Ku - f^\delta) + \alpha u$. The optimality condition {eq}`local_extremum` then gives the familiar normal equations
+
+$$(K^*K + \alpha I)u_* = K^*f^\delta.$$
+
+Since $J$ is strictly convex, this condition is not only necessary but also sufficient, and $u_*$ is the unique minimizer.
 ```
 
 Note that in some important cases $J$ may fail to be Fréchet differentiable at the solution. We will treat this case in more detail in the next chapter on numerical methods.
 
-```{admonition} Example: *$\ell_1$-regularization on \mathbb{R}^n*
-...
+```{admonition} Example: *$\ell_1$-regularization on $\mathbb{R}^n$*
+
+Consider
+
+$$J(u) = \textstyle{\frac{1}{2}}\|Ku - f^\delta\|_2^2 + \alpha\|u\|_1.$$
+
+The function $|u_i|$ is not differentiable at $u_i = 0$, so $J$ is only Fréchet differentiable at points where *all* elements of $u$ are non-zero. At such points, the optimality condition reads
+
+$$K^*(Ku_* - f^\delta) + \alpha\,\text{sign}(u_*) = 0.$$
+
+To see why this is not enough, take $K = I$. The problem then separates into scalar problems
+
+$$\min_{u_i} \textstyle{\frac{1}{2}}(u_i - f_i^\delta)^2 + \alpha|u_i|.$$
+
+For $|f_i^\delta| > \alpha$, the condition above gives $u_i = f_i^\delta - \alpha\,\text{sign}(f_i^\delta)$. For $|f_i^\delta| \leq \alpha$ it has no solution. In that case the minimizer is $u_i = 0$, because for all $h$
+
+$$\textstyle{\frac{1}{2}}(h - f_i^\delta)^2 + \alpha|h| - \textstyle{\frac{1}{2}}(f_i^\delta)^2 = \textstyle{\frac{1}{2}}h^2 - f_i^\delta h + \alpha|h| \geq 0.$$
+
+The minimizer thus ends up precisely where $J$ is not differentiable. This is no coincidence: it is what makes $\ell_1$-regularization suitable for finding *sparse* solutions.
 ```
 
 ---
