@@ -35,6 +35,13 @@ jobs:
       - name: Generate References page
         run: python scripts/make_references.py
 
+      # Only changes the checked-out copy; fails if the sentence in intro.md is reworded
+      - name: Add date stamp
+        run: |
+          DATE=$(TZ=Europe/Amsterdam LC_ALL=C date '+%-d %B %Y')
+          sed -i "s/^This is version 2 of the lecture notes\.$/This is version 2 of the lecture notes, last updated on $DATE./" intro.md
+          grep -q "last updated on $DATE" intro.md
+
       - name: Build website
         env:
           BASE_URL: /IP_and_Im_Lectures
