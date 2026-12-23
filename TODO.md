@@ -5,15 +5,15 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done · `[?]` needs a decision.
 
 ---
 
-## 1. Decisions
+## 1. New content
 
-Content that we may want to add or drop. Once decided, move the resulting work to one of the categories below.
+Decided in December 2026. For each item: outline first, then write it out, in the style of chapters 1-6.
 
-- [?] **Compressed sensing.** The intro used to promise it under "Recent advances" (lecture ten). Give it a section (e.g. in the MRI, variational formulations or machine learning chapter), or drop it?
-- [?] **Sampling (MCMC).** Add a short section to `statistical_perspective.md`, as groundwork for the generative models in chapter 7?
-- [?] **Stochastic gradient methods.** Add a section to `numerical_optimisation.md`, as groundwork for training in chapter 7?
-- [?] **Appendices on basic background.** `linear_algebra.md`, `functional_analysis.md`, `statistics.md` and `fourier_sampling.md` are written but not in the TOC; `convex_analysis.md` and `variational_analysis.md` are near-empty stubs. Add them as an *Appendix* part, or delete them?
-- [?] **Assignments on image processing.** `image_processing.md` has exercises but no assignments. Add some, and on which topics?
+- [ ] **Compressed sensing** (`magnetic_resonance_imaging.md`). No separate section, as the chapter already covers the idea. Extend the MRI assignment: compare regular and random undersampling, with $\ell_1$ or TV regularisation.
+- [ ] **Sampling (MCMC)** (`statistical_perspective.md`). Short section on Metropolis-Hastings and Langevin sampling, and an assignment (the chapter has none). Adjust the sentence that calls these algorithms outside the scope.
+- [ ] **Stochastic gradient methods** (`numerical_optimisation.md`). Short subsection after gradient descent, with a small exercise. Link to it from chapter 7.
+- [ ] **Appendix "Background and notation".** One short appendix with the matrix facts, weak convergence and the Fourier conventions, from `linear_algebra.md`, `functional_analysis.md` and `fourier_sampling.md`. Correct the errors in these (pseudo-inverse for $m<n$, signs and constants in the Fourier rules). Then delete these files, `statistics.md`, `convex_analysis.md` and `variational_analysis.md`.
+- [ ] **Assignment on image processing** (`image_processing.md`). Deblurring with Tikhonov regularisation in the Fourier domain, using only chapters 1 and 2: choice of $\alpha$, and the effect of an inexact blur kernel.
 
 ## 2. Proofreading and review
 
