@@ -34,7 +34,7 @@ In [](./discrete_ip_regularization.md) we replaced the (possibly non-existing) i
 \min_\theta \frac{1}{N}\sum_{j=1}^N \|\Psi_\theta(f_j^\delta) - u_j\|_2^2.
 ```
 
-Having found suitable parameters, we can reconstruct an image from new data by simply evaluating $\Psi_\theta$.
+Because the number of training pairs is typically large, this is usually done with a [stochastic gradient method](#sec-stochastic-gradient). Having found suitable parameters, we can reconstruct an image from new data by simply evaluating $\Psi_\theta$.
 
 There are many ways to define $\Psi_\theta$, depending on how much of our knowledge of $K$ we want to include. The three approaches we discuss here are listed in {numref}`learned_inverse_designs`.
 
@@ -440,7 +440,7 @@ In the first two terms we recognise the objective that is minimised by the MAP e
 
 In practice, we replace the expectation by an average over randomly drawn reference samples and minimise over $\phi$ using a gradient-based method. Note that we need to know $K$, $\sigma$ and the prior, but that we do not need any training pairs. The normalising constant of the posterior, which is usually not feasible to compute, is not needed either. The map should be designed in such a way that it is invertible and that the determinant is easily computed, for example by making $\nabla T_\phi$ triangular. Such maps are known as *normalising flows* {cite}`papamakarios2021normalizing`. An early application to inverse problems is given in {cite}`moselhy2012bayesian`.
 
-Having trained the map, each new sample only requires a single evaluation of $T_\phi$. This makes it an attractive alternative to the MCMC methods mentioned in [](./statistical_perspective.md). Properties such as the mean, the variance, or the probability that a certain feature is present can be estimated by averaging over samples. For a Gaussian prior $N(0,C)$ we can even give an explicit expression for the map. The posterior is then given by $N(m,S)$ with
+Having trained the map, each new sample only requires a single evaluation of $T_\phi$. This makes it an attractive alternative to the [sampling methods](#sec-sampling) discussed in [](./statistical_perspective.md). Properties such as the mean, the variance, or the probability that a certain feature is present can be estimated by averaging over samples. For a Gaussian prior $N(0,C)$ we can even give an explicit expression for the map. The posterior is then given by $N(m,S)$ with
 
 $$
 S = (C^{-1} + \sigma^{-2}K^*K)^{-1}, \quad m = \sigma^{-2}SK^*f^\delta,

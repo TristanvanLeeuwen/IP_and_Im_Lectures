@@ -10,8 +10,8 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done · `[?]` needs a decision.
 Decided in December 2026. For each item: outline first, then write it out, in the style of chapters 1-6.
 
 - [ ] **Compressed sensing** (`magnetic_resonance_imaging.md`). No separate section, as the chapter already covers the idea. Extend the MRI assignment: compare regular and random undersampling, with $\ell_1$ or TV regularisation.
-- [ ] **Sampling (MCMC)** (`statistical_perspective.md`). Short section on Metropolis-Hastings and Langevin sampling, and an assignment (the chapter has none). Adjust the sentence that calls these algorithms outside the scope.
-- [ ] **Stochastic gradient methods** (`numerical_optimisation.md`). Short subsection after gradient descent, with a small exercise. Link to it from chapter 7.
+- [x] **Sampling (MCMC)** (`statistical_perspective.md`). Section on Metropolis-Hastings and Langevin sampling, with an example, an exercise and an assignment.
+- [x] **Stochastic gradient methods** (`numerical_optimisation.md`). Subsection after line search with a convergence theorem and the Kaczmarz method as example, and an exercise. Linked from chapter 7.
 - [ ] **Appendix "Background and notation".** One short appendix with the matrix facts, weak convergence and the Fourier conventions, from `linear_algebra.md`, `functional_analysis.md` and `fourier_sampling.md`. Correct the errors in these (pseudo-inverse for $m<n$, signs and constants in the Fourier rules). Then delete these files, `statistics.md`, `convex_analysis.md` and `variational_analysis.md`.
 - [ ] **Assignment on image processing** (`image_processing.md`). Deblurring with Tikhonov regularisation in the Fourier domain, using only chapters 1 and 2: choice of $\alpha$, and the effect of an inexact blur kernel.
 
@@ -21,6 +21,11 @@ New material. Tristan has done a first read-through; a second one is still to be
 
 - [ ] `machine_learning.md`: the whole chapter, including the exercises and assignments.
 - [ ] `variational_formulations.md`: the theorems on existence, stability and convergence of regularised least-squares with their proofs, and the examples (Tikhonov, $\ell_1$, Sobolev, TV).
+
+Written in December 2026 on the branch `new-content`, not proofread yet:
+
+- [ ] `statistical_perspective.md`: the section on sampling, the exercise on Langevin sampling and the assignment.
+- [ ] `numerical_optimisation.md`: the section on stochastic gradient methods and the exercise.
 
 Existing chapters, to be reviewed for content:
 

@@ -113,7 +113,7 @@ ax.legend()
 plt.show()
 ```
 
-In a way, $\pi_{\text{post}}(u | f^\delta)$ is the answer to our inverse problem. It gives us information on the likelihood of any particular $u$ *under the assumptions* we made on $f^\delta$ and $u$. In some cases, we may be able to express the mean and variance of the resulting posterior density and use those. In many cases, however, we cannot easily characterise the posterior PDF. We may, however, attempt to estimate certain properties by drawing samples from the posterior distribution. Such samples can be generated for any distribution using a [Markov chain Monte Carlo (MCMC) algorithm](https://en.wikipedia.org/wiki/Markov_chain_Monte_Carlo). This is not very attractive for high-dimensional problems, however. Further discussion of such algorithms is outside the scope of this lecture.
+In a way, $\pi_{\text{post}}(u | f^\delta)$ is the answer to our inverse problem. It gives us information on the likelihood of any particular $u$ *under the assumptions* we made on $f^\delta$ and $u$. In some cases, we may be able to express the mean and variance of the resulting posterior density and use those. In many cases, however, we cannot easily characterise the posterior PDF. We may, however, attempt to estimate certain properties by drawing samples from the posterior distribution. Such samples can be generated for any distribution using a [Markov chain Monte Carlo (MCMC) algorithm](https://en.wikipedia.org/wiki/Markov_chain_Monte_Carlo). We will discuss two of these in the section on [sampling](#sec-sampling). For high-dimensional problems this may be very expensive, however.
 
 ## MAP estimation
 
@@ -229,6 +229,161 @@ plt.show()
 
 In many practical applications, however, it may not be feasible to compute all the elements of the posterior covariance matrix as it typically involves solving the normal equations. Some useful properties of the covariance matrix may nevertheless be estimated with additional computations. When the posterior is not Gaussian, it may in some cases be usefully approximated by a Gaussian. A popular approach is to approximate the posterior locally around a given MAP estimate. Another approach is to employ sampling methods locally around the MAP estimate to at least generate some uncertainty information. Such methods are the topic of much current research, but we will not go in to further details in this course.
 
+
+(sec-sampling)=
+## Sampling
+
+When the posterior is not Gaussian, we generally do not have explicit expressions for its mean and variance. An alternative is to generate samples $u_1, u_2, \ldots, u_N$ from the posterior and use these to estimate the properties we are interested in. For any function $g$ we have
+
+$$\mathbb{E}\left[g(u)\,|\,f^\delta\right] = \int g(u)\pi_{\text{post}}(u|f^\delta)\mathrm{d}u \approx \frac{1}{N}\sum_{k=1}^N g(u_k).$$
+
+By choosing $g$ appropriately we can estimate the mean, the variance, or the probability that $u$ lies in a given set. For independent samples, the error of such an estimate is proportional to $1/\sqrt{N}$, regardless of the dimension of $u$. This makes sampling an attractive alternative to evaluating the integral on a grid, which is not feasible in more than a few dimensions.
+
+It remains to generate the samples. In this section we introduce two basic methods for this. Both construct a [Markov chain](https://en.wikipedia.org/wiki/Markov_chain), where each sample $u_{k+1}$ is obtained by randomly modifying the previous one. As a result the samples are not independent, so we need more of them to get the same accuracy.
+
+### The Metropolis-Hastings algorithm
+
+The first method proposes a new sample, and then decides whether to accept it by comparing the probability densities of the two.
+
+```{admonition} Definition: *Metropolis-Hastings algorithm*
+:class: important
+
+Let $\pi$ be a probability density on $\mathbb{R}^n$, and let $q(v|u)$ be the density of a *proposal distribution* from which we can easily generate samples. Given $u_k$, the next sample is generated as follows:
+
+1. Draw a proposal $v$ from $q(\cdot|u_k)$.
+2. Compute the *acceptance probability*
+
+$$a(v,u_k) = \min\left\{1, \frac{\pi(v)\,q(u_k|v)}{\pi(u_k)\,q(v|u_k)}\right\}.$$
+
+3. With probability $a(v,u_k)$ we accept the proposal and set $u_{k+1} = v$. Otherwise, we set $u_{k+1} = u_k$.
+```
+
+Note that we only need to know $\pi$ up to a constant. This is very convenient in our setting, since the normalising constant of the posterior is usually not available. A popular choice is the *random walk* proposal $v = u_k + sw$, with $w \sim N(0,I)$ and $s > 0$ a given step size. In that case $q$ is symmetric and drops out of the acceptance probability. Proposals that increase the posterior density are then always accepted, while proposals that decrease it are only accepted some of the time. The following theorem shows that this produces samples from the correct distribution.
+
+```{admonition} Theorem: *Stationary distribution of the Metropolis-Hastings algorithm*
+:class: important
+
+If $u_k$ is distributed according to $\pi$, then so is $u_{k+1}$.
+```
+
+```{admonition} Proof
+:class: important, dropdown
+
+The probability density of being at $u$, and subsequently moving to $v$ by accepting a proposal, is given by
+
+$$\pi(u)\,q(v|u)\,a(v,u) = \min\left\{\pi(u)\,q(v|u), \pi(v)\,q(u|v)\right\}.$$
+
+This expression does not change when we interchange $u$ and $v$. Hence, moving from $u$ to $v$ is as likely as moving from $v$ to $u$. This property is called [*detailed balance*](https://en.wikipedia.org/wiki/Detailed_balance). For any set $A \subset \mathbb{R}^n$, the probability of entering $A$ is thus equal to the probability of leaving it. When a proposal is rejected, we do not move at all. We conclude that the probability of finding $u_{k+1}$ in $A$ is equal to that of finding $u_k$ in $A$.
+```
+
+In practice, we cannot start with a sample from $\pi$. Under mild additional conditions, the distribution of $u_k$ converges to $\pi$ for any initial guess $u_0$. For the random walk proposal it suffices, for example, that $\pi$ is positive and continuous. It may take many iterations before we get close, however, so one usually discards the first part of the samples. This is called the *burn-in* period.
+
+The choice of the step size $s$ is important. If it is very small, almost all proposals are accepted but the samples hardly change. If it is very large, we hardly accept any proposals. This becomes more problematic as the dimension of $u$ increases, because a random step is then very likely to end up in a region where the density is small.
+
+### Langevin sampling
+
+We can make better proposals by using the gradient of the density. This leads to the following iteration, which is known as the [*unadjusted Langevin algorithm*](https://en.wikipedia.org/wiki/Metropolis-adjusted_Langevin_algorithm):
+
+```{math}
+:label: langevin
+u_{k+1} = u_k + \lambda\nabla\log\pi(u_k) + \sqrt{2\lambda}\,w_k, \quad w_k \sim N(0,I),
+```
+
+where $\lambda > 0$ is the step size. Without the last term, this is the gradient descent method for finding the MAP estimate, which we will discuss in [](./numerical_optimisation.md). The noise prevents the iterates from converging to the MAP estimate. Instead, they keep exploring the region around it.
+
+It can be shown that the distribution of the iterates approaches $\pi$ if we let $\lambda \rightarrow 0$ and the number of iterations go to infinity. For a fixed step size, however, the samples have a slightly different distribution. We will study this for the normal distribution in the [exercises](#ex-langevin). The error can be removed by using {eq}`langevin` as proposal in the Metropolis-Hastings algorithm.
+
+Like the Metropolis-Hastings algorithm, Langevin sampling does not require the normalising constant of the posterior. In fact, we only need the gradient of its logarithm, which for Gaussian noise with variance $\sigma^2$ is given by
+
+$$\nabla\log\pi_{\text{post}}(u|f^\delta) = -\sigma^{-2}K^*(Ku - f^\delta) + \nabla\log\pi_{\text{prior}}(u).$$
+
+This makes it possible to use a prior of which we only know this gradient. In [](./machine_learning.md) we will see that such a prior can be [learned from examples](#sec-denoisers).
+
+````{admonition} Example: *A posterior with two modes*
+
+Consider estimating $u \in \mathbb{R}$ from a noisy measurement of its square, $f^\delta = u^2 + \epsilon$, with $\epsilon \sim N(0,\sigma^2)$ and $u \sim N(0,1)$. The posterior is given by
+
+$$\pi_{\text{post}}(u|f^\delta) = C \exp\left(-\frac{(u^2 - f^\delta)^2}{2\sigma^2} - \frac{u^2}{2}\right).$$
+
+For $f^\delta = 1$ and small $\sigma$ this has two modes, close to $u = -1$ and $u = 1$. The MAP estimate gives one of these (or both), while the posterior mean is $0$ by symmetry. Neither of these is very informative by itself.
+
+The results of both sampling methods are shown in {numref}`sampling_example`. When the step size is large enough to jump from one mode to the other, the samples represent the posterior well. For a small step size, we have to pass through the region between the modes, where the density is very small. As a result, the samples remain in a single mode for a long time. If we were to look at these samples only, we would not notice that there is another solution.
+
+```{figure} #sampling_example-cell
+:width: 600px
+:label: sampling_example
+
+An example of sampling from a posterior with two modes, for $f^\delta = 1$ and $\sigma = 0.25$. The top row shows the samples, the bottom row shows their histogram and the posterior density. We see that the Metropolis-Hastings algorithm with a small step size and Langevin sampling explore only one of the two modes.
+```
+````
+
+```{code-cell} ipython3
+:label: sampling_example-cell
+:tags: [hide-cell]
+
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib as mpl
+mpl.rcParams['figure.dpi'] = 300
+
+# set random seed
+np.random.seed(1)
+
+# data and noise level
+f_delta = 1
+sigma = 0.25
+
+# logarithm of the posterior (up to a constant) and its gradient
+logpost = lambda u : -(u**2 - f_delta)**2/(2*sigma**2) - u**2/2
+grad = lambda u : -2*u*(u**2 - f_delta)/sigma**2 - u
+
+# Metropolis-Hastings algorithm with random walk proposal
+def metropolis_hastings(u0,s,N):
+    u = np.zeros(N)
+    u[0] = u0
+    for k in range(N-1):
+        v = u[k] + s*np.random.randn()
+        accept = np.log(np.random.rand()) < logpost(v) - logpost(u[k])
+        u[k+1] = v if accept else u[k]
+    return u
+
+# Langevin sampling
+def langevin(u0,lmbda,N):
+    u = np.zeros(N)
+    u[0] = u0
+    for k in range(N-1):
+        u[k+1] = u[k] + lmbda*grad(u[k]) + np.sqrt(2*lmbda)*np.random.randn()
+    return u
+
+# generate samples
+N = 5000
+samples = {r'Metropolis-Hastings, $s = 2$': metropolis_hastings(1,2,N),
+           r'Metropolis-Hastings, $s = 0.05$': metropolis_hastings(1,0.05,N),
+           r'Langevin, $\lambda = 0.002$': langevin(1,0.002,N)}
+
+# plot
+x = np.linspace(-2,2,401)
+post = np.exp(logpost(x))
+post = post/(np.sum(post)*(x[1]-x[0]))
+
+fig,ax = plt.subplots(2,3,sharey='row')
+for k,(name,u) in enumerate(samples.items()):
+    ax[0,k].plot(u,lw=.3)
+    ax[0,k].set_title(name)
+    ax[0,k].set_xlabel(r'$k$')
+    ax[1,k].hist(u,bins=np.linspace(-2,2,81),density=True)
+    ax[1,k].plot(x,post,'k--')
+    ax[1,k].set_xlabel(r'$u$')
+ax[0,0].set_ylim(-2,2)
+ax[0,0].set_ylabel(r'$u_k$')
+ax[1,0].set_ylabel(r'$\pi_{post}$')
+
+fig.set_size_inches(10,6)
+fig.tight_layout()
+plt.show()
+```
+
+There are many more advanced sampling methods, which aim to reduce the number of iterations that are needed or to deal with multiple modes. Each iteration requires evaluating the forward operator, however, and many iterations are typically needed. For large-scale problems sampling thus remains much more expensive than computing the MAP estimate.
 
 ## Examples
 
@@ -819,9 +974,9 @@ def getK(n):
 
 # helper function
 def recon(u,sigma,alpha,R,m):
-    """
+    r"""
     Draw random noise with variance sigma_true
-    and reconstruct using generalized Tikhonov with regularization min_u \|Ku - f\|^2 + alpha \|R^{-1/2}u\|_2^2
+    and reconstruct using generalised Tikhonov regularisation min_u \|Ku - f\|^2 + alpha \|R^{-1/2}u\|_2^2
     """
     n = len(u)
     K,x = getK(n)
@@ -888,3 +1043,85 @@ ax[1].legend()
 
 plt.show()
 ```
+
+(ex-langevin)=
+### Langevin sampling
+
+We use Langevin sampling {eq}`langevin` to generate samples from the standard normal distribution on $\mathbb{R}$, for which $\nabla\log\pi(u) = -u$.
+
+1. Show that if $u_k$ is normally distributed, then so is $u_{k+1}$. Give expressions for its mean and variance in terms of those of $u_k$.
+
+2. Show that for $0 < \lambda < 2$ the mean converges to $0$ and the variance to $(1 - \lambda/2)^{-1}$. What happens for $\lambda \geq 2$? How does this relate to the convergence of gradient descent?
+
+3. Verify this numerically for various $\lambda$. Then use the iteration as proposal in the Metropolis-Hastings algorithm. What do you notice?
+
+````{admonition} Answer
+:class: tip, dropdown
+
+1. The iteration is given by $u_{k+1} = (1 - \lambda)u_k + \sqrt{2\lambda}\,w_k$, which is the sum of two independent, normally distributed random variables. Hence, $u_{k+1}$ is normally distributed. Denoting the mean and variance of $u_k$ by $\mu_k$ and $s_k$, we find
+
+$$\mu_{k+1} = (1-\lambda)\mu_k, \quad s_{k+1} = (1-\lambda)^2s_k + 2\lambda.$$
+
+2. For $0 < \lambda < 2$ we have $|1 - \lambda| < 1$, so $\mu_k \rightarrow 0$. The variance converges to the solution of $s = (1-\lambda)^2s + 2\lambda$, which is $s = 2\lambda/(2\lambda - \lambda^2) = (1 - \lambda/2)^{-1}$. The variance is thus overestimated, but tends to the correct value of $1$ as $\lambda \rightarrow 0$. For $\lambda \geq 2$ the variance grows without bound. This is the same condition as for gradient descent applied to $J(u) = \textstyle{\frac{1}{2}}u^2$, given by $u_{k+1} = (1-\lambda)u_k$, which only converges for $0 < \lambda < 2$.
+
+3. The results are shown in {numref}`exercise_langevin`. The variance of the samples is in agreement with the expression we found. When using the Metropolis-Hastings algorithm, the variance is correct for all $\lambda$, even for $\lambda \geq 2$. For large $\lambda$, however, many of the proposals are rejected, so we need more samples to get an accurate estimate.
+
+```{figure} #exercise_langevin-cell
+:width: 500px
+:label: exercise_langevin
+
+Variance of the samples as a function of the step size, with and without the Metropolis-Hastings correction.
+```
+````
+
+```{code-cell} ipython3
+:label: exercise_langevin-cell
+:tags: [hide-cell]
+
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib as mpl
+mpl.rcParams['figure.dpi'] = 300
+
+# set random seed
+np.random.seed(1)
+
+# Langevin sampling for the standard normal distribution, running M chains in parallel
+def langevin(lmbda,niter,M,correct=False):
+    logpi = lambda u : -u**2/2
+    logq = lambda v,u : -(v - (1-lmbda)*u)**2/(4*lmbda) # density of proposing v, given u
+    u = np.zeros(M)
+    for k in range(niter):
+        v = (1-lmbda)*u + np.sqrt(2*lmbda)*np.random.randn(M)
+        if correct:
+            loga = logpi(v) + logq(u,v) - logpi(u) - logq(v,u)
+            v = np.where(np.log(np.random.rand(M)) < loga,v,u)
+        u = v
+    return u
+
+# plot
+niter = 500
+M = 20000
+lmbda = np.linspace(.1,1.8,18)
+l = np.linspace(.01,1.8,100)
+
+fig,ax = plt.subplots(1,1)
+ax.plot(l,1/(1-l/2),'k--',label=r'$(1 - \lambda/2)^{-1}$')
+ax.plot(lmbda,[np.var(langevin(li,niter,M)) for li in lmbda],'o',label='Langevin')
+ax.plot(lmbda,[np.var(langevin(li,niter,M,correct=True)) for li in lmbda],'s',label='with Metropolis-Hastings')
+ax.set_xlabel(r'$\lambda$')
+ax.set_ylabel('variance')
+ax.legend()
+plt.show()
+```
+
+## Assignments
+
+### Sampling from the posterior
+
+In this assignment we sample from the posterior for the deconvolution problem from the exercise on MAP estimation, with $n = 50$, $L = 1$ and $\sigma = 0.1$. We assume that $u$ is normally distributed with mean zero and covariance $\Sigma$, as defined in that exercise.
+
+1. Compute the posterior mean and covariance, using the expressions from the exercise on the normal distribution.
+2. Implement the Metropolis-Hastings algorithm with a random walk proposal, and Langevin sampling. How do you choose the step sizes? Can you relate the largest possible step size for Langevin sampling to the eigenvalues of the posterior covariance matrix?
+3. Compare the mean and variance of the samples to the exact ones. How many samples do you need to get a good estimate? How can you decide this when the exact values are not available?
+4. Replace the prior by one that is not Gaussian, for which there is no explicit expression for the posterior mean. For example, you can penalise the differences $|u_{i+1} - u_i|$ to favour signals with jumps. How do the uncertainties compare to those for the Gaussian prior? What do you do when the logarithm of the prior is not differentiable?

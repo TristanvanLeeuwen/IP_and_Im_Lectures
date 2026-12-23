@@ -97,7 +97,7 @@ While the previous results are nice in theory, we usually do not have access to 
 
 $$u_{k+1} = u_k + \lambda_k d_k,$$
 
-where $d_k$ is a *descent direction* satisfying $\langle d_k, J'(u_k)\rangle < 0$. Obviously, $d_k = - J'(u_k)$ is a descent direction, but other choices may be beneficial in practice. In particular, we can choose $d_k = -B J'(u_k)$ for any positive-definite matrix $B$ to obtain a descent direction. How to choose such a matrix will be discussed in the next section.
+where $d_k$ is a *descent direction* satisfying $\langle d_k, J'(u_k)\rangle < 0$. Obviously, $d_k = - J'(u_k)$ is a descent direction, but other choices may be beneficial in practice. In particular, we can choose $d_k = -B J'(u_k)$ for any positive-definite matrix $B$ to obtain a descent direction. How to choose such a matrix will be discussed in the section on second order methods.
 
 Two important line search methods are discussed below.
 
@@ -147,6 +147,94 @@ A possible disadvantage of the backtracking linesearch introduced earlier is tha
 
 where $c_2$ is a small constant satisfying $0 < c_1 < c_2 < 1$. The conditions {eq}`wolfe1` and {eq}`wolfe2`, are referred to as the *strong Wolfe conditions*. Existence of a stepsize satisfying these conditions is again guaranteed by the regularity of $J$ (cf. {cite}`nocedal2006numerical`, lemma 3.1). Finding such a $\lambda$ is a little more involved than the backtracking procedure outlined above (cf. {cite}`nocedal2006numerical`, algorithm 3.5). Luckily, the `SciPy` library provides an implementation of this algorithm (cf. [`scipy.optimize.line_search`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.line_search.html))
 ````
+
+(sec-stochastic-gradient)=
+### Stochastic gradient methods
+
+In many applications the objective is a sum over a large number of terms,
+
+$$J(u) = \frac{1}{N}\sum_{j=1}^N J_j(u).$$
+
+For example, each term may correspond to a single measurement, or to a single training pair when [learning from examples](./machine_learning.md). Computing the gradient of $J$ then requires evaluating the gradients of all $N$ terms, which may be very expensive. The basic idea of the *stochastic gradient method* is to use only one of these at each iteration:
+
+```{math}
+:label: stochastic_gradient
+u_{k+1} = u_k - \lambda_k J_{j_k}'(u_k),
+```
+
+where $j_k$ is picked uniformly at random from $\{1,2,\ldots,N\}$, independently of the previous iterations. Note that this gives the correct gradient on average, because
+
+$$\mathbb{E}\left[J_{j_k}'(u_k) \,|\, u_k\right] = \frac{1}{N}\sum_{j=1}^N J_j'(u_k) = J'(u_k).$$
+
+An individual step, however, does not necessarily decrease the objective. In particular, the iteration does not come to rest at a minimiser $u_*$, because we generally have $J_j'(u_*) \not= 0$ for the individual terms. The following theorem states what we may expect instead.
+
+```{admonition} Theorem: *Convergence of the stochastic gradient method*
+:class: important
+:label: thm-stochastic-gradient
+
+Let $J$ be $\mu$-strongly convex with minimiser $u_*$, and let each $J_j$ be convex and smooth, where $J_j'$ is Lipschitz continuous with constant $L$. Denote the variance of the gradients at the minimiser by $\sigma_*^2 = \frac{1}{N}\sum_{j=1}^N\|J_j'(u_*)\|_2^2$. For a fixed step size $\lambda_k = \lambda \in (0,(2L)^{-1}]$, the iterates produced by {eq}`stochastic_gradient` satisfy
+
+$$\mathbb{E}\,\|u_k - u_*\|_2^2 \leq (1 - \lambda\mu)^k\|u_0 - u_*\|_2^2 + \frac{2\lambda\sigma_*^2}{\mu}.$$
+
+If the step sizes $\lambda_k \in (0,(2L)^{-1}]$ satisfy
+
+$$\sum_{k=0}^\infty \lambda_k = \infty, \quad \sum_{k=0}^\infty \lambda_k^2 < \infty,$$
+
+then $\mathbb{E}\,\|u_k - u_*\|_2^2 \rightarrow 0$ as $k\rightarrow\infty$.
+```
+
+```{admonition} Proof
+:class: important, dropdown
+
+First, we bound the size of the stochastic gradients. The function $h(v) = J_j(v) - \langle J_j'(u_*), v\rangle$ is convex with $h'(u_*) = 0$, so it is minimal at $u_*$. Since $h'$ is Lipschitz continuous with constant $L$, we have for any $u$
+
+$$h(u_*) \leq h\left(u - L^{-1}h'(u)\right) \leq h(u) - \textstyle{\frac{1}{2L}}\|h'(u)\|_2^2.$$
+
+With $h'(u) = J_j'(u) - J_j'(u_*)$ this gives
+
+$$\|J_j'(u) - J_j'(u_*)\|_2^2 \leq 2L\left(J_j(u) - J_j(u_*) - \langle J_j'(u_*), u - u_*\rangle\right).$$
+
+Now take the average over $j$. The last term vanishes because $J'(u_*) = 0$. Using that $\|a + b\|_2^2 \leq 2\|a\|_2^2 + 2\|b\|_2^2$ we find
+
+$$\frac{1}{N}\sum_{j=1}^N\|J_j'(u)\|_2^2 \leq 4L\left(J(u) - J(u_*)\right) + 2\sigma_*^2.$$
+
+Next, we expand the error and take the expectation over $j_k$:
+
+$$\mathbb{E}\left[\|u_{k+1} - u_*\|_2^2 \,|\, u_k\right] = \|u_k - u_*\|_2^2 - 2\lambda_k\langle J'(u_k), u_k - u_*\rangle + \lambda_k^2\,\mathbb{E}\left[\|J_{j_k}'(u_k)\|_2^2 \,|\, u_k\right].$$
+
+Strong convexity gives $\langle J'(u_k), u_k - u_*\rangle \geq J(u_k) - J(u_*) + \textstyle{\frac{\mu}{2}}\|u_k - u_*\|_2^2$. Combining this with the bound on the gradients yields
+
+$$\mathbb{E}\left[\|u_{k+1} - u_*\|_2^2 \,|\, u_k\right] \leq (1 - \lambda_k\mu)\|u_k - u_*\|_2^2 - 2\lambda_k(1 - 2\lambda_kL)\left(J(u_k) - J(u_*)\right) + 2\lambda_k^2\sigma_*^2.$$
+
+The second term is not positive for $\lambda_k \leq (2L)^{-1}$. Hence, $e_k = \mathbb{E}\,\|u_k - u_*\|_2^2$ satisfies
+
+$$e_{k+1} \leq (1 - \lambda_k\mu)e_k + 2\lambda_k^2\sigma_*^2.$$
+
+For a fixed step size, we apply this recursively and use that $\sum_{i=0}^\infty (1-\lambda\mu)^i = (\lambda\mu)^{-1}$ to obtain the first result. For the second result, we apply it recursively starting from iteration $m$ to find
+
+$$e_k \leq e_m\prod_{i=m}^{k-1}(1 - \lambda_i\mu) + 2\sigma_*^2\sum_{i=m}^\infty\lambda_i^2.$$
+
+The second term can be made arbitrarily small by picking $m$ large enough. For this $m$, the first term tends to zero as $k\rightarrow\infty$, because $\prod_i (1 - \lambda_i\mu) \leq \exp\left(-\mu\sum_i\lambda_i\right)$ and the sum of the step sizes diverges.
+```
+
+We see that for a fixed step size, the iterates initially converge linearly, but only to a neighbourhood of the minimiser. A smaller step size gives a smaller neighbourhood, at the cost of slower convergence. By decreasing the step size we can converge to the minimiser itself. Note that the conditions on the step sizes are the same as the ones we will encounter for the [subgradient descent method](#sec-subgradient-descent).
+
+Compared to gradient descent we need more iterations, but each of these is $N$ times cheaper. The stochastic gradient method is therefore attractive when $N$ is large and we do not need a very accurate solution. In practice, one often averages the gradients of a small, randomly chosen *batch* of terms. This reduces the variance, and allows us to compute the gradients in parallel. There are many variants of the method, which for example adapt the step size automatically. These are outside the scope of these lecture notes.
+
+```{admonition} Example: *Least-squares and the Kaczmarz method*
+
+Consider solving a system of equations $Ku = f$ with $K \in \mathbb{R}^{m\times n}$ by minimising
+
+$$J(u) = \frac{1}{2m}\|Ku - f\|_2^2 = \frac{1}{m}\sum_{j=1}^m \textstyle{\frac{1}{2}}\left(\langle k_j, u\rangle - f_j\right)^2,$$
+
+where $k_j \in \mathbb{R}^n$ contains the elements of the $j^{\text{th}}$ row of $K$. The stochastic gradient method is then given by
+
+$$u_{k+1} = u_k - \lambda_k\left(\langle k_j, u_k\rangle - f_j\right)k_j, \quad j = j_k,$$
+
+so that each iteration uses only a single row of the matrix. For the particular choice $\lambda_k = \|k_j\|_2^{-2}$ we have $\langle k_j, u_{k+1}\rangle = f_j$, meaning that each iteration projects the current iterate onto the set of solutions of a single equation. This is known as the (randomised) [*Kaczmarz method*](https://en.wikipedia.org/wiki/Kaczmarz_method), which is closely related to the algebraic reconstruction techniques used in [tomography](./tomography.md).
+
+If the system has a solution $u_*$, then all the individual gradients vanish at $u_*$, so $\sigma_* = 0$. If $K$ has rank $n$, the [theorem](#thm-stochastic-gradient) then tells us that we can converge linearly to the solution, even with a fixed step size. For noisy data the system is generally inconsistent, in which case we need to decrease the step size to converge to the least-squares solution.
+```
 
 ### Second order methods
 
@@ -380,6 +468,7 @@ plt.show()
 
 ```
 
+(sec-subgradient-descent)=
 ### Subgradient descent
 
 A natural extension of the gradient-descent method for smooth problems is the *subgradient descent method*:
@@ -754,6 +843,98 @@ $$J_{k+1} - J_* \leq \frac{1}{2L}\left(\|u_k - u_*\|_2^2 - \|u_{k+1} - u_*\|_2^2
 Using a telescoping sum and the fact that $J(u_{k+1}) \leq J(u_k)$ yields the desired result.
 
 ```
+### Stochastic gradient descent
+
+We consider the least-squares problem
+
+$$\min_u \frac{1}{N}\sum_{j=1}^N J_j(u), \quad J_j(u) = \textstyle{\frac{1}{2}}\left(\langle k_j, u\rangle - f_j\right)^2,$$
+
+where the elements of $k_j \in \mathbb{R}^n$ are drawn from a standard normal distribution, and $f_j = \langle k_j, \overline{u}\rangle + \epsilon_j$ with $\epsilon_j$ normally distributed with mean zero and variance $\sigma^2$.
+
+* Instead of a single term, we can use the average of the gradients of $b$ terms, drawn independently and uniformly at random. Show that this still gives the correct gradient on average, and that the variance is reduced by a factor $b$.
+
+* Show that the step sizes $\lambda_k = \lambda_0/(1 + k/k_0)$, with $k_0 > 0$, satisfy the conditions for convergence.
+
+* Implement gradient descent and the stochastic gradient method (with $b = 1$) for $N = 1000$, $n = 20$ and $\sigma = 0.5$. Plot the error $\|u_k - u_*\|_2$ as a function of the number of evaluated gradients $J_j'$, for two fixed step sizes and for decreasing step sizes. What do you notice?
+
+````{admonition} Answer
+:class: tip, dropdown
+
+* Denote the average by $g = \frac{1}{b}\sum_{i=1}^b J_{j_i}'(u)$. By linearity of the expectation we have $\mathbb{E}\,g = J'(u)$. Because the $j_i$ are independent, the cross terms in the variance vanish, and we find
+
+$$\mathbb{E}\,\|g - J'(u)\|_2^2 = \frac{1}{b^2}\sum_{i=1}^b\mathbb{E}\,\|J_{j_i}'(u) - J'(u)\|_2^2 = \frac{1}{b}\,\mathbb{E}\,\|J_{j_1}'(u) - J'(u)\|_2^2.$$
+
+* We have $\lambda_k = \lambda_0k_0/(k_0 + k)$. The sum of these diverges, as for the [harmonic series](https://en.wikipedia.org/wiki/Harmonic_series_(mathematics)), while the sum of their squares converges.
+
+* The results are shown in {numref}`exercise_sgd`. After evaluating $1000$ gradients, gradient descent has only done a single iteration, while the stochastic gradient method already gives a reasonable approximation. For a fixed step size the error then stagnates, at a lower level for the smaller step size. This is in agreement with the [theorem](#thm-stochastic-gradient). For decreasing step sizes the error keeps decreasing, albeit slowly. If we need a very accurate solution, gradient descent is eventually the better choice here.
+
+```{figure} #exercise_sgd-cell
+:width: 500px
+:label: exercise_sgd
+
+Error for gradient descent and the stochastic gradient method as a function of the number of evaluated gradients.
+```
+````
+
+```{code-cell} ipython3
+:label: exercise_sgd-cell
+:tags: [hide-cell]
+
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib as mpl
+mpl.rcParams['figure.dpi'] = 300
+
+# set random seed
+np.random.seed(1)
+
+# generate data
+N = 1000
+n = 20
+sigma = 0.5
+K = np.random.randn(N,n)
+f = K@np.random.randn(n) + sigma*np.random.randn(N)
+
+# least-squares solution
+us = np.linalg.lstsq(K,f,rcond=None)[0]
+
+# gradient descent
+def gradient_descent(niter):
+    lmbda = 1/np.linalg.norm(K.T@K/N,2)
+    u = np.zeros(n)
+    error = [np.linalg.norm(u - us)]
+    for k in range(niter):
+        u = u - lmbda*K.T@(K@u - f)/N
+        error.append(np.linalg.norm(u - us))
+    return error
+
+# stochastic gradient method, with step size given as function of k
+def stochastic_gradient(step,niter):
+    u = np.zeros(n)
+    error = [np.linalg.norm(u - us)]
+    for k in range(niter):
+        j = np.random.randint(N)
+        u = u - step(k)*(K[j]@u - f[j])*K[j]
+        error.append(np.linalg.norm(u - us))
+    return error
+
+# plot
+passes = 30
+steps = {r'fixed, $\lambda = 0.01$': lambda k: 0.01,
+         r'fixed, $\lambda = 0.001$': lambda k: 0.001,
+         r'decreasing, $\lambda_k = 0.01/(1 + k/500)$': lambda k: 0.01/(1 + k/500)}
+
+fig,ax = plt.subplots(1,1)
+ax.semilogy(N*np.arange(passes+1),gradient_descent(passes),'k.-',label='gradient descent')
+for name,step in steps.items():
+    ax.semilogy(stochastic_gradient(step,passes*N),label=name)
+ax.set_xlabel('number of evaluated gradients')
+ax.set_ylabel(r'$\|u_k - u_*\|_2$')
+ax.set_ylim(1e-4,10)
+ax.legend()
+plt.show()
+```
+
 ### Rosenbrock
 
 We are going to test various optimisation methods on the Rosenbrock function
@@ -774,7 +955,7 @@ with $a = 1$ and $b = 100$. The function has a global minimum at $(a, a^2)$.
 ```{admonition} Answer
 :class: tip, dropdown
 
-* In de code below, we show a graph of the function and determine the region of convexity by computing the eigenvalues of the Hessian (should be positive)
+* In the code below, we show a graph of the function and determine the region of convexity by computing the eigenvalues of the Hessian (should be positive)
 
 * We observe linear convergence for small enough $\alpha$
 
