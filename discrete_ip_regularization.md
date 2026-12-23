@@ -230,6 +230,35 @@ We note the component in $f$ corresponding to $v_i$ is amplified by $\sigma_i^{-
 The vector $f \in \mathbb{R}^m$ satisfies the discrete Picard condition for the problem $Ku=f$ if the coefficients $|\langle u_i, f\rangle|$ decay faster than the singular values $\sigma_i$ of $K$, where $u_i$ denotes the left singular vectors of $K$.
 ```
 
+````{admonition} Example *An ill-posed problem*
+
+As forward operator we take a diagonal matrix with entries
+
+$$(K)_{ii} = \exp(-5 \cdot i/(n-1))\quad \text{for}\quad i = 0, 2, \ldots, n-1.$$
+
+We generate noisy data $f^\delta = K \overline{u} + e$ with $\overline{u}_i = \exp(-10 \cdot i/(n-1))$ and $e_i$ normally distributed with mean zero and variance $\sigma^2$. We then find that
+
+$$|\langle u_i, f\rangle| = |f_i| = \exp(-15 \cdot i/(n-1)),$$
+
+and
+
+$$|\langle u_i, f^\delta\rangle| = |\exp(-15 \cdot i/(n-1)) + e_i| \leq |\langle u_i, f\rangle| + |e_i|.$$
+
+Since $e_i$ is normally distributed, its absolute value follows a [folded normal distribution](https://en.wikipedia.org/wiki/Folded_normal_distribution). This allows us to compute the expected upper bound
+
+$$\mathbb{E}(|e_i|) = \sqrt{\frac{2}{\pi}}\sigma.$$
+
+We conclude that $|\langle u_i, f^\delta\rangle|$ does not decay exponentially as the singular values do and hence do not satisfy the discrete Picard condition.
+
+```{figure} #picard-cell
+:width: 600px
+:label: picard_figure
+
+An example of the singular values and the coefficients $|\langle u_i, f\rangle|$ and $|\langle u_i, f^\delta\rangle|$ for $n = 100$ and $\sigma = 10^{-2}$. We see that $f$ does satisfy the discrete Picard condition while $f^\delta$ does not.
+```
+
+````
+
 ```{code-cell} ipython3
 :label: picard-cell
 :tags: [hide-cell]
@@ -280,34 +309,6 @@ plt.show()
 
 ```
 
-````{admonition} Example *An ill-posed problem*
-
-As forward operator we take a diagonal matrix with entries
-
-$$(K)_{ii} = \exp(-5 \cdot i/(n-1))\quad \text{for}\quad i = 0, 2, \ldots, n-1.$$
-
-We generate noisy data $f^\delta = K \overline{u} + e$ with $\overline{u}_i = \exp(-10 \cdot i/(n-1))$ and $e_i$ normally distributed with mean zero and variance $\sigma^2$. We then find that
-
-$$|\langle u_i, f\rangle| = |f_i| = \exp(-15 \cdot i/(n-1)),$$
-
-and
-
-$$|\langle u_i, f^\delta\rangle| = |\exp(-15 \cdot i/(n-1)) + e_i| \leq |\langle u_i, f\rangle| + |e_i|.$$
-
-Since $e_i$ is normally distributed, its absolute value follows a [folded normal distribution](https://en.wikipedia.org/wiki/Folded_normal_distribution). This allows us to compute the expected upper bound
-
-$$\mathbb{E}(|e_i|) = \sqrt{\frac{2}{\pi}}\sigma.$$
-
-We conclude that $|\langle u_i, f^\delta\rangle|$ does not decay exponentially as the singular values do and hence do not satisfy the discrete Picard condition.
-
-```{figure} #picard-cell
-:width: 600px
-:label: picard_figure
-
-An example of the singular values and the coefficients $|\langle u_i, f\rangle|$ and $|\langle u_i, f^\delta\rangle|$ for $n = 100$ and $\sigma = 10^{-2}$. We see that $f$ does satisfy the discrete Picard condition while $f^\delta$ does not.
-```
-
-````
 ## Regularisation
 
 To stabilize the problem we can modify the pseudo inverse in several ways to avoid dividing by small singular values. One option is to simply ignore small singular values and choose a cut-off value and define the solution as
@@ -412,6 +413,28 @@ We can make a similar decomposition of the error between the ground truth $\over
 $$\|\overline{u} - \widetilde{u}_{\alpha,\delta}\| \leq \|\overline{u} - K_{\alpha}^\dagger f\| + \|K_{\alpha}^\dagger(f - f^\delta)\|.$$
 ```
 
+````{admonition} Example *An ill-posed problem, cont'd*
+
+Using the same forward operator and ground truth as the previous example and use TSVD-regularisation to regularise the problem. Using the truncation rank, $k$, as the regularisation parameter we find that
+
+$$\left(K_{k}^\dagger f^\delta \right)_i = \begin{cases} \overline{u}_i + \exp(5\cdot i /(n-1))e_i & i\leq k \\ 0 & i > k\end{cases}.$$
+
+Thus, the error becomes
+
+$$\|\overline{u} - K_k^\dagger f^{\delta}\|_2^2 = \sum_{i=0}^k e^{10i /(n-1)}e_i^2 + \sum_{i=k+1}^{n-1} e^{-20i /(n-1)},
+$$
+
+in which we recognise the bias and variance terms. In expectation, the upper bound for the error is then given by $(k+1)e^{10k/(n-1)}\sigma + (n-k-1)e^{-10(k+1)/(n-1)}$. While not very tight, it does suggest that there is an optimal $k$.
+
+```{figure} #bias_variance-cell
+:width: 600px
+:label: bias_variance
+
+An example of the error $\|\overline{u} - K_{\alpha}^\dagger f^\delta\|_2$ and corresponding bias and variance for $n = 100$ and $\sigma = 10^{-2}$. As predicted, the bias decreases with $k$ while the variance increases. The optimal $k$ for this noise level lies at $k \approx 30$. Look at {numref}`picard_figure`, do you see why this is the optimal $k$?
+```
+
+````
+
 ```{code-cell} ipython3
 :label: bias_variance-cell
 :tags: [hide-cell]
@@ -473,27 +496,6 @@ plt.show()
 
 ```
 
-````{admonition} Example *An ill-posed problem, cont'd*
-
-Using the same forward operator and ground truth as the previous example and use TSVD-regularisation to regularise the problem. Using the truncation rank, $k$, as the regularisation parameter we find that
-
-$$\left(K_{k}^\dagger f^\delta \right)_i = \begin{cases} \overline{u}_i + \exp(5\cdot i /(n-1))e_i & i\leq k \\ 0 & i > k\end{cases}.$$
-
-Thus, the error becomes
-
-$$\|\overline{u} - K_k^\dagger f^{\delta}\|_2^2 = \sum_{i=0}^k e^{10i /(n-1)}e_i^2 + \sum_{i=k+1}^{n-1} e^{-20i /(n-1)},
-$$
-
-in which we recognise the bias and variance terms. In expectation, the upper bound for the error is then given by $(k+1)e^{10k/(n-1)}\sigma + (n-k-1)e^{-10(k+1)/(n-1)}$. While not very tight, it does suggest that there is an optimal $k$.
-
-```{figure} #bias_variance-cell
-:width: 600px
-:label: bias_variance
-
-An example of the error $\|\overline{u} - K_{\alpha}^\dagger f^\delta\|_2$ and corresponding bias and variance for $n = 100$ and $\sigma = 10^{-2}$. As predicted, the bias decreases with $k$ while the variance increases. The optimal $k$ for this noise level lies at $k \approx 30$. Look at {numref}`picard_figure`, do you see why this is the optimal $k$?
-```
-
-````
 +++
 
 ## Exercises

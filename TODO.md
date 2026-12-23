@@ -26,7 +26,7 @@ Merged into `master` and deployed. Conda env `jb2` (JB 2.2.0); config in `myst.y
 - `myst.yml` replaces `_config.yml` and `_toc.yml`; glue figures replaced by embedded cell outputs; panels removed.
 - Outdated numpy/scikit-image calls and LaTeX errors fixed.
 - Chapter-numbered figures, equations and tables, set in each chapter's front matter (`numbering:` block).
-- Global reference list `references.md`, generated from `references.bib` by `scripts/make_references.py` (run by every `make` build target).
+- Global reference list `references.md`, generated from `references.bib` by `scripts/make_references.py` (run by every `make` build target). The lists that the theme adds at the bottom of each page are hidden by `custom.css`.
 - PDF export (`make pdf`) via a local template in `templates/book-tex/`. Chapters are listed explicitly under `exports: articles` in `myst.yml`; the intro and the References page are left out.
 - Makefile: `make serve` (live preview), `make book` (static site), `make pdf`, `make website` (deploy), `make clean`.
 - `requirements.txt` updated, README link updated, unused files removed.
@@ -41,24 +41,29 @@ Merged into `master` and deployed. Conda env `jb2` (JB 2.2.0); config in `myst.y
 
 ## Phase 1 – New lecture: Machine learning for imaging (`machine_learning.md`)
 
-Section outline in place (chapter 7, Lecture 10 in the tour), following the flow of the course. Each section still needs its content; like the other chapters, it should get theory, code cells, exercises with dropdown answers and an assignment.
+Developed on the branch `machine-learning-chapter`. Chapter 7, lecture ten in the tour, following the flow of the course. The chapter is written out and needs proofreading. When everything is done, remove the "under construction" note at the top of the chapter.
 
-- [ ] **Learned inverse:** learning the reconstruction map from training pairs.
-  - [ ] Pre- and post-processing (e.g. FBPConvNet).
-  - [ ] Fully learned reconstruction: AUTOMAP.
-- [ ] **Generative models:** learned distributions over images for uncertainty quantification (ties in to chapter 4, statistical perspective).
-- [ ] **Learned regularisers:** learning the regulariser of a variational formulation (ties in to chapter 5, variational formulations).
-- [ ] **Plug-and-play priors:** learned denoisers in place of proximal operators (ties in to chapter 6, numerical optimisation).
-- [ ] **Unrolled and learned iterative methods:** iterations of an optimisation method as a network with learned parameters (ties in to chapter 6).
-- [ ] **Exercises.**
-- [ ] **Assignments.**
-- [ ] Add references to `references.bib` (Arridge–Maass–Öktem–Schönlieb 2019 *Acta Numerica*; Adler & Öktem; Jin et al. FBPConvNet; Zhu et al. 2018 AUTOMAP; Venkatakrishnan et al. PnP; Romano et al. RED; Ulyanov et al. DIP; Song et al. score-based models; Antun et al. instabilities; Mukherjee et al. learned regularisers survey). Then run `make references`.
-- [ ] Add figures to `images/machine_learning/`.
+- [x] **Learned inverse:** learning the reconstruction map from training pairs. Written out; to be proofread.
+  - [x] Pre- and post-processing (e.g. FBPConvNet).
+  - [x] Fully learned reconstruction: AUTOMAP.
+- [x] **Generative models:** learning to sample from the posterior for a given prior, amortised sampling from training pairs, and mode collapse and averaging, for uncertainty quantification (ties in to chapter 4, statistical perspective). Written out; to be proofread.
+- [x] **Learned regularisers:** learning the regulariser of a variational formulation (ties in to chapter 5, variational formulations). Written out; to be proofread.
+  - [x] Plug-and-play: learned denoisers as priors, in place of proximal operators (ties in to chapter 6, numerical optimisation).
+- [x] **Unrolled and learned iterative methods:** iterations of an optimisation method as a network with learned parameters (ties in to chapter 6). Written out; to be proofread.
+- [x] **Overview:** closing table comparing the four approaches, common themes and when to use which. Written out; to be proofread.
+- [x] **Exercises.** Three, with worked answers that combine analysis and computation: what a linear learned inverse learns, bimodal posteriors, and expressiveness versus stability. To be proofread.
+- [x] **Assignments.** Three open-ended ones with shared starter code: break a learned inverse, how much should we learn, and what has the regulariser learned. To be proofread.
+- [ ] Add references to `references.bib` (those for all sections are done; still to do: Ulyanov et al. DIP, if we want to mention it). Then run `make references`. Check the entry for Gregor & LeCun (LISTA), and the venues of Song et al., Amos et al. and Lunz et al., which were added from memory.
+- [ ] Figures (in code cells, or in `images/machine_learning/`):
+  - [x] sparse-view tomography: FBP, post-processed FBP and ground truth (small network in numpy, trained at build time in about 10 seconds);
+  - [x] ill-posed learned inverse for training images on a curve;
+  - [x] circle example: posterior samples (both modes, collapsed onto one, and spread out in between) and posterior mean.
 - [x] Added to the TOC and PDF articles in `myst.yml`, the lecture tour in `intro.md`, with a `numbering:` block (chapter 7); application chapters renumbered 8–11.
 
 ## Phase 2 – Revising existing material
 
 ### Global / consistency
+- [ ] Double-check all entries in `references.bib` (authors, title, venue, year, pages, DOI), and add the missing DOIs.
 - [ ] `intro.md`: align the lecture tour with the TOC (order differs, MRI missing).
 - [ ] Check the book title "10 Lectures…" against the final number of chapters.
 - [ ] Add forward links to the ML lecture from relevant places: statistical perspective (learned priors), numerical optimisation (unrolling, PnP), tomography and MRI (learned reconstruction).
@@ -70,7 +75,7 @@ Section outline in place (chapter 7, Lecture 10 in the tour), following the flow
 - [ ] `discrete_ip_regularization.md`: review.
 - [ ] `ip_function_spaces.md`: review.
 - [ ] `statistical_perspective.md`: review. Possibly add a short section on sampling (MCMC) as groundwork for generative priors.
-- [ ] `variational_formulations.md`: review.
+- [ ] `variational_formulations.md`: review. The theorems on existence, stability and convergence of regularised least-squares are restored, with new proofs (on the branch `machine-learning-chapter`): proofread these. Fill in the examples that are still empty (`...`).
 - [ ] `numerical_optimisation.md`: review. Possibly add stochastic gradient methods, as groundwork for ML training.
 - [ ] `image_processing.md`: remove the duplicate "## Image processing" heading, add assignments (currently none), fix "libaries".
 - [ ] `tomography.md`: review.

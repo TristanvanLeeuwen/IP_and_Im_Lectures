@@ -279,43 +279,84 @@ with $K: \mathcal{U} \rightarrow \mathcal{F}$ a bounded linear operator and $R :
 
 We can think of {eq}`variational_R` as defining a (possibly non-linear) regularization scheme $\widetilde{u}_{\alpha,\delta} = K_{\alpha}^\dagger(f^\delta)$ that generalizes the pseudo-inverse approach discussed earlier. Note that the notation $K_{\alpha}^\dagger$ is used very loosely to indicate a mapping from $\mathcal{F}$ to $\mathcal{U}$ that is supposed to approximate the inverse of $K$ by solving {eq}`variational_R`. In general, this will be a non-linear mapping.
 
-Conditions under which the operator $K_{\alpha}^\dagger$ is well-defined and continuous can be stated quite generally. Similarly, conditions under which the regularized solution converges to the usual pseudo-inverse solution can be stated. This goes beyond the scope of these lecture notes. The interested reader is referred to [the lecture notes from Matthias J. Ehrhardt and Lukas F. Lang](https://mehrhardt.github.io/data/201803_lecture_notes_invprob.pdf).
+Next, we give conditions under which the operator $K_{\alpha}^\dagger$ is well-defined and continuous, and under which the regularised solution converges when the noise vanishes. To keep the proofs short, we let $\mathcal{U}$ and $\mathcal{F}$ be Hilbert spaces and focus on convex $R$. More general results can be found in [the lecture notes from Matthias J. Ehrhardt and Lukas F. Lang](https://mehrhardt.github.io/data/201803_lecture_notes_invprob.pdf).
 
-% ```{admonition} Theorem: *Existence and uniqueness of regularised least-squares solutions*
-%
-% Let $K$ be injective *or* $R$ be strictly convex, then the variational problem {eq}`variational_R` has % a unique minimiser.
-%
-% ```
-%
-% ```{admonition} Proof:
-% :class: important, dropdown
-%
-% ...
-% ```
-%
-% ```{admonition} Theorem: *Stability of regularised least-squares solutions*
-%
-% Let $\alpha > 0$, then the operator $K_{\alpha}^\dagger$, defined as the solution operator to % {eq}`variational_R`, is continuous.
-%
-%```
-%
-%```{admonition} Proof:
-%:class: important, dropdown
-%
-%...
-%```
-%
-%```{admonition} Theorem: *Convergence of regularised least-squares solutions*
-%
-%The solution $\widetilde{u}_{\alpha,\delta} = K_{\alpha}^\dagger(f^\delta)$ converges to the regular %minimum-norm solution as $\alpha \rightarrow 0$.
-%
-%```
-%
-%```{admonition} Proof:
-%:class: important, dropdown
-%
-%...
-%```
+```{admonition} Theorem: *Existence and uniqueness of regularised least-squares solutions*
+:class: important
+:label: thm-regularised-existence
+
+Let $\alpha > 0$, let $R$ be proper, convex, l.s.c. and bounded from below, and let the functional in {eq}`variational_R` be coercive. Then the variational problem {eq}`variational_R` has a minimiser. If, in addition, $K$ is injective *or* $R$ is strictly convex, the minimiser is unique.
+```
+
+```{admonition} Proof:
+:class: important, dropdown
+
+Denote the functional by $J$. It is proper and bounded from below because $R$ is, and coercive by assumption. Since $J$ is convex and l.s.c., it is also sequentially l.s.c. with respect to weak convergence. Bounded sequences in a Hilbert space have weakly convergent subsequences, so the fundamental theorem of optimization applies with the weak topology and yields a minimiser.
+
+If $K$ is injective, $u \mapsto \|Ku - f^\delta\|_{\mathcal{F}}^2$ is strictly convex. In both cases $J$ is thus the sum of a convex and a strictly convex functional, and hence strictly convex. The minimiser is then unique.
+```
+
+For stability we need a stronger form of convexity. We call $R$ *$\mu$-strongly convex*, with $\mu > 0$, if $R(u) - \textstyle{\frac{\mu}{2}}\|u\|_{\mathcal{U}}^2$ is convex. If such an $R$ is also proper and l.s.c., it is automatically strictly convex, bounded from below and coercive, so the previous theorem guarantees a unique minimiser.
+
+```{admonition} Theorem: *Stability of regularised least-squares solutions*
+:class: important
+:label: thm-regularised-stability
+
+Let $\alpha > 0$ and let $R$ be proper, l.s.c. and $\mu$-strongly convex. Then the operator $K_{\alpha}^\dagger$, defined as the solution operator of {eq}`variational_R`, is Lipschitz continuous:
+
+$$\|K_{\alpha}^\dagger(f) - K_{\alpha}^\dagger(f')\|_{\mathcal{U}} \leq \frac{1}{2\sqrt{\alpha\mu}}\|f - f'\|_{\mathcal{F}} \quad \text{for all} \quad f,f' \in \mathcal{F}.$$
+```
+
+```{admonition} Proof:
+:class: important, dropdown
+
+Let $J_f$ denote the functional for data $f$, and let $u = K_{\alpha}^\dagger(f)$, $u' = K_{\alpha}^\dagger(f')$ and $d = u - u'$. Because $J_f$ is the sum of a quadratic and a strongly convex term, we have for $t \in (0,1)$
+
+$$J_f(u) \leq J_f(u + t(u'-u)) \leq (1-t)J_f(u) + tJ_f(u') - \textstyle{\frac{1}{2}}t(1-t)\left(\|Kd\|_{\mathcal{F}}^2 + \alpha\mu\|d\|_{\mathcal{U}}^2\right).$$
+
+Subtracting $J_f(u)$, dividing by $t$ and letting $t \downarrow 0$ yields
+
+$$\textstyle{\frac{1}{2}}\left(\|Kd\|_{\mathcal{F}}^2 + \alpha\mu\|d\|_{\mathcal{U}}^2\right) \leq J_f(u') - J_f(u).$$
+
+The same holds with the roles of $f, u$ and $f', u'$ interchanged. Adding the two inequalities, the terms involving $R$ cancel and we are left with
+
+$$\|Kd\|_{\mathcal{F}}^2 + \alpha\mu\|d\|_{\mathcal{U}}^2 \leq \langle Kd, f - f'\rangle \leq \|Kd\|_{\mathcal{F}}^2 + \textstyle{\frac{1}{4}}\|f - f'\|_{\mathcal{F}}^2,$$
+
+which gives the desired result.
+```
+
+For Tikhonov regularisation, with $R(u) = \textstyle{\frac{1}{2}}\|u\|_{\mathcal{U}}^2$, we have $\mu = 1$. Regularisers such as total variation are not strongly convex, and only satisfy weaker forms of stability.
+
+```{admonition} Theorem: *Convergence of regularised least-squares solutions*
+:class: important
+:label: thm-regularised-convergence
+
+Let $R$ be proper, l.s.c. and $\mu$-strongly convex, and let $f = K\overline{u}$ for some $\overline{u}$ with $R(\overline{u}) < \infty$. Then there is a unique *$R$-minimising solution*
+
+$$u_R = \text{argmin}_u\, R(u) \quad \text{such that} \quad Ku = f.$$
+
+Let $\|f^\delta - f\|_{\mathcal{F}} \leq \delta$ and choose $\alpha = \alpha(\delta)$ such that $\alpha \rightarrow 0$ and $\delta^2/\alpha \rightarrow 0$ as $\delta \rightarrow 0$. Then $K_{\alpha}^\dagger(f^\delta) \rightarrow u_R$ as $\delta \rightarrow 0$.
+```
+
+```{admonition} Proof:
+:class: important, dropdown
+
+The set $\{u \,|\, Ku = f\}$ is closed and convex, and contains a point where $R$ is finite. Since $R$ is l.s.c. and strongly convex, it has a unique minimiser $u_R$ on this set.
+
+Let $\widetilde{u} = K_{\alpha}^\dagger(f^\delta)$. Comparing the value of the functional at $\widetilde{u}$ and $u_R$ gives
+
+$$\textstyle{\frac{1}{2}}\|K\widetilde{u} - f^\delta\|_{\mathcal{F}}^2 + \alpha R(\widetilde{u}) \leq \textstyle{\frac{1}{2}}\delta^2 + \alpha R(u_R).$$
+
+Hence, $R(\widetilde{u}) \leq R(u_R) + \delta^2/(2\alpha)$ and, because $R$ is bounded from below, $\|K\widetilde{u} - f^\delta\|_{\mathcal{F}} \rightarrow 0$. Because $R$ is coercive, the solutions $\widetilde{u}$ stay bounded as $\delta \rightarrow 0$, so every sequence $\delta_k \rightarrow 0$ has a subsequence along which $\widetilde{u}$ converges weakly to some $v$. This limit satisfies $Kv = f$ and, since $R$ is weakly l.s.c., $R(v) \leq R(u_R)$. We conclude that $v = u_R$. As the limit is the same for every subsequence, $\widetilde{u}$ converges weakly to $u_R$ and $R(\widetilde{u}) \rightarrow R(u_R)$.
+
+To show convergence in norm, we use strong convexity:
+
+$$\textstyle{\frac{\mu}{8}}\|\widetilde{u} - u_R\|_{\mathcal{U}}^2 \leq \textstyle{\frac{1}{2}}R(\widetilde{u}) + \textstyle{\frac{1}{2}}R(u_R) - R\left(\textstyle{\frac{1}{2}}(\widetilde{u} + u_R)\right).$$
+
+The first two terms converge to $R(u_R)$, while the limit inferior of the last $R$ is at least $R(u_R)$ by weak lower semi-continuity. The right-hand side is therefore at most zero in the limit.
+```
+
+For $R(u) = \textstyle{\frac{1}{2}}\|u\|_{\mathcal{U}}^2$, the $R$-minimising solution is the minimum-norm solution $K^\dagger f$. For other choices, the regulariser determines which solution of $Ku = f$ is selected.
 
 ### Examples
 

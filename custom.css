@@ -1,0 +1,5 @@
+/* Hide the list of references that the theme adds at the bottom of each page.
+   All references are listed on the References page (see scripts/make_references.py). */
+.myst-bibliography {
+  display: none;
+}
