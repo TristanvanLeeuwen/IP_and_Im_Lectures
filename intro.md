@@ -6,7 +6,7 @@ This is version 2 of the lecture notes.
 
 In these lectures we introduce basic concepts related to inverse problems and visit various viewpoints on inverse problems. The main recurring themes are
 
-* Modeling -- *how do we formulate a real-world problem in the language of mathematics*
+* Modelling -- *how do we formulate a real-world problem in the language of mathematics*
 * Analysis -- *is the corresponding mathematical problem well-posed*
 * Solution strategies -- *how do we solve the problem numerically*
 * Applications -- *where do inverse problems arise*
@@ -31,7 +31,7 @@ To get familiar with Python, we highly recommend [these lecture notes](https://s
 ## Using the notes
 
 Do you want to use these notes to teach a class on inverse problems or for self-study?
-Please go ahead! These lecture notes are freely available and may be distributed and modified under a [CC BY-NC 4.0](http://creativecommons.org/licenses/by-nc/4.0/) license.
+Please go ahead! These lecture notes are freely available and may be distributed and modified under a [CC BY-NC 4.0](http://creativecommons.org/licenses/by-nc/4.0/) licence.
 
 ## Contributing to the notes  
 
@@ -39,4 +39,8 @@ Did you spot a mistake? Do you want clarify something or add an example or exerc
 
 ## Acknowledgements
 
-Special thanks to Sven Dummer for proofreading and suggesting corrections.
+Special thanks to Sven Dummer for proofreading and suggesting corrections. The outline of the chapter on [machine learning](./machine_learning) is based on a lecture by Sven Dummer and Christoph Brune.
+
+We also thank the following people for contributing corrections and improvements via GitHub: [`Arnoudbakker`](https://github.com/Arnoudbakker), [`Ava99999`](https://github.com/Ava99999), Kanishk Bhatia, Stefanos Ioannou, Alex Minos, [`nimgould`](https://github.com/nimgould), Oisín Nolan, Thiago Quinelato, Walter Simson and [`tejasziegler`](https://github.com/tejasziegler).
+
+[Claude](https://claude.ai), an AI model developed by Anthropic, was used in preparing version 2 of these notes. In particular, it assisted in drafting the chapter on machine learning and several proofs and examples in the chapter on [variational formulations](./variational_formulations), in editing the text, and in the technical set-up of the website. The authors have proofread all of this material and are responsible for any remaining errors.

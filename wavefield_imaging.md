@@ -60,7 +60,7 @@ L[c_0]v_i(t,x) = q(t,x), \quad L[c_0]v_s(t,x) = -u(x)\frac{\partial^2 v}{\partia
 Under a *weak scattering* assumption, we may ignore the interaction of $u$ and $v_s$ and replace $v$ in {eq}`scattering` by $v_i$.
 
 The measurements are typically taken to be the (scattered) wavefield restricted to $[0,T] \times \Delta$ where $\Delta \subset \mathbb{R}^n$ may be a manifold or a set of points. The data may then be denoted by $f(t,r)$.
-In active experiments, it is common practice to consider measurements for a collection of source terms. The sources may be point-sources, in which case $q(t,x) = w(t)\delta(x - s)$ with $s \in  \Sigma$. Alternatively, the incident field $v_i$ may be given and parametrized by $s \in  \Sigma$. We may then denote the data by $f(t,s,r)$ with $s\in \Sigma$, $r\in \Delta$ and $t\in [0,T]$.
+In active experiments, it is common practice to consider measurements for a collection of source terms. The sources may be point-sources, in which case $q(t,x) = w(t)\delta(x - s)$ with $s \in  \Sigma$. Alternatively, the incident field $v_i$ may be given and parametrised by $s \in  \Sigma$. We may then denote the data by $f(t,s,r)$ with $s\in \Sigma$, $r\in \Delta$ and $t\in [0,T]$.
 
 Based on this basic setup, we will discuss three possible inverse problems:
 
@@ -72,11 +72,11 @@ Based on this basic setup, we will discuss three possible inverse problems:
 
 Below you will find some typical examples of inverse problems that come up in practice.
 
-* **Earth-quake localization:** An earthquake described by a source term $w(t)q(x)$ is recorded by multiple seimosgraphs at locations $\Delta = \{r_k\}_{k=1}^n$. The goal is to recover $q$ in order to determine the location of the earthquake.
+* **Earth-quake localisation:** An earthquake described by a source term $w(t)q(x)$ is recorded by multiple seismographs at locations $\Delta = \{r_k\}_{k=1}^n$. The goal is to recover $q$ in order to determine the location of the earthquake.
 
 * **Passive sonar:** Soundwaves emitted from an unidentified target are recorded using an array $\Delta = \{x_0 + rp \, | \, r\in[-h,h] \}$, where $p\in\mathbb{S}^2$ denotes the orientation of the array and $h$ its width. The goal is to recover the source term $w(t)q(x)$ to determine the origin and nature of the source.
 
-* **Radar imaging:** Incident plane waves, parametrized by direction $s \in \Sigma \subset \mathbb{S}^{2}$, are send into the medium and their reflected response is recorded by an array. The goal is retreive the scattering potential.
+* **Radar imaging:** Incident plane waves, parametrised by direction $s \in \Sigma \subset \mathbb{S}^{2}$, are send into the medium and their reflected response is recorded by an array. The goal is to retrieve the scattering potential.
 
 * **Full waveform inversion:** In exploration seismology, the goal is to recover $c$ from measurements of the total wavefield on the surface: $\Sigma = \Delta = \{x \,|\, n\cdot x = 0\}$.
 
@@ -160,7 +160,7 @@ $$
 \frac{\partial v}{\partial t}(t,\pm L) = \pm c(\pm L)\frac{\partial v}{\partial x}(t,\pm L),
 $$
 
-which can be discretized using finite-differences as well.
+which can be discretised using finite-differences as well.
 
 Ignoring the higher order terms leads to
 
@@ -190,7 +190,7 @@ with $\gamma = \frac{c\Delta t}{\Delta  x}$. To ensure stability, we need $|g|\l
 
 ## Analysis
 
-### Source localization
+### Source localisation
 Define forward map
 
 $$
@@ -230,7 +230,7 @@ In the assignments we will explore non-radiating sources in more detail.
 ## Reconstruction
 
 ### Inverse source problem
-We study a variant of the inverse source problem in which $q(t,x) = \delta(t)u(x)$ and $u$ is compactly supported on $\Omega \subset \mathbb{R}^n$. The foward operator for constant $c$ is given by
+We study a variant of the inverse source problem in which $q(t,x) = \delta(t)u(x)$ and $u$ is compactly supported on $\Omega \subset \mathbb{R}^n$. The forward operator for constant $c$ is given by
 
 $$
 Ku(t,x) = \int_{\Omega} u(x')g(t,x-x') \mathrm{d}x',
@@ -455,7 +455,7 @@ $$
 Ku(t,r,s) = \int_{\Omega} u(x) \frac{\delta''(t - |x - r| - |x - s|))}{|x - r||x - s|}\mathrm{d}x,
 $$
 
-so the data $f(t,s,r)$ is the integral of the scattering potential, $u$, along an ellips. Conversely, we can think of the response of a single scattering point $x'$ as a hyperbola in $(t,s,r)$. This is illustrated in {numref}`ellips`.
+so the data $f(t,s,r)$ is the integral of the scattering potential, $u$, along an ellipse. Conversely, we can think of the response of a single scattering point $x'$ as a hyperbola in $(t,s,r)$. This is illustrated in {numref}`ellips`.
 
 The adjoint operator here is given by
 
@@ -465,14 +465,14 @@ $$
 
 As with the inverse source problem, applying the adjoint already yields an image. This is called *migration* in practice.
 
-The foward operator has a nice expression in the Fourier domain when using far field measurements. The derivation is left as an excersise.
+The forward operator has a nice expression in the Fourier domain when using far field measurements. The derivation is left as an exercise.
 
 ```{figure} images/wavefield_imaging/scattering.png
 ---
 height: 150px
 name: ellips
 ---
-A single data point $f(t,s,r)$ is the integral of the scattering potential along an ellips: $|x - s| + |x - r| = t$. Likewise, a single point of $f(x)$ contributes to $d$ along a hyperola $t = |x - s| + |x - r|$.
+A single data point $f(t,s,r)$ is the integral of the scattering potential along an ellipse: $|x - s| + |x - r| = t$. Likewise, a single point of $f(x)$ contributes to $d$ along a hyperbola $t = |x - s| + |x - r|$.
 ```
 
 ### Waveform tomography
@@ -497,7 +497,7 @@ $$
 c_{k+1} = c_k - D{K}(c_k)^{-1}({K}(c_k) - d),
 $$
 
-where $DK(c_k)$ denotes the *Fréchet derivative* which generalizes the notion of a derivative and obeys
+where $DK(c_k)$ denotes the *Fréchet derivative* which generalises the notion of a derivative and obeys
 
 $$
 \lim_{\|h\|\rightarrow 0} \frac{\|K(c + h) - {K}(c) - DK(c)h\|}{\|h\|} = 0.
@@ -900,7 +900,7 @@ $$
 
 * Express the solution $v(t,x)$ by using the Green function
 
-The measurements are given by $f(t) = K(c) \equiv v(t,0.5)$. Consider retrieving the soundspeed $c$ by minimizing
+The measurements are given by $f(t) = K(c) \equiv v(t,0.5)$. Consider retrieving the soundspeed $c$ by minimising
 
 $$
 J(c) = \|K(c) - f\|^2.

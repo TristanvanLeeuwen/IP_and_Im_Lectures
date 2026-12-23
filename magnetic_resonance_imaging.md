@@ -29,7 +29,7 @@ numbering:
     magnetic resonance phenomenon (Nobel Prize in 1952)
 
 -   1971: Raymond Damadian observes different nuclear magnetic
-    relaxation times between healthy tissue and tumor. Clinical
+    relaxation times between healthy tissue and tumour. Clinical
     application are envisioned
 
 -   1973/1974: Paul C. Lauterbur and Peter Mansfield apply gradient
@@ -44,16 +44,16 @@ numbering:
 -   2000-present: accelerating acquisition protocols.
 
 At the present, more than 100 million MRI scans are worldwide performed
-each year. Most common applications include tumors, multiple sclerosis,
+each year. Most common applications include tumours, multiple sclerosis,
 epilepsy, ischemic stroke, stenosis or aneurysms (MR Angiography),
-sardiac, musculoskeletal system, brain functioning (functional MRI), MR
+cardiac, musculoskeletal system, brain functioning (functional MRI), MR
 guided surgery (e.g. MRI-Linac).
 
 ## Physical Principles
 
-Central quantity is the *magnetization* $\mathbf{m} = (m_x ,m_y ,m_z)^T\in\mathbb{R}^3$, which describes the net effect of nuclei magnetic moments (in the body mostly $^1$H) over a small volume at position $\mathbf{r} = (x, y, z)^T$.
+Central quantity is the *magnetisation* $\mathbf{m} = (m_x ,m_y ,m_z)^T\in\mathbb{R}^3$, which describes the net effect of nuclei magnetic moments (in the body mostly $^1$H) over a small volume at position $\mathbf{r} = (x, y, z)^T$.
 
-Suppose an external magnetic field $\mathbf{b}=(b_x,b_y,b_z)^T$ is present, the behavior of the magnetization is given by the following equation (by Felix Bloch): 
+Suppose an external magnetic field $\mathbf{b}=(b_x,b_y,b_z)^T$ is present, the behaviour of the magnetisation is given by the following equation (by Felix Bloch): 
 
 ```{math}
 :label: bloch
@@ -96,7 +96,7 @@ tissue-parameter (i.e. $T_1,T_2,\rho$) dependent and independent parts.
 \end{array}\right)\mathbf{m}
 ```
 
-Note that this differential equation is characterized
+Note that this differential equation is characterised
 by a *skew-symmetric* matrix. This is equivalent to a *rotation* of
 $\mathbf{m}$ around the magnetic field vector $\mathbf{b}$. The remaining part is given by
 
@@ -119,8 +119,8 @@ $m_{xy}\equiv m_x+\mathrm{i}m_y$ with decay rate $-1/T_2$ and one for
 $m_z$ with rate $-1/T_1$.
 
 In conclusion: applied, time-dependent magnetic field $\mathbf{b}$
-contributes to rotate the magnetization vector. The tissue properties
-contribute to different decay (or relaxation) behavior for different
+contributes to rotate the magnetisation vector. The tissue properties
+contribute to different decay (or relaxation) behaviour for different
 tissue types. During an MRI scan, the interplay of these two kind of
 dynamics makes it possible to generate an image.
 
@@ -135,7 +135,7 @@ over a small volume $V$ (zero net sum over $V$). Only the longitudinal component
 collected.
 
 To measure the magnetic moments, we need them to attain a net transverse
-magnetization component which differs from 0. Since the $\mathbf{m}$ is
+magnetisation component which differs from 0. Since the $\mathbf{m}$ is
 initially aligned along $z$ we will need a magnetic field component
 perpendicular to that (remember: the magnetic field $\mathbf{b}$
 contributes to rotate $\mathbf{m}$ around itself). For simplicity,
@@ -174,7 +174,7 @@ differentiated at all.
 :height: 150px
 :name: transient
 
-Transient states behavior of $m_x$ for different tissue types. In these simulations, $m_y$ = 0.
+Transient states behaviour of $m_x$ for different tissue types. In these simulations, $m_y$ = 0.
 ```
 
 ```{figure} images/magnetic_resonance_imaging/steady.png
@@ -186,7 +186,7 @@ Steady states of $m_x$ as a function of the experimental setting $\gamma b_y$ fo
 +++
 
 To better illustrate this point, I simulated the transverse
-magnetization for a 2D object made of these three tissue types. See {numref}`contrast`.
+magnetisation for a 2D object made of these three tissue types. See {numref}`contrast`.
 
 ```{figure} images/magnetic_resonance_imaging/contrast.png
 :height: 150px
@@ -213,7 +213,7 @@ Four different in-vivo contrast images acquired for the same slice of the same b
 
 ## Imaging
 
-In the previous paragraph we have investigate the behavior of an
+In the previous paragraph we have investigated the behaviour of an
 individual tissue type. In this section we will see how data from a
 whole object (human body) is acquired and processed into an image.\
 Look again at {numref}`transient`. Once the steady-state condition is reached (in
@@ -231,7 +231,7 @@ between two kinds of superimposed magnetic fields:
     $b_z(t,\mathbf{r}) = \mathbf{g}(t)\cdot\mathbf{r}$ where
     $\mathbf{g}=(g_x,g_y,g_z)\in\mathbb{R}^3$ can be tuned at the user's
     discretion. Note that the gradient fields are spatially dependent
-    (this is essential to localize the signal contribution form
+    (this is essential to localise the signal contribution form
     different positions in the body).
 
 During an MRI scan, these two types of fields are not played out
@@ -246,7 +246,7 @@ A simple MRI acquisition sequence.
 
 This is a slightly different situation than the scenarios we have
 previously seen but the physical insights are pretty much the same. The
-RF fields are used to drive the magnetization to some kind of desired
+RF fields are used to drive the magnetisation to some kind of desired
 state (for instance a steady-sate) as we have seen in the previous
 section (remember that, in order to record a signal: $m_{xy}\neq 0$).
 The gradient fields are used to encode the information, i.e. to collect
@@ -258,19 +258,19 @@ type.
 
 Since each data acquisition block (read-out) lasts a very short time
 (few milliseconds) we can ignore the relaxation effects and study their
-behavior at the hand of equation {eq}`rotation`.
+behaviour at the hand of equation {eq}`rotation`.
 In particular, suppose that at the start of the acquisition ($t =t_0$)
 we are in a steady-state $m_{xy}=u$; under effect of the gradient
-fields, the transverse magnetization will have the following form:
+fields, the transverse magnetisation will have the following form:
 
 ```{math}
 :label: mss
 m_{xy}(t,\mathbf{r}) = u(\mathbf{r})e^{-\text{i}\gamma\int_{t_0}^{t}\mathbf{g}(t')\cdot \mathbf{r}\text{d}t'}
 ```
 
-which is of course still a localized signal expression. We will now make the final step toward MR Imaging.
+which is of course still a localised signal expression. We will now make the final step toward MR Imaging.
 In an MRI scanner, radiofrequency receive coils are used to capture the
-total amount of transverse magnetization present in the object. By using
+total amount of transverse magnetisation present in the object. By using
 Faraday's induction law, it can be shown that the signal $s(t)$ recorded
 by the coil is proportional to the volumetric integral of all local
 $m_{xy}$ contributions: 
@@ -281,7 +281,7 @@ s(t) \propto \int_{\mathbb{R}^n}m_{xy}(t,\mathbf{r})\text{d}\mathbf{r} = \int_{\
 ```
 
 where we made use of equation {eq}`mss` for the second equality.
-It is important to realize that the measured signal $s(t)$ does not
+It is important to realise that the measured signal $s(t)$ does not
 directly tell us how the spatial distribution of $u$ (i.e. the image)
 look like. In order to reconstruct $u(\mathbf{r})$ we need to solve the
 integral equation {eq}`signal`. This step is going to be much easier if we rewrite
@@ -320,7 +320,7 @@ $k$-space.\
 Equation {eq}`signalk` has profound implications not only in the
 reconstruction but also in the data *acquisition* process. Fourier
 theory tells which sample point in $k$-space need to be acquired in
-order to obtain a faithful reconstruction of the true magnetization map
+order to obtain a faithful reconstruction of the true magnetisation map
 of the body. In particular, the Nyquist criterion states that for an
 image of size $L\times L$ and a desired resolution $\Delta_s$ in both
 directions, samples in $k$-space should be acquired at distance $1/L$
@@ -333,10 +333,10 @@ over the interval $[-1/\Delta_s, + 1/\Delta_s]$. See {numref}`nyquistMRI`.
 Sampling in $k$-space
 ```
 
-In conclusion, the MRI acquisition process is characterized by two main
+In conclusion, the MRI acquisition process is characterised by two main
 components:
 
-*   Radiofrequency excitations to drive and keep the magnetization into
+*   Radiofrequency excitations to drive and keep the magnetisation into
     a tissue-dependent state $u(\mathbf{r})$
 *   gradient field encoding to collect the signal $s(\mathbf{k})$ as
     spatial frequency coefficients of $u(\mathbf{r})$
@@ -408,7 +408,7 @@ Examples of 2D and 3D non-cartesian $k$-space trajectories
 
 ### Image reconstruction: beyond the Fast Fourier Transform
 
-We discretize the signal equation {eq}`signalk` as
+We discretise the signal equation {eq}`signalk` as
 
 ```{math} 
 :label: signalm
@@ -418,7 +418,7 @@ We discretize the signal equation {eq}`signalk` as
 where we used the following notation:
 
 *   $\mathbf{s}$: the vector of signal samples ($k$-space data)
-*   $\mathbf{u}$: the vector of image values (i.e. a discretized version
+*   $\mathbf{u}$: the vector of image values (i.e. a discretised version
     of $u(\mathbf{r})$ )
 *   $\mathcal{F}$: the $N$-dimensional sampling (Fourier transform)
     operator: $\mathcal{F}_{i,j} = \exp\left(-2\pi\text{i}\mathbf{k}_i\cdot \mathbf{r}_j\right)\nu$
@@ -435,7 +435,7 @@ where in this case $\mathcal{F}^{-1}=\mathcal{F}^H$. This is :
 
 For other, non-cartesian trajectories, the solving strategies are more
 complex. First of, all, note that $\mathcal{F}$ in most cases will not
-be a unitary, square operator. The problem will be solved by minimizing
+be a unitary, square operator. The problem will be solved by minimising
 some norm of the residual, usually the squared $\ell_2$ norm
 (least-squares problems):
 
@@ -446,7 +446,7 @@ $$
 It is
 interesting to give a closer look at this numerical problem. Suppose we
 acquire data according to a 2D spiral trajectory, which can be
-parametrized as: 
+parametrised as: 
 
 $$
 \left(k_x(t),k_y(t)\right)  = \left(\alpha t \cos(\beta t), \alpha t \sin(\beta t)\right).
@@ -454,7 +454,7 @@ $$
 
 with $\alpha,\beta\in\mathbb{R}$.
 
-{numref}`svd` shows a portion of the samples at the $k$-space center. For design
+{numref}`svd` shows a portion of the samples at the $k$-space centre. For design
 constraints, points in the middle are mutually much closer. As a
 consequence, many rows in the operator $\mathcal{F}$ are almost equal,
 leading to problems with respect to linear dependence and orthogonality.
@@ -470,7 +470,7 @@ machine precision level after a while, leading to ill-conditioning.
 Magnified portion of $k$-space samples for a 2D spiral trajectory and the spectrum of the corresponding $\mathcal{F}$ operator. Note the decaying singular values.
 ```
 
-To mitigate this problem, regularization needs to be applied. This is
+To mitigate this problem, regularisation needs to be applied. This is
 usually done by introducing a penalty $R$ on the computed solution
 $\mathbf{u}$:
 
@@ -479,7 +479,7 @@ $$
 $$
 
 The most common choice for $R$ is $R(\mathbf{u})=\|\mathbf{u}\|_2^2$
-(Tikhonov regularization). Other common choices will be shown below.
+(Tikhonov regularisation). Other common choices will be shown below.
 
 ### Acceleration techniques
 
@@ -498,17 +498,17 @@ acquisition would last several seconds or even minutes, depending on the
 sequence timings $T_R$ and $T_E$. In this analysis, I consider only the
 duration of the *sampling* component, remember (cf. {numref}`sequence`)
 that also RF events need to be played out in order to drive and keep the
-magnetization in a desired state.
+magnetisation in a desired state.
 
 Toward the end of the previous century, a solution strategy was found to
 accelerate the scans. It all began around the year 1990 when multiple
 receive channels were introduced to increase the signal-to-noise-ratio
-(SNR). However, MRI scientists soon realized that using multiple coils
+(SNR). However, MRI scientists soon realised that using multiple coils
 could also allow for shorter data-acquisition protocols.
 
 Parallel imaging in MRI works in the following way. Due to
 electromagnetic interference effects (electromagnetism is a wave
-phenomenon), each $p$-th receiver coil is characterized by its own
+phenomenon), each $p$-th receiver coil is characterised by its own
 radiofrequency field (sensitivity map) $c^p(\mathbf{r})$. Therefore, the
 signal equation has to be slightly modified:
 
@@ -558,12 +558,12 @@ nowadays applied in almost all clinical protocols.
 
 The most recent advance in accelerated protocols is the introduction of
 compressed sensing. Basically, the reconstruction problem {eq}`joint` is solved
-with a non-linear regularization term $R$, usually in the form
+with a non-linear regularisation term $R$, usually in the form
 $R(\mathbf{u})=\|\mathbf{u}\|_1$, $R(\mathbf{u})=\|W\mathbf{u}\|_1$ or
 $R(\mathbf{u})=TV(\mathbf{u})$ where $W$ denotes a *sparsity* operator
 and $TV$ the total variation functional. The sampling strategy needs to
 be adapted to guarantee *incoherence*, which can be explained as a
-noise-like behavior of under-sampling artifacts. Pseudo-randomization of
+noise-like behaviour of under-sampling artefacts. Pseudo-randomisation of
 the $k$-space trajectory with higher sampling density in the middle is
 usually the most practical choice. See {numref}`cs`.
 
@@ -572,7 +572,7 @@ usually the most practical choice. See {numref}`cs`.
 :name: cs
 
 Compressed sensing in MRI. Top: illustrative sketch of 2D k-space sampling strategy. Bottom:
-Reconstruction by Compressed sensing. Note that the variable-density randomized sampling (right) gives the best reconstruction quality. Image taken from Geerts-Ossevoort et al (Philips). Compressed Sense (2018).
+Reconstruction by Compressed sensing. Note that the variable-density randomised sampling (right) gives the best reconstruction quality. Image taken from Geerts-Ossevoort et al (Philips). Compressed Sense (2018).
 ```
 
 Compressed sensing has recently entered clinical practice and showed to
@@ -588,10 +588,10 @@ angle? HINT: Write the solution to the differential equation in terms of the mat
 ### Decay
 Rewrite {eq}`decay` as two independent equations, one for the *transverse* component  $m_{xy}$ and one for the *longitudinal* component $m_z$. Find the solution for both equations for a generic time point $t$ with initial values $m_{xy}(0) =m_{xy}^0$ and $m_z(0) = m_z^0$. What happens in the limit case $t\rightarrow +\infty$?
  
-### 
+### Magnetisation under gradient fields
 Prove Equation {eq}`mss`. You may use the result from the first exercise.
 
-### 
+### Gradients for $k$-space trajectories
 By using {eq}`k`, can you derive an expression for $\mathbf{g}(t)$ for the trajectories in {numref}`trajectories`? You do not need to assume $\mathbf{g}$ is piece-wise constant as in the cartesian example above.
 
 ## Assignment 

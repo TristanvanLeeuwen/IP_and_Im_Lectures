@@ -32,7 +32,7 @@ So far, we have seen that inverse problems may generally be formulated as a vari
 
 where the *functional* $J : \mathcal{U} \rightarrow \mathbb{R}_{\infty}$ consists of a *data-fidelity* and *regularisation* term. Here, $\mathbb{R}_{\infty} = \mathbb{R} \cup \{\infty\}$ denotes the extended real line and $\mathcal{U}$ is a Banach space.
 
-In this chapter we will discuss how to analyze the well-posedness of {eq}`variational` and lay out the connection between variational problems and PDEs through the *gradient flow*. The contents of this chapter were heavily inspired by the excellent [lecture notes from Matthias J. Ehrhardt and Lukas F. Lang](https://mehrhardt.github.io/data/201803_lecture_notes_invprob.pdf)
+In this chapter we will discuss how to analyse the well-posedness of {eq}`variational` and lay out the connection between variational problems and PDEs through the *gradient flow*. The contents of this chapter were heavily inspired by the excellent [lecture notes from Matthias J. Ehrhardt and Lukas F. Lang](https://mehrhardt.github.io/data/201803_lecture_notes_invprob.pdf)
 
 ---
 
@@ -44,7 +44,7 @@ Given a forward operator $K \in \mathbb{R}^{n\times n}$ we can look for a soluti
 
 $$\min_{u\in [0,1]^n} \|Ku - f^\delta\|_2^2.$$
 
-However, this does not fall in the class {eq}`variational` since $[0,1]^n$ is not a vectorspace. To circumvent this we can alternatively express it as
+However, this does not fall in the class {eq}`variational` since $[0,1]^n$ is not a vector space. To circumvent this we can alternatively express it as
 
 $$\min_{u\in \mathbb{R}^n} \|Ku - f^\delta\|_2^2 + \delta_{[0,1]^n}(u),$$
 
@@ -55,7 +55,7 @@ $$\delta_{\mathcal{C}}(u) = \begin{cases} 0 & u \in \mathcal{C} \\ \infty & \tex
 The corresponding functional $J$ now takes values in the extended real line.
 ```
 
-```{admonition} Example: *Sobolev regularization*
+```{admonition} Example: *Sobolev regularisation*
 
 Given a bounded linear operator $K:H^1(\Omega)\rightarrow L^2(\Omega)$ and data $f^\delta$, we let $\nabla$ denote the gradient
 
@@ -64,7 +64,7 @@ $$J(u) = \textstyle{\frac{1}{2}}\|Ku-f^{\delta}\|_{L^2(\Omega)}^2 +  \textstyle{
 This functional is well-defined for $u \in H^1(\Omega)$, with $H^1(\Omega)$ denoting the [Sobolev space](https://en.wikipedia.org/wiki/Sobolev_space) of functions $u$ for which both $u$ and $\nabla u$ are square integrable. Thus, this type of regularisation generally leads to smooth solutions.
 ```
 
-```{admonition} Example: *$\ell_1$-regularization*
+```{admonition} Example: *$\ell_1$-regularisation*
 
 Consider a forward operator $K:\ell_1 \rightarrow \ell_2$ and let
 
@@ -73,7 +73,7 @@ $$J(u) = \textstyle{\frac{1}{2}}\|Ku - f^\delta\|_{\ell_2}^2 + \alpha \|u\|_{\el
 Such regularisation is often used to promote *sparse* solutions.
 ```
 
-```{admonition} Example: *Total Variation regularization*
+```{admonition} Example: *Total Variation regularisation*
 
 Consider recovering a function $u: [0,1] \rightarrow \mathbb{R}$ from noisy measurements $f^\delta = Ku + e$. A popular choice in imaging applications is to put an $L^1$-norm on the derivative. For $u\in W^{1,1}([0,1])$ this yields
 
@@ -83,7 +83,7 @@ This can be generalised to include certain discontinuous functions by introducin
 
 $$TV(u) = \sup_{\phi \in D([0,1],\mathbb{R})} \int_0^1 u(x)\phi'(x)\mathrm{d}x,$$
 
-where $D([0,1],\mathbb{R})$ is the space of smooth compactly supported test functions with $\|\phi\|_{L^\infty([0,1])}\leq 1$. The space $BV([0,1])$ is much larger than $W^{1,1}([0,1])$ as it contains certain discontinuous functions (such as the Heaviside stepfunction) and smaller than $L^1(0,1)$ (which also contains less regular functions). For functions in $W^{1,1}$ we have $TV(u) = \|u'\|_{L^1([0,1])}$.
+where $D([0,1],\mathbb{R})$ is the space of smooth compactly supported test functions with $\|\phi\|_{L^\infty([0,1])}\leq 1$. The space $BV([0,1])$ is much larger than $W^{1,1}([0,1])$ as it contains certain discontinuous functions (such as the Heaviside step function) and smaller than $L^1(0,1)$ (which also contains less regular functions). For functions in $W^{1,1}$ we have $TV(u) = \|u'\|_{L^1([0,1])}$.
 
 For a general domain $\Omega \subset \mathbb{R}^d$ with $d\geq 1$, the Total Variation is given by: 
 
@@ -96,8 +96,8 @@ with $C_c(\Omega, \mathbb{R}^d)$ the set of infinitely differentiable compactly 
 
 ### Existence and uniqueness
 
-To establish existence of minimizers, we first need a few definitions. Firstly, what *is* a minimizer?
-```{admonition} Definition: *Minimizers*
+To establish existence of minimisers, we first need a few definitions. Firstly, what *is* a minimiser?
+```{admonition} Definition: *Minimisers*
 :class: important
 We say that $\widetilde{u} \in \mathcal{U}$ solves {eq}`variational` iff $J(\widetilde{u}) < \infty$ and $J(\widetilde{u}) \leq J(u)$ for all $u \in \mathcal{U}$.
 ```
@@ -133,12 +133,12 @@ $$J(u) \leq \lim\inf_{k\rightarrow \infty} J(u_k),$$
 
 for all sequences $\{u_k\}_{k\in\mathbb{N}}$ with $u_k \rightarrow u$ as $k\rightarrow\infty$.
 
-Note that the term *neighbourhood* and the notion of convergence $u_k\rightarrow u$ require the definition an underlying topology, which may be different (in particular, weaker) than the one induced by the norm on $\mathcal{U}$.
+Note that the term *neighbourhood* and the notion of convergence $u_k\rightarrow u$ require the definition of an underlying topology, which may be different (in particular, weaker) than the one induced by the norm on $\mathcal{U}$.
 ```
 
 With these, we can establish existence.
 
-```{admonition} Theorem: *Fundamental theorem of optimization*
+```{admonition} Theorem: *Fundamental theorem of optimisation*
 :class: important
 
 Let $J : \mathcal{U} \rightarrow \mathbb{R}$ be proper, coercive, bounded from below and sequential lower semi-continuous. Then $J$ has a minimiser.
@@ -147,16 +147,16 @@ Let $J : \mathcal{U} \rightarrow \mathbb{R}$ be proper, coercive, bounded from b
 ```{admonition} Proof:
 :class: important, dropdown
 
-The first step is to establish the existence of minimizing sequences $\{u_k\}_{k\in\mathbb{N}}$, i.e., $J(u_k) \rightarrow \inf_u J(u)$ and showing that these are bounded. We'll use the fact that $J$ is proper, coercive and bounded from below.
+The first step is to establish the existence of minimising sequences $\{u_k\}_{k\in\mathbb{N}}$, i.e., $J(u_k) \rightarrow \inf_u J(u)$ and showing that these are bounded. We'll use the fact that $J$ is proper, coercive and bounded from below.
 
-Then, we need to establish that there exists a subsequence $\{u_{j_k}\}_{k\in\mathbb{N}}$ of a minimizing sequence and a $u_*$ such that $u_{j_k} \rightarrow u_*$. Here, we'll use the underlying topology.
+Then, we need to establish that there exists a subsequence $\{u_{j_k}\}_{k\in\mathbb{N}}$ of a minimising sequence and a $u_*$ such that $u_{j_k} \rightarrow u_*$. Here, we'll use the underlying topology.
 
-Finally, we use the fact that $J$ is l.s.c. (w.r.t. the chosen topology) to show that $u_*$ is a minimizer.
+Finally, we use the fact that $J$ is l.s.c. (w.r.t. the chosen topology) to show that $u_*$ is a minimiser.
 ```
 
 While this theorem is quite general, establishing that $J$ has the required properties can be difficult in practice. In particular, it may involve detailed knowledge of functional analysis in Banach spaces. We will not treat these in general, but instead give some illustrative examples.
 
-````{admonition} Examples: *existence of minimizers in $\mathbb{R}$*
+````{admonition} Examples: *existence of minimisers in $\mathbb{R}$*
 
 Consider the following functions $J:\mathbb{R}\rightarrow \mathbb{R}$ (cf. {numref}`functionals`):
 
@@ -266,7 +266,7 @@ $$J(\alpha u_1 + \beta u_2) < \alpha J(u_1) + \beta J(u_2),$$
 which would lead to a contradiction: $J(u_1) < J(u_1)$.
 ```
 
-### Well-posedness of regularized least-squares problems
+### Well-posedness of regularised least-squares problems
 
 In this section we focus in particular on variational problems of the form
 
@@ -277,7 +277,7 @@ In this section we focus in particular on variational problems of the form
 
 with $K: \mathcal{U} \rightarrow \mathcal{F}$ a bounded linear operator and $R : \mathcal{U} \rightarrow \mathbb{R}_{\infty}$ is proper and l.s.c. (with respect to an appropriate topology).
 
-We can think of {eq}`variational_R` as defining a (possibly non-linear) regularization scheme $\widetilde{u}_{\alpha,\delta} = K_{\alpha}^\dagger(f^\delta)$ that generalizes the pseudo-inverse approach discussed earlier. Note that the notation $K_{\alpha}^\dagger$ is used very loosely to indicate a mapping from $\mathcal{F}$ to $\mathcal{U}$ that is supposed to approximate the inverse of $K$ by solving {eq}`variational_R`. In general, this will be a non-linear mapping.
+We can think of {eq}`variational_R` as defining a (possibly non-linear) regularisation scheme $\widetilde{u}_{\alpha,\delta} = K_{\alpha}^\dagger(f^\delta)$ that generalises the pseudo-inverse approach discussed earlier. Note that the notation $K_{\alpha}^\dagger$ is used very loosely to indicate a mapping from $\mathcal{F}$ to $\mathcal{U}$ that is supposed to approximate the inverse of $K$ by solving {eq}`variational_R`. In general, this will be a non-linear mapping.
 
 Next, we give conditions under which the operator $K_{\alpha}^\dagger$ is well-defined and continuous, and under which the regularised solution converges when the noise vanishes. To keep the proofs short, we let $\mathcal{U}$ and $\mathcal{F}$ be Hilbert spaces and focus on convex $R$. More general results can be found in [the lecture notes from Matthias J. Ehrhardt and Lukas F. Lang](https://mehrhardt.github.io/data/201803_lecture_notes_invprob.pdf).
 
@@ -291,7 +291,7 @@ Let $\alpha > 0$, let $R$ be proper, convex, l.s.c. and bounded from below, and 
 ```{admonition} Proof:
 :class: important, dropdown
 
-Denote the functional by $J$. It is proper and bounded from below because $R$ is, and coercive by assumption. Since $J$ is convex and l.s.c., it is also sequentially l.s.c. with respect to weak convergence. Bounded sequences in a Hilbert space have weakly convergent subsequences, so the fundamental theorem of optimization applies with the weak topology and yields a minimiser.
+Denote the functional by $J$. It is proper and bounded from below because $R$ is, and coercive by assumption. Since $J$ is convex and l.s.c., it is also sequentially l.s.c. with respect to weak convergence. Bounded sequences in a Hilbert space have weakly convergent subsequences, so the fundamental theorem of optimisation applies with the weak topology and yields a minimiser.
 
 If $K$ is injective, $u \mapsto \|Ku - f^\delta\|_{\mathcal{F}}^2$ is strictly convex. In both cases $J$ is thus the sum of a convex and a strictly convex functional, and hence strictly convex. The minimiser is then unique.
 ```
@@ -381,48 +381,48 @@ Finally, we can show that $J$ is *strongly convex* with constant $\alpha$ by sho
 
 ```
 
-```{admonition} Example: *$\ell_1$-regularization*
+```{admonition} Example: *$\ell_1$-regularisation*
 
 Consider
 
 $$J(u) = \textstyle{\frac{1}{2}}\|Ku - f^\delta\|_{\ell_2}^2 + \alpha \|u\|_{\ell_1},$$
 
-with $K : \ell_2 \rightarrow \ell_2$ a bounded operator. Again, we can easily see that $J$ is bounded from below. It is also convex and l.s.c., and since $\|u\|_{\ell_1} \geq \|u\|_{\ell_2}$ it is coercive on $\ell_2$. Hence, a minimizer exists. The $\ell_1$-norm is not strictly convex, so uniqueness is only guaranteed when $K$ is injective, unless we make additional assumptions on $K$.
+with $K : \ell_2 \rightarrow \ell_2$ a bounded operator. Again, we can easily see that $J$ is bounded from below. It is also convex and l.s.c., and since $\|u\|_{\ell_1} \geq \|u\|_{\ell_2}$ it is coercive on $\ell_2$. Hence, a minimiser exists. The $\ell_1$-norm is not strictly convex, so uniqueness is only guaranteed when $K$ is injective, unless we make additional assumptions on $K$.
 
 Note that the regularised solution is determined for all $f^\delta \in \ell_2$, regardless of the Picard condition.
 
 ```
 
-```{admonition} Example: *Sobolev regularization*
+```{admonition} Example: *Sobolev regularisation*
 Consider
 
 $$J(u) = \textstyle{\frac{1}{2}}\|Ku - f^\delta\|_{L^2(\Omega)}^2 + \textstyle{\frac{\alpha}{2}}\|\nabla u\|_{L^2(\Omega)}^2,$$
 
-with $\Omega$ bounded, connected and sufficiently regular, and $K$ a bounded operator on $L^2(\Omega)$. The regularization term vanishes for constant functions, so on its own it is neither coercive nor strictly convex. To see what this means for $J$, we split $u = \overline{u} + v$, with $\overline{u}$ the mean of $u$. The [Poincaré inequality](https://en.wikipedia.org/wiki/Poincar%C3%A9_inequality) states that
+with $\Omega$ bounded, connected and sufficiently regular, and $K$ a bounded operator on $L^2(\Omega)$. The regularisation term vanishes for constant functions, so on its own it is neither coercive nor strictly convex. To see what this means for $J$, we split $u = \overline{u} + v$, with $\overline{u}$ the mean of $u$. The [Poincaré inequality](https://en.wikipedia.org/wiki/Poincar%C3%A9_inequality) states that
 
 $$\|v\|_{L^2(\Omega)} \leq C\|\nabla u\|_{L^2(\Omega)},$$
 
-so the regularization term controls $v$. The mean $\overline{u}$ has to be controlled by the data. This is possible when $K$ does not map constant functions to zero. In that case $J$ is coercive on $H^1(\Omega)$. It is also strictly convex, because $\|Kh\|_{L^2(\Omega)}^2 + \alpha\|\nabla h\|_{L^2(\Omega)}^2 = 0$ implies that $h$ is constant with $Kh = 0$, and hence that $h = 0$. We conclude that there is a unique minimizer.
+so the regularisation term controls $v$. The mean $\overline{u}$ has to be controlled by the data. This is possible when $K$ does not map constant functions to zero. In that case $J$ is coercive on $H^1(\Omega)$. It is also strictly convex, because $\|Kh\|_{L^2(\Omega)}^2 + \alpha\|\nabla h\|_{L^2(\Omega)}^2 = 0$ implies that $h$ is constant with $Kh = 0$, and hence that $h = 0$. We conclude that there is a unique minimiser.
 
 If $K$ does map constant functions to zero, for example when it only measures differences, we can add any constant to a solution without changing the value of $J$.
 ```
 
-```{admonition} Example: *Total variation regularization*
+```{admonition} Example: *Total variation regularisation*
 
 Let
 
 $$J(u) = \textstyle{\frac{1}{2}}\|Ku - f^\delta\|_{L^2(\Omega)}^2 + \alpha TV(u),$$
 
-with $\Omega \subset \mathbb{R}^2$ bounded, connected and sufficiently regular, and $K$ a bounded operator on $L^2(\Omega)$ that does not map constant functions to zero. We can show the existence of a minimizer in the same way as for Sobolev regularization, now using that $\|v\|_{L^2(\Omega)} \leq C\,TV(u)$ and that $TV$ is convex and l.s.c. There are two important differences, however.
+with $\Omega \subset \mathbb{R}^2$ bounded, connected and sufficiently regular, and $K$ a bounded operator on $L^2(\Omega)$ that does not map constant functions to zero. We can show the existence of a minimiser in the same way as for Sobolev regularisation, now using that $\|v\|_{L^2(\Omega)} \leq C\,TV(u)$ and that $TV$ is convex and l.s.c. There are two important differences, however.
 
 * *Uniqueness.* The Total Variation is not strictly convex. For example, all increasing functions on $[0,1]$ with the same boundary values have the same Total Variation. Uniqueness is thus only guaranteed when $K$ is injective, unless we make additional assumptions on $K$.
-* *Edges.* A function that is piecewise constant, with a jump along a (smooth) curve, has finite Total Variation but is not in $H^1(\Omega)$. This is why $TV$-regularization is often preferred for images with sharp edges.
+* *Edges.* A function that is piecewise constant, with a jump along a (smooth) curve, has finite Total Variation but is not in $H^1(\Omega)$. This is why $TV$-regularisation is often preferred for images with sharp edges.
 ```
 
 
 ## Derivatives
 
-Having established well-posedness of {eq}`variational`, we now focus our attention to characterizing solutions through the first-order optimality conditions.
+Having established well-posedness of {eq}`variational`, we now focus our attention to characterising solutions through the first-order optimality conditions.
 
 ````{admonition} Definition: *Fréchet derivative*
 :class: important
@@ -453,7 +453,7 @@ J'(u_*) = 0.
 
 ````
 
-```{admonition} Example: *Tikhonov regularization on $\mathbb{R}^n$*
+```{admonition} Example: *Tikhonov regularisation on $\mathbb{R}^n$*
 
 Consider again
 
@@ -467,12 +467,12 @@ The last two terms are bounded by $\textstyle{\frac{1}{2}}(\|K\|_2^2 + \alpha)\|
 
 $$(K^*K + \alpha I)u_* = K^*f^\delta.$$
 
-Since $J$ is strictly convex, this condition is not only necessary but also sufficient, and $u_*$ is the unique minimizer.
+Since $J$ is strictly convex, this condition is not only necessary but also sufficient, and $u_*$ is the unique minimiser.
 ```
 
 Note that in some important cases $J$ may fail to be Fréchet differentiable at the solution. We will treat this case in more detail in the next chapter on numerical methods.
 
-```{admonition} Example: *$\ell_1$-regularization on $\mathbb{R}^n$*
+```{admonition} Example: *$\ell_1$-regularisation on $\mathbb{R}^n$*
 
 Consider
 
@@ -486,11 +486,11 @@ To see why this is not enough, take $K = I$. The problem then separates into sca
 
 $$\min_{u_i} \textstyle{\frac{1}{2}}(u_i - f_i^\delta)^2 + \alpha|u_i|.$$
 
-For $|f_i^\delta| > \alpha$, the condition above gives $u_i = f_i^\delta - \alpha\,\text{sign}(f_i^\delta)$. For $|f_i^\delta| \leq \alpha$ it has no solution. In that case the minimizer is $u_i = 0$, because for all $h$
+For $|f_i^\delta| > \alpha$, the condition above gives $u_i = f_i^\delta - \alpha\,\text{sign}(f_i^\delta)$. For $|f_i^\delta| \leq \alpha$ it has no solution. In that case the minimiser is $u_i = 0$, because for all $h$
 
 $$\textstyle{\frac{1}{2}}(h - f_i^\delta)^2 + \alpha|h| - \textstyle{\frac{1}{2}}(f_i^\delta)^2 = \textstyle{\frac{1}{2}}h^2 - f_i^\delta h + \alpha|h| \geq 0.$$
 
-The minimizer thus ends up precisely where $J$ is not differentiable. This is no coincidence: it is what makes $\ell_1$-regularization suitable for finding *sparse* solutions.
+The minimiser thus ends up precisely where $J$ is not differentiable. This is no coincidence: it is what makes $\ell_1$-regularisation suitable for finding *sparse* solutions.
 ```
 
 ---
@@ -736,7 +736,7 @@ The following functionals are given (for $\alpha > 0$ and $A \in \mathbb{R}^{2 \
 * $J_2: \mathbb{R} \rightarrow \mathbb{R}, u \mapsto |u-f| + \alpha u^2$
 * $J_3: \mathbb{R}^2 \rightarrow \mathbb{R}, u \mapsto \frac{1}2\Vert A u - f\Vert_{\ell^2}^2  + \alpha \Vert u \Vert_{\ell^2}$
 
-Show that a minimum exists (use the fundamental theorem of optimization) and that it is unique.
+Show that a minimum exists (use the fundamental theorem of optimisation) and that it is unique.
 
 ### Fréchet derivatives
 

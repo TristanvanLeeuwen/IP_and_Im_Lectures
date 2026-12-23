@@ -21,7 +21,7 @@ numbering:
     enumerator: "2.%s"
 ---
 
-# Discrete Inverse Problems and Regularization
+# Discrete Inverse Problems and Regularisation
 
 In this lecture we consider inverse problems that can be posed as a system of linear equations
 
@@ -311,7 +311,7 @@ plt.show()
 
 ## Regularisation
 
-To stabilize the problem we can modify the pseudo inverse in several ways to avoid dividing by small singular values. One option is to simply ignore small singular values and choose a cut-off value and define the solution as
+To stabilise the problem we can modify the pseudo inverse in several ways to avoid dividing by small singular values. One option is to simply ignore small singular values and choose a cut-off value and define the solution as
 
 ```{math}
 :label: regK
@@ -335,7 +335,7 @@ This gives rise to the Truncated Singular Value Decomposition (TSVD).
 ```{admonition} Definition: *Truncated Singular Value Decomposition (TSVD)*
 :class: important
 
-The TSVD-regularized solution to the equation $Ku = f$ is given by
+The TSVD-regularised solution to the equation $Ku = f$ is given by
 
 
 $$
@@ -347,7 +347,7 @@ where $\{(u_i,v_i,\sigma_i)\}_{i=1}^k$ denotes the singular system of $K$ and $k
 
 ---
 
-Another option to avoid dividing by small singular values is to add small positive constant to shift the singular values away from zero. This gives rise to Tikhonov regularization.
+Another option to avoid dividing by small singular values is to add small positive constant to shift the singular values away from zero. This gives rise to Tikhonov regularisation.
 
 ```{admonition} Definition: *Tikhonov regularisation*
 :class: important
@@ -377,25 +377,25 @@ Indeed, it is easily verified that $K^* K + \alpha I$ has full rank whenever $\a
 
 ---
 
-Of course, one may think of other types of regularization by defining an appropriate function $r_{\alpha}$. Intuitively, we would like
+Of course, one may think of other types of regularisation by defining an appropriate function $r_{\alpha}$. Intuitively, we would like
 
 * $r_{\alpha}(s) = s^{-1}$ as $\alpha \rightarrow 0$
 * $r_{\alpha}(0) < \infty$ for any $\alpha > 0$
 * $r_{\alpha}(s) \rightarrow 0$ as $\alpha \rightarrow \infty$
 
-One example is *Lavrentiev* regularization, with:
+One example is *Lavrentiev* regularisation, with:
 
 $$r_{\alpha}(s) = (s + \alpha)^{-1}.$$
 
-Conditions on regularization schemes and methods for choosing $\alpha$ will be discussed in more detail in the chapter on [Inverse Problems in Function Spaces](./ip_function_spaces).
+Conditions on regularisation schemes and methods for choosing $\alpha$ will be discussed in more detail in the chapter on [Inverse Problems in Function Spaces](./ip_function_spaces).
 
 ---
 
-In general, we can think of regularization for linear problems as defining a modified pseudo-inverse of $K$:
+In general, we can think of regularisation for linear problems as defining a modified pseudo-inverse of $K$:
 
 $$K_{\alpha}^{\dagger} = V_{k}r_{\alpha}(\Sigma_{k})U_{k}^{*}.$$
 
-Stability of regularized solutions defined by {eq}`regK` then follows by considering the largest singular value of $K_{\alpha}^\dagger$, which can be made arbitrarily small by increasing $\alpha$. On the other hand, increasing $\alpha$ will also introduce a bias in the solution. This trade-off is called the *bias-variance trade-off*:
+Stability of regularised solutions defined by {eq}`regK` then follows by considering the largest singular value of $K_{\alpha}^\dagger$, which can be made arbitrarily small by increasing $\alpha$. On the other hand, increasing $\alpha$ will also introduce a bias in the solution. This trade-off is called the *bias-variance trade-off*:
 
 ```{admonition} Definition: *Bias-variance trade-off*
 :class: important
@@ -406,7 +406,7 @@ $$
 \|\widetilde u - \widetilde u_{\alpha, \delta}\| \leq \underbrace{\|(K^\dagger - K_{\alpha}^\dagger)f\|}_{\text{bias}} + \underbrace{\|K_{\alpha}^\dagger(f - f^{\delta})\|}_{\text{variance}}.
 $$
 
-If $\alpha \downarrow 0$, the bias goes to zero, but possibly leads to a large variance. Large $\alpha$ on the other hand reduces the variance but leads to a large bias. Ideally, the regularisation parameter is chosen in such a way that the small singular values are stabilised and the large ones are hardly effected.
+If $\alpha \downarrow 0$, the bias goes to zero, but possibly leads to a large variance. Large $\alpha$ on the other hand reduces the variance but leads to a large bias. Ideally, the regularisation parameter is chosen in such a way that the small singular values are stabilised and the large ones are hardly affected.
 
 We can make a similar decomposition of the error between the ground truth $\overline{u}$ and the regularised solution
 
@@ -507,12 +507,12 @@ plt.show()
 Show that for a given matrix $K \in \mathbb{R}^{m\times n}$:
 
 1. $KK^\dagger$ is an orthogonal projection on to the range of $K$
-2. $I - K^\dagger K$ is an orthogonal projection to to the null-space of $K$
+2. $I - K^\dagger K$ is an orthogonal projection onto the null-space of $K$
 
 ```{admonition} Answer
 :class: hint, dropdown
 
-1. Express the pseudo-inverse in terms of the SVD as $K^\dagger = V_k\Sigma_k^{-1}U_k^*$ and find $KK^\dagger = U_kU_k^*$. Because $U_k = (u_1, u_2, \ldots, u_k)$ is an orthonormal basis for the range of $K$ we find that $KK^\dagger$ is an orthogonal project on to the range of $K$.
+1. Express the pseudo-inverse in terms of the SVD as $K^\dagger = V_k\Sigma_k^{-1}U_k^*$ and find $KK^\dagger = U_kU_k^*$. Because $U_k = (u_1, u_2, \ldots, u_k)$ is an orthonormal basis for the range of $K$ we find that $KK^\dagger$ is an orthogonal projection on to the range of $K$.
 
 2. Following a similar argument we find that $K^\dagger K = V_kV_k^*$ where $V_k = (v_1, v_2, \ldots, v_k)$ spans the orthogonal complement of the null-space of $K$ (recall that the null-space of $K$ is spanned by $(v_{k+1},
   \ldots, v_{\min_{m,n}})$).
@@ -525,7 +525,7 @@ Given a system of equations $Ku = f$ with $K\in\mathbb{R}^{m\times n}$:
 
 2. For $m < n$ and rank($K$) = $m$, show that the pseudo-inverse gives the solution $u = K^\dagger f$ with the smallest norm $\|u\|_2$
 
-3. For $m > n$ and rank($K$) = $r < n$, show that the pseudo-inverse gives the solution that minimizes both $\|Ku - f\|_2$ and $\|u\|_2$.
+3. For $m > n$ and rank($K$) = $r < n$, show that the pseudo-inverse gives the solution that minimises both $\|Ku - f\|_2$ and $\|u\|_2$.
 
 ```{admonition} Answer
 :class: hint, dropdown
@@ -534,10 +534,10 @@ Given a system of equations $Ku = f$ with $K\in\mathbb{R}^{m\times n}$:
 
 2. Here, the system solutions of the form $v = u + z$ with $u = K^\dagger f$ and $Kz = 0$. We find that $\|v\|_2^2 = \|u\|_2^2 + 2 \langle z, K^{\dagger} f \rangle + \|z\|_2^2$. Expressing in terms of the SVD we see that the middle term is given by $\langle z, V_k\Sigma_k^{-1}U_k^*f\rangle$. Since $z$ lies in the null-space of $K$ we $V_k^*z = 0$ so $\|v\|_2^2= \|u\|_2^2 + \|z\|_2^2 \geq \|u\|_2^2$. We conclude that $\|u\|_2^2$ is indeed the solution with the smallest norm.
 
-3. We can combine the results of the former to to show that in this case $u = K^\dagger f$ is *a* solution to the normal equations and that it is the one with the smallest norm.
+3. We can combine the results of the former to show that in this case $u = K^\dagger f$ is *a* solution to the normal equations and that it is the one with the smallest norm.
 ```
 
-### Tikhonov regularization
+### Tikhonov regularisation
 
 Show that the solution to the variational problem
 
@@ -561,13 +561,13 @@ We can estimate the density distribution in the subsurface by measuring the loca
 
 $$Ku(x) = \int_0^1 \frac{u(y)}{(1 + (x-y)^2)^{3/2}} \mathrm{d}y.$$
 
-Upon discretization with stepsize $h = 1/n$, the inverse problem can be cast as a system of $n$ equations in $n$ unknowns $Ku = f$.
+Upon discretisation with stepsize $h = 1/n$, the inverse problem can be cast as a system of $n$ equations in $n$ unknowns $Ku = f$.
 
 You can use the code provided below to generate the matrix and noisy data for a given $u(x)$
 
 1. Plot the coefficients $\langle u_i, f\rangle$ and the singular values $\sigma_i$ to check the discrete Picard condition. What do you notice ?
 
-2. Solve the inverse problem for noisy data using the (regularized) pseudo-inverse; compute the optimal $\alpha$ by computing the bias and variance components of the error. Is this a practically feasible way to compute the optimal $\alpha$?
+2. Solve the inverse problem for noisy data using the (regularised) pseudo-inverse; compute the optimal $\alpha$ by computing the bias and variance components of the error. Is this a practically feasible way to compute the optimal $\alpha$?
 
 3. Compare the solutions for $\alpha < \alpha_{\text{opt}}$, $\alpha_{\text{opt}}$ and $\alpha > \alpha_{\text{opt}}$ to the ground truth. What do you notice?
 
@@ -740,7 +740,7 @@ For each of the two scenarios answer the following questions:
 
 1. Is this problem ill-posed? Give mathematical arguments in your reasoning and think carefully about the role of numerical parameters $n$, $a$, and $\delta$.
 2. Compute the (pseudo-)inverse of the matrix $K$ using the SVD (for $n=100$, $a=100$) and compute the backward error $\|u - u^{\delta}\|_2$ for noise levels $\delta = 0.001, 0.01, 0.1$ for both scenario's using the code below. What do you observe?
-3. Compute a regularized solution using a truncated SVD for noise levels $\delta = 0.001, 0.01, 0.1$ for both scenario's. Manually choose the truncation parameter $k$ in each case to get the best possible solution. What do you observe?
+3. Compute a regularised solution using a truncated SVD for noise levels $\delta = 0.001, 0.01, 0.1$ for both scenario's. Manually choose the truncation parameter $k$ in each case to get the best possible solution. What do you observe?
 4. Explain your observations by investigating what the singular vectors look like (think about the discrete Picard condition as well).
 
 ```{code-cell} ipython3

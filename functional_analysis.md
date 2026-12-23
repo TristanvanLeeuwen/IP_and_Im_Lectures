@@ -27,7 +27,7 @@ $\mathcal{X}^\perp = \{u\in\mathcal{U}\,|\, \langle u, v \rangle_{\mathcal{U}} =
 * orthogonal decomposition: $\mathcal{U} = \mathcal{N}(K) \oplus \overline{\mathcal{R}(\adjoint{K})}$ and $\mathcal{V} = \mathcal{N}(\adjoint{K}) \oplus \overline{\mathcal{R}(K)}$
 
 
-An important class of operators are the \emph{compact operators}. An operator $K \in BL(\mathcal{U},\mathcal{V})$ in the space of bounded linear maps from Hilbert space $\mathcal{U}$ to $\mathcal{V}$ is finite dimensional if its range $\mathcal{R}(K)$ is a finite dimensional subspace of $\mathcal{V}$. $\mathcal{F}$ denotes the space of all finite dimensional operators.
+An important class of operators are the *compact operators*. An operator $K \in BL(\mathcal{U},\mathcal{V})$ in the space of bounded linear maps from Hilbert space $\mathcal{U}$ to $\mathcal{V}$ is finite dimensional if its range $\mathcal{R}(K)$ is a finite dimensional subspace of $\mathcal{V}$. $\mathcal{F}$ denotes the space of all finite dimensional operators.
 
 An operator $K$  is compact (completely continuous) if
 

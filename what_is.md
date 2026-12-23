@@ -33,17 +33,17 @@ name: blackhole
 Depiction of a black hole as reconstructed from data recorded by the Event Horizon Telescope.
 ```
 
-A prominent subfield of inverse problems is that of imaging, with applications in chemistry, biology, geosciences, and medicine. Various methods for imaging have been developed over the previous four decades and have been partly made available for practical use. What sets many of these imaging modalities aside from conventional photography is that the raw data is not interpretable as an image directly. Instead, significant processing using mathematical models is required to obtain a useable image. Next, we give a few examples.
+A prominent subfield of inverse problems is that of imaging, with applications in chemistry, biology, geosciences, and medicine. Various methods for imaging have been developed over the previous four decades and have been partly made available for practical use. What sets many of these imaging modalities aside from conventional photography is that the raw data is not interpretable as an image directly. Instead, significant processing using mathematical models is required to obtain a usable image. Next, we give a few examples.
 
 ## Applications
 
 ### Image processing
 
-Images are of great importance in many applications, ranging from microscopy, medicine, to astronomy. In all these applications, the recorded images are distorted or corrupted versions of the ideal image. The inverse problem consists of reconstructing the idealized image from the measured one.
+Images are of great importance in many applications, ranging from microscopy, medicine, to astronomy. In all these applications, the recorded images are distorted or corrupted versions of the ideal image. The inverse problem consists of reconstructing the idealised image from the measured one.
 
-We can think of a (digital) image as a two dimensional array of pixels where each element could, for example, represent the grey value of the corresponding pixel. A color image could be represented by a tensor containing the RGB intensities for each pixel. Alternatively, we can think of an idealized image as a (vector-valued) function on a bounded domain (say, the unit square).
+We can think of a (digital) image as a two dimensional array of pixels where each element could, for example, represent the grey value of the corresponding pixel. A colour image could be represented by a tensor containing the RGB intensities for each pixel. Alternatively, we can think of an idealised image as a (vector-valued) function on a bounded domain (say, the unit square).
 
-A mathematical model for the observed image should model the process by which the image was obtained. This often involves [convolving](https://en.wikipedia.org/wiki/Convolution) the image with a filter and adding noise. For example, for a digital image with pixel values $u_{i}$, the measured image can in many cases be modeled as
+A mathematical model for the observed image should model the process by which the image was obtained. This often involves [convolving](https://en.wikipedia.org/wiki/Convolution) the image with a filter and adding noise. For example, for a digital image with pixel values $u_{i}$, the measured image can in many cases be modelled as
 
 $$
 f_{i} = \sum_{j\in\mathbb{Z}^2} k_{i,j}u_{j},
@@ -64,7 +64,7 @@ The resulting inverse problem is to undo the convolution. In some cases, $k$ may
 ```{code-cell} ipython3
 :tags: [hide-input]
 
-# import libaries
+# import libraries
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib as mpl
@@ -73,7 +73,7 @@ from scipy.signal import convolve2d as conv2
 from skimage import color, data, restoration
 from skimage.restoration import inpaint
 
-# load test image and convert to gray-scale
+# load test image and convert to grey-scale
 astro = color.rgb2gray(data.astronaut())
 
 ## image deblurring
@@ -111,7 +111,7 @@ plt.show()
 ```{code-cell} ipython3
 :tags: [hide-input]
 
-# import libaries
+# import libraries
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib as mpl
@@ -120,7 +120,7 @@ from scipy.signal import convolve2d as conv2
 from skimage import color, data, restoration
 from skimage.restoration import inpaint
 
-# load test image and convert to gray-scale
+# load test image and convert to grey-scale
 astro = color.rgb2gray(data.astronaut())
 
 ## image inpainting
@@ -190,7 +190,7 @@ Two-dimensional slice through a walnut and the corresponding sinogram.
 
 ### Magnetic resonance imaging
 
-Magnetic resonance imaging (MRI) is another imaging modality for clinical diagnosis. As opposed to CT, MRI does not rely on ionizing radiation and is hence considered much safer. A disadvantage of MRI is that the time needed for a scan is much longer than for CT.
+Magnetic resonance imaging (MRI) is another imaging modality for clinical diagnosis. As opposed to CT, MRI does not rely on ionising radiation and is hence considered much safer. A disadvantage of MRI is that the time needed for a scan is much longer than for CT.
 
 Here, $u : \mathbb{R}^d \rightarrow \mathbb{C}$, is related to the proton density of the tissue and can be interpreted as an image. The physics behind the measurement process are quite complicated, but for most practical settings a useful model is based on the [*Fourier transform*](https://en.wikipedia.org/wiki/Fourier_transform) of $u$:
 
@@ -250,13 +250,13 @@ $$
 
 The inverse problem consists of retrieving either $c$ or $q$ from the measurements $\{f_i\}_{i=0}^m$. In particular we distinguish two inverse problems
 
-* *Inverse source problem*: The measurements $f$ are linear in terms of $q$, leading to a linear inverse problem to retrieve $q$. In earth-quake localization, the source is for example parametrized as $q(t,x) = u_1(t)u_2(x)$ in which case the goal is to retrieve $(u_1,u_2)$.
+* *Inverse source problem*: The measurements $f$ are linear in terms of $q$, leading to a linear inverse problem to retrieve $q$. In earth-quake localisation, the source is for example parametrised as $q(t,x) = u_1(t)u_2(x)$ in which case the goal is to retrieve $(u_1,u_2)$.
 
-* *Inverse medium problem*: Here the goal is to retrieve $c$, sometimes parametrized as $c(x) = c_0(1 + u(x)).$ Here, the measurements generally depend non-linearly on $u$. However, when $|u| \ll 1$ the relation between $f$ and $u$ may be linearized.
+* *Inverse medium problem*: Here the goal is to retrieve $c$, sometimes parametrised as $c(x) = c_0(1 + u(x)).$ Here, the measurements generally depend non-linearly on $u$. However, when $|u| \ll 1$ the relation between $f$ and $u$ may be linearised.
 
 +++
 
-## Anatomy of an inverse problems
+## Anatomy of an inverse problem
 
 +++
 
@@ -266,7 +266,7 @@ We can abstractly formulate most (if not all) inverse problems as finding a solu
 K(u) = f.
 ```
 Here, $K$ is called the *forward operator*; $u$ is the *image* or *parameter* and $f \in \mathcal{F}$ are the measurements. The forward operator, $K : \mathcal{U} \rightarrow \mathcal{F}$, is a model of the underlying (physical) process and simulates the measurements for given $u$. It could represent for example an integral operator, a matrix, or a set of algebraic equations.
-The image/parameters, $u$, constitute a mathematical description of the quantity of interest. It could for example be a function or a vector. The measurements, $f$, are a mathematical representation of the measured data. For the purposes of analysis, we may think of this a function, but in practice measurements are always a finite-dimensional quantity.
+The image/parameters, $u$, constitute a mathematical description of the quantity of interest. It could for example be a function or a vector. The measurements, $f$, are a mathematical representation of the measured data. For the purposes of analysis, we may think of this as a function, but in practice measurements are always a finite-dimensional quantity.
 
 For the purposes of this course, we will assume that $\mathcal{U}$ and $\mathcal{F}$ are [Banach spaces](https://en.wikipedia.org/wiki/Banach_space) so we can measure distances between pairs of images and measurements. In many cases, $\mathcal{U}$ and $\mathcal{F}$ will additionally have an inner-product in which case they are [Hilbert spaces](https://en.wikipedia.org/wiki/Hilbert_space).
 
@@ -284,19 +284,19 @@ The equation $K(u) = f$ is *well-posed* if *all* three criteria are met:
 If the problem is not well-posed, we call it *ill-posed*.
 ```
 
-It may seem strange that equation {eq}`ip` may not have a solution. After all, are the measurements not the result of the forward operator applied to some ground-truth $\overline{u}$? We need to keep in mind here that $K$ is only a *model* for the underlying process. In reality, the measurements may include *modeling errors* and *measurement errors*. We will denote the noisy data by $f^{\delta}$. An often-used model to incorporate such errors is the *additive noise model*
+It may seem strange that equation {eq}`ip` may not have a solution. After all, are the measurements not the result of the forward operator applied to some ground-truth $\overline{u}$? We need to keep in mind here that $K$ is only a *model* for the underlying process. In reality, the measurements may include *modelling errors* and *measurement errors*. We will denote the noisy data by $f^{\delta}$. An often-used model to incorporate such errors is the *additive noise model*
 
 $$
 f^{\delta} = K(\overline{u}) + e,
 $$
 
-where $e$ represents the combined measurement and modeling error with $\|e\| \leq \delta$. If we find a $u$ for which $Ku^{\delta} = f^{\delta}$, we can ask ourselves how big the *backward error* $\|u^{\delta} - \overline{u}\|$ is with respect to the *forward error* $\|e\|$. In practice we call a problem ill-posed if a small error in the data can cause a large error in the reconstruction.
+where $e$ represents the combined measurement and modelling error with $\|e\| \leq \delta$. If we find a $u$ for which $Ku^{\delta} = f^{\delta}$, we can ask ourselves how big the *backward error* $\|u^{\delta} - \overline{u}\|$ is with respect to the *forward error* $\|e\|$. In practice we call a problem ill-posed if a small error in the data can cause a large error in the reconstruction.
 
 ## Motivating examples
 
 ### Rootfinding
 Given a continuous function $K : \mathbb{R} \rightarrow \mathbb{R}$, and $f \in \mathbb{R}$ find $u$ such that $K(u) = f$. The [inverse function theorem](https://en.wikipedia.org/wiki/Inverse_function_theorem) tells us that
-the inverse of $K$ exists (at least locally around $u$) if $K$ is continuously differentiable at $u$ with $K'(u)\not= 0$. The solution is in this case give by $u = K^{-1}(f)$. For sensitivity we consider $K(u) - K(v) = f - g$, leading to
+the inverse of $K$ exists (at least locally around $u$) if $K$ is continuously differentiable at $u$ with $K'(u)\not= 0$. The solution is in this case given by $u = K^{-1}(f)$. For sensitivity we consider $K(u) - K(v) = f - g$, leading to
 
 $$
 u - v = K^{-1}(f) - K^{-1}(g) = \left(K^{-1}\right)'(\xi)(f-g), \quad \xi \in [f,g].
@@ -367,13 +367,13 @@ $$
 \widetilde{K} = \left(\begin{matrix} 1 + \alpha & 1\\ 2 & 2 + \alpha\end{matrix}\right),
 $$
 
-allows us to compute the inverse. Indeed, given $f = K\overline{u}$ with $\overline{u} = (1,2)$ we have $f = (3,6)$. Applying the inverse of $\widetilde{K}$ we get $\widetilde{u} \approx (1,2)$. The corresponding equations are visualized in {numref}`matrix_inversion`.
+allows us to compute the inverse. Indeed, given $f = K\overline{u}$ with $\overline{u} = (1,2)$ we have $f = (3,6)$. Applying the inverse of $\widetilde{K}$ we get $\widetilde{u} \approx (1,2)$. The corresponding equations are visualised in {numref}`matrix_inversion`.
 
 ```{figure} #matrix_inversion-cell
 :width: 300px
 :label: matrix_inversion
 
-Original and regularized equations. We see that the regularized equations have a unique solution, but this solution is slightly biased towards the origin.
+Original and regularised equations. We see that the regularised equations have a unique solution, but this solution is slightly biased towards the origin.
 ```
 
 ````
@@ -408,14 +408,14 @@ plt.show()
 ```
 
 ### Variational methods
-Variational methods are a popular and quite generally applicable technique for solving inverse problems. The idea is to replace the original equation $K(u) = f$ by a minimization problem. To do this, one constructs an optimization problem with a functional consisting of two terms. The first part is the data fidelity and is supposed to ensure that $K(u) \approx f$.
-The second part is the regularization functional which incorporates the a-priori information on $u$. Thereby, we obtain a problem of the form
+Variational methods are a popular and quite generally applicable technique for solving inverse problems. The idea is to replace the original equation $K(u) = f$ by a minimisation problem. To do this, one constructs an optimisation problem with a functional consisting of two terms. The first part is the data fidelity and is supposed to ensure that $K(u) \approx f$.
+The second part is the regularisation functional which incorporates the a-priori information on $u$. Thereby, we obtain a problem of the form
 
 $$
 \min_{u \in \mathcal{U}} D(u,f) + \alpha R(u)
 $$
 
-where further a-priori information on the class of images $u$, over which we minimize, can be contained, e.g. non-negativity for density images. The data fidelity term $D$ should be constructed in such a way, that $D$ attains its minimum (often normalized at zero) if the data are reconstructed exactly. The regularization functional should be constructed in such a way, that $R$ attains a small value if the image matches the a-priori information very well, and a very large value, if the image does not fit to the available a-priori information. As a result, such images will be unlikely to minimize the functional. The parameter $\alpha$ weights the two parts of the functional. For very small $\alpha$ the emphasis lies on fitting the data, whereas with increasing $\alpha$ the regularization gains in importance in this ratio, which is particularly essential if measurement errors or noise can be expected.
+where further a-priori information on the class of images $u$, over which we minimise, can be contained, e.g. non-negativity for density images. The data fidelity term $D$ should be constructed in such a way, that $D$ attains its minimum (often normalised at zero) if the data are reconstructed exactly. The regularisation functional should be constructed in such a way, that $R$ attains a small value if the image matches the a-priori information very well, and a very large value, if the image does not fit to the available a-priori information. As a result, such images will be unlikely to minimise the functional. The parameter $\alpha$ weights the two parts of the functional. For very small $\alpha$ the emphasis lies on fitting the data, whereas with increasing $\alpha$ the regularisation gains in importance in this ratio, which is particularly essential if measurement errors or noise can be expected.
 
 ````{admonition} Example: *Solving a quadratic equation.*
 
@@ -432,19 +432,19 @@ $$
 	u_1 = 0.1 \qquad \text{and} \qquad u_2 = 1.
 $$
 
-With our a-priori information of a *small* solution we obviously choose the solution $u_1$. However, this is only possible in this specific case, because we can indeed compute *all* solutions. For more complicated problems this is not possible anymore. Moreover, we have to face measurement errors, such that we should better compute an approximate solution in a robust manner than many exact solutions. A variational approach can be realised for this example by minimizing the functional
+With our a-priori information of a *small* solution we obviously choose the solution $u_1$. However, this is only possible in this specific case, because we can indeed compute *all* solutions. For more complicated problems this is not possible anymore. Moreover, we have to face measurement errors, such that we should better compute an approximate solution in a robust manner than many exact solutions. A variational approach can be realised for this example by minimising the functional
 
 $$
 	J(u) = (u^2 - f_1 u + f_2)^2 + \alpha u^2.
 $$
 
-For $\alpha$ large, this functional has a global minimum around $u = 0$, while for $\alpha$ small, it still has multiple minima. However, for suitable $\alpha$, we have a global minimum at $u \approx 0.1$ and minimzing the regularized problem yields (an approximation of) the smaller solution, as illustrated in {numref}`quadratic`.
+For $\alpha$ large, this functional has a global minimum around $u = 0$, while for $\alpha$ small, it still has multiple minima. However, for suitable $\alpha$, we have a global minimum at $u \approx 0.1$ and minimising the regularised problem yields (an approximation of) the smaller solution, as illustrated in {numref}`quadratic`.
 
 ```{figure} #quadratic-cell
 :width: 300px
 :label: quadratic
 
-Original quadratic equation and functional to be minimized. We see that minimizing the functional picks out one of the two solutions.
+Original quadratic equation and functional to be minimised. We see that minimising the functional picks out one of the two solutions.
 ```
 ````
 
@@ -476,7 +476,7 @@ ax.legend()
 plt.show()
 ```
 
-## Excercises
+## Exercises
 
 ### Matrix inversion I
 We want to solve a system of linear equations $Ku = f$ with :
@@ -511,7 +511,7 @@ print("The eigenvectors are:",V[:,0], V[:,1])
 
 1. This matrix is invertible, so we only need to check the condition number which we find to be $3$. This is not so large as to cause problems numerically.
 
-2. This matrix is near singular (the columns are nearly linearly dependent). However, it still invertible. The condition number is $\kappa(K) \approx 4\cdot 10^3$. While this would not lead to problems when computing solutions numerically, it may amplify realistic measurement errors. We would call this problem ill-posed.
+2. This matrix is near singular (the columns are nearly linearly dependent). However, it is still invertible. The condition number is $\kappa(K) \approx 4\cdot 10^3$. While this would not lead to problems when computing solutions numerically, it may amplify realistic measurement errors. We would call this problem ill-posed.
 
 3. This equation does not have a solution.
 

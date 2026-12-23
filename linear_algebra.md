@@ -12,7 +12,7 @@ $$
 \|u\|_p = \left(\sum_{i=1}^n |u_i|^p\right)^{1/p}.
 $$
 
-Often-used ones are $p=1$ (Manhattan distance), $p=2$ (Euclidian norm) and $p=\infty$ (supremum norm). The norms are all *equivalent* and obey the following inequalities
+Often-used ones are $p=1$ (Manhattan distance), $p=2$ (Euclidean norm) and $p=\infty$ (supremum norm). The norms are all *equivalent* and obey the following inequalities
 
 * $\|u\|_{\infty} \leq \|u\|_2 \leq \sqrt{n} \|u\|_{\infty},$
 * $\|u\|_{2} \leq \|u\|_1 \leq \sqrt{n} \|u\|_{2},$
@@ -41,19 +41,19 @@ A square matrix $A \in \mathbb{C}^{n\times n}$ is invertible if it has rank $n$,
 ```
 
 ```{admonition} Eigenvalue decomposition
-A matrix $A \in \mathbb{C}^{n\times n}$ is called *diagonalizable* if there exists an invertible matrix $U \in \mathbb{C}^{n\times n}$ such that
+A matrix $A \in \mathbb{C}^{n\times n}$ is called *diagonalisable* if there exists an invertible matrix $U \in \mathbb{C}^{n\times n}$ such that
 
 $$
 A = U\Lambda U^{-1},
 $$
 
-where $U = [u_1, u_2, \ldots, u_n]$ consists of the eigenvectors of $A$ and $\Lambda$ is a diagonal matrix containing the eigenvalues $\lambda_i$ of $A$. If $A$ is Hermitian (i.e., $a_{ij} = \overline{a_{ji}}$), the eigenvectors are orthogonal and we can normalize them such that $U^*U = I$. The matrix $A$ is invertible if all eigenvalues are non-zero, in which case we have
+where $U = [u_1, u_2, \ldots, u_n]$ consists of the eigenvectors of $A$ and $\Lambda$ is a diagonal matrix containing the eigenvalues $\lambda_i$ of $A$. If $A$ is Hermitian (i.e., $a_{ij} = \overline{a_{ji}}$), the eigenvectors are orthogonal and we can normalise them such that $U^*U = I$. The matrix $A$ is invertible if all eigenvalues are non-zero, in which case we have
 
 $$
 A^{-1} = U\Lambda^{-1} U^{-1}.
 $$
 
-Not all matrices are diagonalizable, however, in which case the matrix is called *defective*.
+Not all matrices are diagonalisable, however, in which case the matrix is called *defective*.
 ```
 
 ```{admonition} Singular value decomposition
@@ -111,7 +111,7 @@ in which case $AA^\dagger = I$ (it is a right inverse).
 ```
 
 ```{admonition} Matrix functions
-We can define a matrix function of a diagonalizable matrix as
+We can define a matrix function of a diagonalisable matrix as
 
 $$
 f(A) = Uf(\Lambda)U^{-1},

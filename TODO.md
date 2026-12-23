@@ -17,7 +17,7 @@ Content that we may want to add or drop. Once decided, move the resulting work t
 
 ## 2. Proofreading and review
 
-New material, to be proofread:
+New material. Tristan has done a first read-through; a second one is still to be done:
 
 - [ ] `machine_learning.md`: the whole chapter, including the exercises and assignments.
 - [ ] `variational_formulations.md`: the theorems on existence, stability and convergence of regularised least-squares with their proofs, and the examples (Tikhonov, $\ell_1$, Sobolev, TV).
@@ -39,20 +39,15 @@ Across chapters:
 
 - [ ] Add forward links to the machine learning chapter: statistical perspective (learned priors), numerical optimisation (unrolling, plug-and-play), tomography and MRI (learned reconstruction).
 - [ ] `intro.md`: align the lecture tour with the TOC (the order differs, MRI is missing).
+- [x] `intro.md`: complete the acknowledgements.
 - [ ] Check the book title "10 Lectures…" against the final number of chapters.
 
 ## 3. Small stylistic items
 
-- [ ] **Spelling.** Choose British or American (regularisation/regularization, optimisation/optimization) and apply it throughout, including titles. Chapter 7 uses British spelling.
+- [x] **Spelling.** British spelling throughout (regularisation, optimisation, …), including titles.
 - [ ] **Notation.** Make it consistent across chapters (operators, norms, adjoint, Fourier conventions).
-- [ ] **Typos.** Spell-check all chapters. Known ones:
-  - `what_is.md`: "Excercises", "Anatomy of an inverse problems", "libaries" (code comments);
-  - `ip_function_spaces.md`: "Definitition", "arbritary", "minimun-norm", "mimimum-residual" with a LaTeX `\textit`;
-  - `statistical_perspective.md`: "distrubution", "implicltly", "indepence";
-  - `numerical_optimisation.md`: "continuos", "arbritary", "usefull", "fulfulled";
-  - `image_processing.md`: "libaries" (code comments);
-  - background files, if we keep them: "folling" and "usefull" in `fourier_sampling.md`, "unecessary" in `statistics.md`, LaTeX `\emph` in `statistics.md` and `functional_analysis.md`.
-- [ ] **Headings.** Remove the duplicate "Image processing" heading in `image_processing.md`; give the last two exercises in `magnetic_resonance_imaging.md` a title.
+- [x] **Typos.** Spell-checked all chapters and the background files. Grammar is still to be checked as part of the content review.
+- [x] **Headings.** Removed the duplicate "Image processing" heading, and gave the last two MRI exercises a title.
 - [ ] **References.** Left for last.
   - Check all entries in `references.bib` (authors, title, venue, year, pages, DOI).
   - Add the missing DOIs or links: Akiyama, Beck, Gregor & LeCun, Hansen, Johnson, Nocedal & Wright.

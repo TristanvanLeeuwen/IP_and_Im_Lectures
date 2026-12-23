@@ -113,7 +113,7 @@ ax.legend()
 plt.show()
 ```
 
-In a way, $\pi_{\text{post}}(u | f^\delta)$ is the answer to our inverse problem. It gives us information on the likelihood of any particular $u$ *under the assumptions* we made on $f^\delta$ and $u$. In some cases, we may be able to express the mean and variance of the resulting posterior density and use those. In many cases, however, we cannot easily characterize the posterior PDF. We may, however, attempt estimate certain properties by drawing samples from the posterior distribution. Such samples can be generated for any distribution using a [Markov chain Monte Carlo (MCMC) algorithm](https://en.wikipedia.org/wiki/Markov_chain_Monte_Carlo). This is not very attractive for high-dimensional problems, however. Further discussion of such algorithms is outside the scope of this lecture.
+In a way, $\pi_{\text{post}}(u | f^\delta)$ is the answer to our inverse problem. It gives us information on the likelihood of any particular $u$ *under the assumptions* we made on $f^\delta$ and $u$. In some cases, we may be able to express the mean and variance of the resulting posterior density and use those. In many cases, however, we cannot easily characterise the posterior PDF. We may, however, attempt to estimate certain properties by drawing samples from the posterior distribution. Such samples can be generated for any distribution using a [Markov chain Monte Carlo (MCMC) algorithm](https://en.wikipedia.org/wiki/Markov_chain_Monte_Carlo). This is not very attractive for high-dimensional problems, however. Further discussion of such algorithms is outside the scope of this lecture.
 
 ## MAP estimation
 
@@ -123,19 +123,19 @@ $$
 \max_{u} \pi_{\text{post}}(u|f^\delta).
 $$
 
-The $u$ that attains this maximum is called the *maximum a posteriori* (MAP) estimate. For some distributions, like the Gaussian, the MAP estimate coincides the mean. For skewed or multi-modal distributions, the MAP may not be very representative.
+The $u$ that attains this maximum is called the *maximum a posteriori* (MAP) estimate. For some distributions, like the Gaussian, the MAP estimate coincides with the mean. For skewed or multi-modal distributions, the MAP may not be very representative.
 
-Finding the MAP estimate can be naturally cast as a minimization problem
+Finding the MAP estimate can be naturally cast as a minimisation problem
 
 $$
 \min_u -\log \pi_{\text{post}}(u|f^\delta).
 $$
 
-Analyzing and solving such variational problems will be the subject of subsequent chapters.
+Analysing and solving such variational problems will be the subject of subsequent chapters.
 
 ## Uncertainty quantification
 
-Aside from estimate the *mode* of the posterior through MAP estimation, it is often desirable to estimate uncertainties. In effect, this would allow us to put error bars on the estimated parameters and quantify dependencies between parameters. It should be noted that the posterior mean and variance are subject to the prior assumptions made on the noise and the ground truth. To usefully interpret the posterior covariance, these assumptions should be carefully checked. The following example illustrates this.
+Aside from estimating the *mode* of the posterior through MAP estimation, it is often desirable to estimate uncertainties. In effect, this would allow us to put error bars on the estimated parameters and quantify dependencies between parameters. It should be noted that the posterior mean and variance are subject to the prior assumptions made on the noise and the ground truth. To usefully interpret the posterior covariance, these assumptions should be carefully checked. The following example illustrates this.
 
 ````{admonition} Example: *Gaussian uncertainty quantification*
 
@@ -157,13 +157,13 @@ $$\mu_{\text{post}} = \left(\alpha I + \Sigma\right)^{-1}\Sigma f^\delta,$$
 
 $$\Sigma_{\text{post}} = \alpha \left(\alpha I + \Sigma\right)^{-1}\Sigma.$$
 
-When using $\mu_{\text{post}}$ as an estimate for $u$ we could interpret the diagonal elements of $\Sigma_{\text{post}}$ as variances (and hence their square-root as a standard deviation). However, we should note that this mainly gives information on the *sensitivity* of the estimate to noise, and not necessarily on the *error* between the estimate and the ground truth. Even then, we may grossly underestimate the uncertainty when $\alpha < \sigma^{2}$. One way to asses whether the assumptions are valid is to study the residuals $r_i = \mu_{\text{post}i} - f_i^\delta$. If the assumptions are valid, we expect these to be normally distributed mean zero and variance $\alpha$. Likewise, we can verify whether $\mu_{\text{post}}$ is normally distributed with mean zero and covariance $\Sigma$.
+When using $\mu_{\text{post}}$ as an estimate for $u$ we could interpret the diagonal elements of $\Sigma_{\text{post}}$ as variances (and hence their square-root as a standard deviation). However, we should note that this mainly gives information on the *sensitivity* of the estimate to noise, and not necessarily on the *error* between the estimate and the ground truth. Even then, we may grossly underestimate the uncertainty when $\alpha < \sigma^{2}$. One way to assess whether the assumptions are valid is to study the residuals $r_i = \mu_{\text{post}i} - f_i^\delta$. If the assumptions are valid, we expect these to be normally distributed with mean zero and variance $\alpha$. Likewise, we can verify whether $\mu_{\text{post}}$ is normally distributed with mean zero and covariance $\Sigma$.
 
 ```{figure} #gaussian_example-cell
 :width: 500px
 :label: gaussian_example
 
-An example with $n = 100$, $\sigma^2 = 1$, $L = 10^{-1}$ for various values of $\alpha$. The top row shows the ground truth, the estimated mean and variance. The bottom row shows the histogram of the residuals and a Normal distribution with variance $\alpha$. We can make the posterior variance arbitrarily small by taking a small value for $\alpha$. However, this is misleading at the actual reconstruction will be heavily dependent on the noise. We can judge the appropriateness of the assumptions by looking at the residuals, which should be normally distributed with variance $\alpha$. We see that only for $\alpha = 1$ the residuals have the appropriate distribution.
+An example with $n = 100$, $\sigma^2 = 1$, $L = 10^{-1}$ for various values of $\alpha$. The top row shows the ground truth, the estimated mean and variance. The bottom row shows the histogram of the residuals and a Normal distribution with variance $\alpha$. We can make the posterior variance arbitrarily small by taking a small value for $\alpha$. However, this is misleading as the actual reconstruction will be heavily dependent on the noise. We can judge the appropriateness of the assumptions by looking at the residuals, which should be normally distributed with variance $\alpha$. We see that only for $\alpha = 1$ the residuals have the appropriate distribution.
 ```
 ````
 
@@ -242,7 +242,7 @@ $$
 f^\delta = Ku + \epsilon,
 $$
 
-where $\epsilon$ is normally with zero mean and variance $\sigma^2 I$. Assuming that the $u_i$ are normally distributed with zero mean and unit variance we get
+where $\epsilon$ is normally distributed with zero mean and variance $\sigma^2 I$. Assuming that the $u_i$ are normally distributed with zero mean and unit variance we get
 
 $$
 \pi_{\text{post}}(u | f^{\delta}) = \exp\left(-\frac{1}{2\sigma^2}\|Ku - f^{\delta}\|_2^2 - \frac{1}{2}\|u\|_2^2\right),
@@ -517,7 +517,7 @@ plt.show()
 
 ### Gaussian random fields
 
-To include spatial correlations we can model $u$ as being normally distributed with mean $\mu$ and *covariance* $\Sigma_{\text{prior}}$. A popular choices is
+To include spatial correlations we can model $u$ as being normally distributed with mean $\mu$ and *covariance* $\Sigma_{\text{prior}}$. A popular choice is
 
 $$
 \Sigma_{\text{prior},ij} = \exp\left(-\frac{|i-j|^p}{pL^{p}}\right),
@@ -586,7 +586,7 @@ $$
 Ku = f^{\delta},
 $$
 
-with $f^{\delta} = K\overline u + \epsilon$, where $\epsilon$ is drawn from a normal distributed with zero mean and covariance $\Sigma_{\text{noise}}$ and $\overline u$ is drawn from a normal distributed with mean $\mu_{\text{prior}}$ and covariance $\Sigma_{\text{prior}}$.
+with $f^{\delta} = K\overline u + \epsilon$, where $\epsilon$ is drawn from a normal distribution with zero mean and covariance $\Sigma_{\text{noise}}$ and $\overline u$ is drawn from a normal distribution with mean $\mu_{\text{prior}}$ and covariance $\Sigma_{\text{prior}}$.
 
 Show that the posterior distribution is Gaussian with mean
 
@@ -663,7 +663,7 @@ Using the Binomial inverse theorem we find the desired expression for $\Sigma_{\
 
 Consider a linear inverse problem $Ku = f^{\delta}$, where we assume that $f^{\delta}$ follows a Poisson distribution with mean $\overline f = K\overline{u}$.
 
-* Show that the MAP estimate may be obtained by solving the following minimization problem
+* Show that the MAP estimate may be obtained by solving the following minimisation problem
 
 $$
 \min_u \sum_i \left(({K}u)_i - f_i^\delta\ln ({K}u)_i\right).
@@ -682,13 +682,13 @@ where $\Sigma$ is a diagonal matrix with elements $1/\overline f_i$.
 ```{admonition} Answer
 :class: tip, toggle
 
-The likelihood is a Poisson distrubution with parameter $Ku$:
+The likelihood is a Poisson distribution with parameter $Ku$:
 
 $$
 \pi_{\text{likelihood}}(f^{\delta} | u) \propto \prod_{i} \frac{(Ku)_i^{f^{\delta}_i} e^{-(Ku)_i}}{f^{\delta}_i!}.
 $$
 
-Note that we have implicltly assumed some indepence so that we can simply multiple univariate distrubutions with parameter $(Ku)_i$ to get the multivariate distribution. Taking the negative $\log$ and ignoring the constant term (that do not depend on $u$) we get the desired expression. The second and third questions are meant to show that in certain regimes, the Poisson distrubution is well-approximated by a Gaussian with mean and variance given by the Poisson parameter. Hence, for the purpose of MAP estimation we can replace the Poisson likelihood by a Gaussian, and hence minimization of a weighted least-squares problem. A derivation is given below.
+Note that we have implicitly assumed some independence so that we can simply multiply univariate distributions with parameter $(Ku)_i$ to get the multivariate distribution. Taking the negative $\log$ and ignoring the constant term (that do not depend on $u$) we get the desired expression. The second and third questions are meant to show that in certain regimes, the Poisson distribution is well-approximated by a Gaussian with mean and variance given by the Poisson parameter. Hence, for the purpose of MAP estimation we can replace the Poisson likelihood by a Gaussian, and hence minimisation of a weighted least-squares problem. A derivation is given below.
 
 Assuming $u$ is close to the ground truth, we consider a Taylor expansion of the $\ln$ term around $f^{\delta}$:
 
@@ -696,7 +696,7 @@ $$
 \ln f_i \approx \ln f_i^\delta + \frac{(f_i - f^\delta)}{f^\delta} - \frac{(f_i - f_i^\delta)}{2(f_i^\delta)^2}.
 $$
 
-Plugging this in in gives the desired expression.
+Plugging this in gives the desired expression.
 ```
 
 +++
@@ -770,7 +770,7 @@ plt.legend()
 plt.show()
 ```
 
-1. For varying correlation length $L$ and noise level $\sigma$, reconstruct the images using the regularized pseudo inverse of $K$.
+1. For varying correlation length $L$ and noise level $\sigma$, reconstruct the images using the regularised pseudo inverse of $K$.
 
 2. Compute the MAP estimate from $\min_{u} \sigma^{-2}\|Ku - f^{\delta}\|_2^2 + \|u\|_{\Sigma^{-1}}^2$. Compare the reconstruction to the one obtained in 1.
 
@@ -781,7 +781,7 @@ plt.show()
 ````{admonition} Answer
 :class: tip, toggle
 
-To study the difference, we'll consider solving the inverse problem using generalized Tikhonov
+To study the difference, we'll consider solving the inverse problem using generalised Tikhonov
 
 $$\min_u \| Ku - f \|^2 + \alpha \| R^{-1/2}u \|_2^2,$$
 
@@ -792,7 +792,7 @@ In figure {numref}`expected_error` we show the expected reconstruction error for
 
 * Using the actual underlying covariance does indeed lead to better results.
 * The optimal $\alpha$ when using the true covariance matrix is indeed given by $\sigma^2$
-* For large $\alpha$ it does not really matter which covariance matrix is used to reglarize the problem
+* For large $\alpha$ it does not really matter which covariance matrix is used to regularise the problem
 * For $\alpha = \sigma^2$ the error is slightly sensitive to $L$ with the smallest error being achieved at $L \approx 1$.
 
 ```{figure} #expected_error-cell

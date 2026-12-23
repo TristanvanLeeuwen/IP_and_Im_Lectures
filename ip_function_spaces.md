@@ -56,7 +56,7 @@ If such a vector exists we call it the *minimum-residual* solution. If the null-
 
 ## Bounded operators on Hilbert spaces
 
-To study well-posedness of {eq}`minres` and the corresponding minimum-norm problem we will let $\mathcal{U}$ and $\mathcal{F}$ be [Hilbert spaces](https://en.wikipedia.org/wiki/Hilbert_space). We will return to analyzing variational problems more generally in a [later chapter](./variational_formulations).
+To study well-posedness of {eq}`minres` and the corresponding minimum-norm problem we will let $\mathcal{U}$ and $\mathcal{F}$ be [Hilbert spaces](https://en.wikipedia.org/wiki/Hilbert_space). We will return to analysing variational problems more generally in a [later chapter](./variational_formulations).
 
 ---
 
@@ -118,13 +118,13 @@ The unique solution $\widetilde{u} \in \mathcal{N}(K)^{\perp}$ to the normal equ
 
 First, we show that a minimum-residual solution necessarily obeys the normal equations:
 
-* Given a solution $\widetilde{u}$ to {eq}`minres` and an arbritary $v\in\mathcal{U}$, define $\phi(\alpha) = \|K(\widetilde{u} + \alpha v) - f\|_{\mathcal{F}}$. A necessary condition for $\widetilde{u}$ to be a least-squares solution is $\phi'(0) = 0$, which gives $\langle K^*(K\widetilde{u}-f),v \rangle_{\mathcal{U}}$. As this should hold for arbritary $v$, we find the normal equations. Note that this also implies that $K\widetilde{u} - f \in \mathcal{R}(K)^\perp$.
+* Given a solution $\widetilde{u}$ to {eq}`minres` and an arbitrary $v\in\mathcal{U}$, define $\phi(\alpha) = \|K(\widetilde{u} + \alpha v) - f\|_{\mathcal{F}}$. A necessary condition for $\widetilde{u}$ to be a least-squares solution is $\phi'(0) = 0$, which gives $\langle K^*(K\widetilde{u}-f),v \rangle_{\mathcal{U}}$. As this should hold for arbitrary $v$, we find the normal equations. Note that this also implies that $K\widetilde{u} - f \in \mathcal{R}(K)^\perp$.
 
 Next, we show that the normal equations only allow a solution when $f \in \mathcal{R}(K)^\perp \oplus \mathcal{R}(K)$.
 
 * Given a solution $\widetilde{u}$, we find that $f = K\widetilde{u} + g$ with $g\in\mathcal{R}(K)^\perp$. Hence, $f \in \mathcal{R}(K) \oplus \mathcal{R}(K)^\perp$. Conversely, given $f \in \mathcal{R}(K) \oplus \mathcal{R}(K)^\perp$ , there exist $u \in \mathcal{U}$ and $g \in \mathcal{R}(K)^\perp = \left(\overline{\mathcal{R}(K)}\right)^\perp$ such that $f = Ku + g$. Thus, $P_{\overline{\mathcal{R}(K)}}f = Ku$. Such a $u \in \mathcal{U}$ must necessarily be a solution to {eq}`minres` because we have $\|Ku - f\|_{\mathcal{F}} = \|P_{\overline{\mathcal{R}(K)}}f - f\|_{\mathcal{F}} \leq \inf_{g\in \overline{\mathcal{R}(K)}}\|g  - f\|_{\mathcal{F}} \leq \inf_{v\in\mathcal{U}}\|Kv - f\|_{\mathcal{F}}.$ Here, we used the fact that the orthogonal projection on a subspace gives the element closest to the projected element and $\mathcal{R}(K) \subseteq \overline{\mathcal{R}(K)}$ allows to conclude the last inequality.
 
-Finally, we show that the minimum-norm solution is unique. Denote the minimun-norm solution by $\widetilde{u}$. As $\mathcal{U} = \mathcal{N}(K)^\perp \oplus \mathcal{N}(K)$, we can write $\widetilde{u} = v + z$ with $v \in \mathcal{N}(K)^\perp$ and $z \in \mathcal{N}(K)$. It follows that $\|\widetilde{u}\|_{\mathcal{U}}^2 = \|v\|_{\mathcal{U}}^2 + 2\langle v, z \rangle_{\mathcal{U}} + \|z\|_{\mathcal{U}}^2$. Since $v \in \mathcal{N}(K)^\perp$ and $z \in \mathcal{N}(K)$ we have  $\langle v, z \rangle_{\mathcal{U}} = 0$ and hence $\|\widetilde{u}\|_{\mathcal{U}} \geq \|v\|_{\mathcal{U}}$ with equality only obtained when $z = 0$. So the unique minimum norm solution is $\widetilde{u} = v \in \mathcal{N}(K)^\perp$.
+Finally, we show that the minimum-norm solution is unique. Denote the minimum-norm solution by $\widetilde{u}$. As $\mathcal{U} = \mathcal{N}(K)^\perp \oplus \mathcal{N}(K)$, we can write $\widetilde{u} = v + z$ with $v \in \mathcal{N}(K)^\perp$ and $z \in \mathcal{N}(K)$. It follows that $\|\widetilde{u}\|_{\mathcal{U}}^2 = \|v\|_{\mathcal{U}}^2 + 2\langle v, z \rangle_{\mathcal{U}} + \|z\|_{\mathcal{U}}^2$. Since $v \in \mathcal{N}(K)^\perp$ and $z \in \mathcal{N}(K)$ we have  $\langle v, z \rangle_{\mathcal{U}} = 0$ and hence $\|\widetilde{u}\|_{\mathcal{U}} \geq \|v\|_{\mathcal{U}}$ with equality only obtained when $z = 0$. So the unique minimum norm solution is $\widetilde{u} = v \in \mathcal{N}(K)^\perp$.
 
 ```
 
@@ -135,7 +135,7 @@ The Moore-Penrose pseudo-inverse of $K$ gives us a way to construct the minimum-
 ```{admonition} Definition: *Moore-Penrose inverse*
 :class: important
 
-Given an bounded linear operator $K:\mathcal{U}\rightarrow \mathcal{F}$ we denote its restriction to $\mathcal{N}(K)^\perp$ as $\widetilde{K}:\mathcal{N}(K)^\perp\rightarrow\mathcal{R}(K)$. The M-P inverse $K^\dagger: \mathcal{R}(K)\oplus\mathcal{R}(K)^\perp \rightarrow \mathcal{N}(K)^\perp$ is defined as the unique linear extension of $\widetilde{K}^{-1}$ with $\mathcal{N}(K^\dagger) = \mathcal{R}(K)^\perp$.
+Given a bounded linear operator $K:\mathcal{U}\rightarrow \mathcal{F}$ we denote its restriction to $\mathcal{N}(K)^\perp$ as $\widetilde{K}:\mathcal{N}(K)^\perp\rightarrow\mathcal{R}(K)$. The M-P inverse $K^\dagger: \mathcal{R}(K)\oplus\mathcal{R}(K)^\perp \rightarrow \mathcal{N}(K)^\perp$ is defined as the unique linear extension of $\widetilde{K}^{-1}$ with $\mathcal{N}(K^\dagger) = \mathcal{R}(K)^\perp$.
 ```
 
 ```{admonition} *The range of $K^\dagger$*
@@ -167,7 +167,7 @@ we have $K^\dagger K u = K^\dagger K u_1 = u_1$, so $KK^\dagger$ acts like an or
 
 3. Since $KK^\dagger$  projects onto $\overline{R}(K)$, it filters out any components in $f$ in the null-space of $K^\dagger$ which would disappear anyway.
 
-4. Since $K^\dagger K$ projects on $\mathcal{N}(K)^\perp$ if filters out any components in the null-space of $K$, which would disappear anyway.
+4. Since $K^\dagger K$ projects on $\mathcal{N}(K)^\perp$ it filters out any components in the null-space of $K$, which would disappear anyway.
 ```   
 With these, we can show that the minimum-norm solution to {eq}`minres` is obtained by applying the pseudo-inverse to the data.
 
@@ -181,10 +181,10 @@ $$\widetilde{u} = K^\dagger f.$$
 ```{admonition} Proof
 :class: dropdown
 
-We know that for $f \in \mathcal{D}(K^\dagger)$ the minimum-norm solution $\widetilde{u} \in \mathcal{N}(K)^\perp$ exists and unique. The result now follows by $K\widetilde{u} = P_{\overline{\mathcal{R}(K)}}f$ (so we have that $\widetilde{u}$ is a \texit{minimum residual} solution) and that $K^\dagger \widetilde{u} \in \mathcal{N}(K)^\perp$ (so it is a minimum norm solution by Theorem \textit{Existence and uniqueness of the minimum-residual, minimum-norm solution}).
+We know that for $f \in \mathcal{D}(K^\dagger)$ the minimum-norm solution $\widetilde{u} \in \mathcal{N}(K)^\perp$ exists and is unique. The result now follows by $K\widetilde{u} = P_{\overline{\mathcal{R}(K)}}f$ (so we have that $\widetilde{u}$ is a *minimum-residual* solution) and that $K^\dagger \widetilde{u} \in \mathcal{N}(K)^\perp$ (so it is a minimum norm solution by the theorem *Existence and uniqueness of the minimum-residual, minimum-norm solution*).
 ```
 
-When defining the the solution through the M-P pseudo-inverse, we have existence uniqueness of the minimum-norm to {eq}`minres`. However, we cannot expect stability in general. For this, we would need $K^{\dagger}$ to be continuous. To see this, consider noisy data $f^{\delta} = f + e$ with $\|e\|\leq \delta$. For stability of the solution we need to bound the difference between the corresponding solutions $\widetilde{u}$, $\widetilde{u}^\delta$:
+When defining the solution through the M-P pseudo-inverse, we have existence and uniqueness of the minimum-norm solution to {eq}`minres`. However, we cannot expect stability in general. For this, we would need $K^{\dagger}$ to be continuous. To see this, consider noisy data $f^{\delta} = f + e$ with $\|e\|\leq \delta$. For stability of the solution we need to bound the difference between the corresponding solutions $\widetilde{u}$, $\widetilde{u}^\delta$:
 
 $$\|\widetilde{u} - \widetilde{u}^\delta\|_{\mathcal{U}} = \|K^{\dagger}e\|_{\mathcal{F}},$$
 
@@ -239,13 +239,13 @@ $$B\widehat{f}(\xi) = \begin{cases} \widehat{f}(\xi) & |\xi| \leq 1/2 \\ 0 & \te
 
 ## Compact operators
 
-An important subclass of the Bounded operators are the [compact operators](https://en.wikipedia.org/wiki/Compact_operator). They can be thought of as a natural generalization of matrices to the infinite-dimensional setting. Hence, we can generalize the notions from the [finite-dimensional setting](discrete_ip_regularization) to the infinite-dimensional setting.
+An important subclass of the Bounded operators are the [compact operators](https://en.wikipedia.org/wiki/Compact_operator). They can be thought of as a natural generalisation of matrices to the infinite-dimensional setting. Hence, we can generalise the notions from the [finite-dimensional setting](discrete_ip_regularization) to the infinite-dimensional setting.
 
 ---
 
 There are a number of equivalent definitions of compact operators. We will use the following.
 
-```{admonition} Definitition: *Compact operator*
+```{admonition} Definition: *Compact operator*
 :class: important
 
 An operator $K: \mathcal{U} \rightarrow \mathcal{F}$ with $\mathcal{U},\mathcal{F}$ Hilbert spaces, is called *compact* if it can be expressed as
@@ -377,7 +377,7 @@ $$
 Ku(x) = \int_0^1 k(x,y)u(y)\mathrm{d}y,
 $$
 
-with $k(x,y) = H(x-y)$, where $H$ denotes the Heaviside stepfunction. The operator is compact because $k$ is square integrable.
+with $k(x,y) = H(x-y)$, where $H$ denotes the Heaviside step function. The operator is compact because $k$ is square integrable.
 
 ```{admonition} derivation
 :class: dropdown, note
@@ -451,7 +451,7 @@ $$
 b\cos(1/\sqrt{\lambda}) = 0,
 $$
 
-which yields $\lambda_k = 1/((k + 1/2)^2\pi^2)$, $k = 0, 1, \ldots$. We choose $b$ to normalize $\|v_k\| = 1$.
+which yields $\lambda_k = 1/((k + 1/2)^2\pi^2)$, $k = 0, 1, \ldots$. We choose $b$ to normalise $\|v_k\| = 1$.
 ```
 
 The operator can thus be expressed as
@@ -472,23 +472,23 @@ $$
 \|K^\dagger f\|^2 = \pi^2\sum_{k=0}^\infty f_k^2 (k+1/2)^2,
 $$
 
-where $f_k = \langle f, u_k\rangle$ are the (generalized) Fourier coefficients of $f$.
+where $f_k = \langle f, u_k\rangle$ are the (generalised) Fourier coefficients of $f$.
 
 For this infinite sum to converge, we need strong requirements on $f_k$; for example $f_k = 1/k$ does not suffice to make the sum converge. This is quite surprising since such an $f$ is square-integrable. It turns out we need $f_k = \mathcal{O}(1/k^2)$ to satisfy the Picard condition. Effectively this means that $f'$ needs to be square integrable. This makes sense since we saw earlier that $u(x) = f'(x)$ is the solution to $Ku = f$.
 
 ````
 
-## Regularization
+## Regularisation
 
-### Truncation and Tikhonov regularization
+### Truncation and Tikhonov regularisation
 
-In the previous section we saw that the pseudo-inverse of a compact operator is not bounded (continuous) in general. To counter this, we introduce the regularized pseudo-inverse:
+In the previous section we saw that the pseudo-inverse of a compact operator is not bounded (continuous) in general. To counter this, we introduce the regularised pseudo-inverse:
 
 $$
 K_{\alpha}^{\dagger}f = \sum_{k=0}^{\infty} g_{\alpha}(\sigma_k) \langle f, u_k\rangle v_k,
 $$
 
-where $g_{\alpha}$ determines the type of regularization used. For Tikhonov regularisation we let
+where $g_{\alpha}$ determines the type of regularisation used. For Tikhonov regularisation we let
 
 $$
 g_{\alpha}(s) = \frac{s}{s^2 + \alpha}= \frac{1}{s + \alpha/s}.
@@ -500,15 +500,15 @@ $$
 g_{\alpha}(s) = \begin{cases} s^{-1} & \text{if}\, s > \alpha \\ 0 & \text{otherwise} \end{cases}.
 $$
 
-We can show that the regularized pseudo inverse, $K_{\alpha}^{\dagger}$, is bounded for $\alpha > 0$ and converges to $K^\dagger$ as $\alpha \rightarrow 0$.
+We can show that the regularised pseudo inverse, $K_{\alpha}^{\dagger}$, is bounded for $\alpha > 0$ and converges to $K^\dagger$ as $\alpha \rightarrow 0$.
 
-Given noisy data $f^{\delta} = f + e$ with $\|e\| \leq \delta$, we can now study the effect of regularization by studying the error. The total error is now given by
+Given noisy data $f^{\delta} = f + e$ with $\|e\| \leq \delta$, we can now study the effect of regularisation by studying the error. The total error is now given by
 
 $$
 \|K_{\alpha}^\dagger f^\delta - K^\dagger f\|_{\mathcal{U}} \leq \|K_{\alpha}^\dagger f - K^\dagger f\|_{\mathcal{U}} + \|K_{\alpha}^\dagger(f^\delta - f)\|_{\mathcal{U}},
 $$
 
-in which we recognize the *bias* and *variance* contributions. Note that we may bound this even further as
+in which we recognise the *bias* and *variance* contributions. Note that we may bound this even further as
 
 $$\|K_{\alpha}^\dagger f^\delta - K^\dagger f\|_{\mathcal{U}} \leq \|K_{\alpha}^\dagger - K^\dagger\| \|f\|_{\mathcal{F}} + \delta \|K_{\alpha}^\dagger\|.$$
 
@@ -550,9 +550,9 @@ $$
 
 
 ```
-### Generalized Tikhonov regularization
+### Generalised Tikhonov regularisation
 
-We have seen in the finite-dimensional setting that Tikhonov regularization may be defined through a variational problem:
+We have seen in the finite-dimensional setting that Tikhonov regularisation may be defined through a variational problem:
 
 $$
 \min_{u} \|Ku - f\|^2_{\mathcal{F}} + \alpha \|u\|^2_{\mathcal{U}}.
@@ -562,7 +562,7 @@ It turns out we can do the same in the infinite-dimensional setting. Indeed, we 
 
 $$(K^*\!K + \alpha I)u = K^*f.$$
 
-Generalized Tikhonov regularization is defined in a similar manner through the variation problem
+Generalised Tikhonov regularisation is defined in a similar manner through the variational problem
 
 $$
 \min_{u} \|Ku - f\|^2_{\mathcal{F}} + \alpha \|Lu\|^2_{\mathcal{V}},
@@ -576,7 +576,7 @@ We can expect a unique solution when the intersection of the kernels of $K$ and 
 
 ### Parameter-choice strategies
 
-Given a regularization strategy with parameter $\alpha$, we need to pick $\alpha$. As mentioned earlier, we need to pick $\alpha$ to optimally balance between the bias and variance in the error. To highlight the basic flavors of parameter-choice strategies, we give three examples.
+Given a regularisation strategy with parameter $\alpha$, we need to pick $\alpha$. As mentioned earlier, we need to pick $\alpha$ to optimally balance between the bias and variance in the error. To highlight the basic flavors of parameter-choice strategies, we give three examples.
 
 ```{admonition} Example: *A-priori rules*
 
@@ -595,7 +595,7 @@ Morozov's discrepancy principle chooses $\alpha$ such that
 
 $$\|KK_{\alpha}^\dagger f^{\delta} - f^{\delta}\|_{\mathcal{F}} \leq \eta \delta,$$
 
-with $\eta > 1$ a fixed parameter. This can be interpreted as finding an $\alpha$ for which the solution fits the data in accordance with the noise level. Note, however, that such an $\alpha$ may not exist if (a significant part of) $f^\delta$ lies in the kernel of $K^*$. This is an example of an *a-posterior* parameter selection rule, as it depends on both $\delta$ and $f^\delta$.
+with $\eta > 1$ a fixed parameter. This can be interpreted as finding an $\alpha$ for which the solution fits the data in accordance with the noise level. Note, however, that such an $\alpha$ may not exist if (a significant part of) $f^\delta$ lies in the kernel of $K^*$. This is an example of an *a-posteriori* parameter selection rule, as it depends on both $\delta$ and $f^\delta$.
 ```
 
 ```{admonition} Example: *The L-curve method*
@@ -636,13 +636,13 @@ $$
 Ku(x) = \int_0^x u(y)\mathrm{d}y.
 $$
 
-We've seen in the example that the inverse problem is ill-posed. Consider the regularized least-squares problem
+We've seen in the example that the inverse problem is ill-posed. Consider the regularised least-squares problem
 
 $$\min_{u} \|Ku - f^\delta\|^2 + \alpha \|u'\|^2,$$
 
-with $\|\cdot\|$ denoting the $L^2([0,1])$-norm. In this exercise we are going to analyze how this type of regularization addresses the ill-posedness by looking at the variance term.
+with $\|\cdot\|$ denoting the $L^2([0,1])$-norm. In this exercise we are going to analyse how this type of regularisation addresses the ill-posedness by looking at the variance term.
 
-* Show that the corresponding regularized pseudo-inverse is given by
+* Show that the corresponding regularised pseudo-inverse is given by
 
 $$K_{\alpha}^\dagger = \sum_{k=0}^\infty \frac{\sigma_k \langle u_k, \cdot \rangle}{\sigma_k^2 + \alpha \sigma_k^{-2}} v_k(x),$$
 
@@ -690,9 +690,9 @@ We see, as before, that for $\alpha = 0$ the variance is constant as $k\rightarr
 
 ```
 
-### Convergent regularization
+### Convergent regularisation
 
-Consider the regularized pseudo-inverse
+Consider the regularised pseudo-inverse
 
 $$K^\dagger_{\alpha} = \sum_{k=0}^\infty g_{\alpha}(\sigma_k) \langle u_k,\cdot\rangle v_k,$$
 
@@ -789,7 +789,7 @@ where $\cdot$ denotes point-wise multiplication and $F$ denotes the [Fourier tra
 
 * Express the inverse of $K$ as multiplication with a filter $\widehat{h}$ (in the Fourier domain). How does ill-posed manifest itself here and how does it depend on $T$ ?
 
-We define a regularized filter (in the Fourier domain) by *band limitation*:
+We define a regularised filter (in the Fourier domain) by *band limitation*:
 
 $$\widehat{h}_{\alpha}(\xi) = \begin{cases} \widehat{h}(\xi) & \text{for } |\xi|\leq \alpha^{-1} \\ 0 & \text{for } |\xi| > \alpha^{-1}\end{cases}.$$
 
@@ -913,7 +913,7 @@ plt.show()
 
 ### Discretisation
 
-In this exercise, we explore what happens when discretizing the operator $K$. We'll see that discretization implicitly regularizes the problem and that refining the discretization brings out the inherent ill-posedness. Discretize $x_k = k\cdot h$ with $k = 1, \ldots, n$ and $h = 1/(n+1)$.
+In this exercise, we explore what happens when discretising the operator $K$. We'll see that discretisation implicitly regularises the problem and that refining the discretisation brings out the inherent ill-posedness. Discretise $x_k = k\cdot h$ with $k = 1, \ldots, n$ and $h = 1/(n+1)$.
 
 $$
 Ku(x_i)=\int_0^{x_i} u(y)\mathrm{d}y \approx h\sum_{j=0}^n k_{ij} u(x_j),
@@ -927,7 +927,7 @@ $$
 
 1. Compute the SVD for various $n$ and compare the singular values and vectors to the ones of the continuous operator. What do you notice?
 
-2. Take $f(x) = x^3 + \epsilon$ with $\epsilon$ is normally distributed with mean zero and variance $\delta^2$. Investigate the accuracy of the reconstruction (use `np.linalg.solve` to solve $Ku = f$). Note that the exact solution is given by $u(x) = 3x^2$. Do you see the regularizing effect of $n$?
+2. Take $f(x) = x^3 + \epsilon$ with $\epsilon$ is normally distributed with mean zero and variance $\delta^2$. Investigate the accuracy of the reconstruction (use `np.linalg.solve` to solve $Ku = f$). Note that the exact solution is given by $u(x) = 3x^2$. Do you see the regularising effect of $n$?
 
 The code to generate the matrix and its use are given below.
 
@@ -993,20 +993,20 @@ $$
 
 ---
 
-We can now define a *regularized* pseudo-inverse through the variational problem
+We can now define a *regularised* pseudo-inverse through the variational problem
 
 $$
 \min_{u} \|Ku - f\|^2 + \alpha R(u),
 $$
 
-where we investigate two types of regularization
+where we investigate two types of regularisation
 
 1. $R(u) = \|u\|^2,$
 2. $R(u) = \|u'\|^2.$
 
 ---
 
-**2.** Show that these lead to the following regularized pseudo-inverses
+**2.** Show that these lead to the following regularised pseudo-inverses
 
 1. $K_{\alpha}^\dagger f = \sum_{k=0}^\infty \frac{1}{\sigma_k + \alpha\sigma_k^{-1}}\langle f, u_k \rangle v_k(x).$
 2. $K_{\alpha}^\dagger f = \sum_{k=0}^\infty \frac{1}{\sigma_k + \alpha k^2\sigma_k^{-1}}\langle f, u_k \rangle v_k(x)$
@@ -1015,13 +1015,13 @@ where we investigate two types of regularization
 
 ---
 
-We can now study the need for regularization, assuming that the Fourier coefficients $f_k = \langle f, u_k \rangle$ of $f$ are given.
+We can now study the need for regularisation, assuming that the Fourier coefficients $f_k = \langle f, u_k \rangle$ of $f$ are given.
 
-**3.** Determine which type of regularization (if any) is needed to satisfy the Picard condition in the following cases (you can set $\alpha = 1$ for this analysis)
+**3.** Determine which type of regularisation (if any) is needed to satisfy the Picard condition in the following cases (you can set $\alpha = 1$ for this analysis)
 
 1. $f_k = \exp(-2 k^2)$
 2. $f_k = k^{-1}$
 
 ---
 
-**4.** Compute the bias and variance for $u(x) = \sin(k x)$ and  measurements $f^{\delta}(x) = Ku(x) + \delta \sin(\ell x)$ for fixed $k < \ell$ and $\delta$. Plot the bias and variance for well-chosen $k,\ell$ and $\delta$ and discuss the difference between the two types of regularization.
+**4.** Compute the bias and variance for $u(x) = \sin(k x)$ and  measurements $f^{\delta}(x) = Ku(x) + \delta \sin(\ell x)$ for fixed $k < \ell$ and $\delta$. Plot the bias and variance for well-chosen $k,\ell$ and $\delta$ and discuss the difference between the two types of regularisation.

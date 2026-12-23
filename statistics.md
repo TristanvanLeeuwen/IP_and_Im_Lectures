@@ -1,8 +1,8 @@
 # Statistics
 
-To avoid unecessary technicalities, we will assume that we are working in a finite-dimensional setting and that all probability distributions are defined over $\mathbb{R}^n$.
+To avoid unnecessary technicalities, we will assume that we are working in a finite-dimensional setting and that all probability distributions are defined over $\mathbb{R}^n$.
 
-We describe a probability distribution over $\mathbb{R}$ using a \emph{probability density function} $\pi$. The probability that a \emph{continuos random variable}, $\xi$, drawn from this distribution lies in the interval $(a,b)$ is given by
+We describe a probability distribution over $\mathbb{R}$ using a *probability density function* $\pi$. The probability that a *continuous random variable*, $\xi$, drawn from this distribution lies in the interval $(a,b)$ is given by
 
 $$
 P(a < \xi < b) = \int_a^b \pi(x)\mathrm{d}x.
@@ -26,7 +26,7 @@ $$
 E(\xi) = \int_{\mathbb{R}^n} x\, \pi(x)\mathrm{d}^nx,
 $$
 
-and define the \emph{covariance matrix} as
+and define the *covariance matrix* as
 
 $$
 \Sigma = \int_{\mathbb{R}^n} (\xi - \mu)\transpose{(\xi - \mu)}\, \pi(x)\mathrm{d}^nx,

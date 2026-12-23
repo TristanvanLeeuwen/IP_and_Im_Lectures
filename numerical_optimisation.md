@@ -21,33 +21,33 @@ numbering:
     enumerator: "6.%s"
 ---
 
-# Numerical optimization for inverse problems
+# Numerical optimisation for inverse problems
 
-In this chapter we treat numerical algorithms for solving optimization problems over $\mathbb{R}^n$. Throughout we will assume that the objective $J(u) = D(u) + R(u)$ satisfies the conditions for a unique minimizer to exist. We distinguish between two important classes of problems; *smooth* problems and *convex* problems.
+In this chapter we treat numerical algorithms for solving optimisation problems over $\mathbb{R}^n$. Throughout we will assume that the objective $J(u) = D(u) + R(u)$ satisfies the conditions for a unique minimiser to exist. We distinguish between two important classes of problems; *smooth* problems and *convex* problems.
 
-## Smooth optimization
+## Smooth optimisation
 
-For smooth problems, we assume to have access to as many derivatives of $J$ as we need. As before, we denote the first derivative (or gradient) by $J' : \mathbb{R}^n \rightarrow \mathbb{R}^n$. We denote the second derivative (or Hessian) by $J'' : \mathbb{R}^n \rightarrow \mathbb{R}^{n\times n}$. We will additionally assume that the Hessian is globally bounded, i.e. there exists a constant $L < \infty$ such that $-L\cdot I \preceq J''(u) \preceq L\cdot I$ for all $u\in\mathbb{R}^n$. Note that this implies that $J'$ is Lipschitz continous with constant $L$: $\|J'(u) - J'(v)\|_2 \leq L \|u - v\|_2$.
+For smooth problems, we assume to have access to as many derivatives of $J$ as we need. As before, we denote the first derivative (or gradient) by $J' : \mathbb{R}^n \rightarrow \mathbb{R}^n$. We denote the second derivative (or Hessian) by $J'' : \mathbb{R}^n \rightarrow \mathbb{R}^{n\times n}$. We will additionally assume that the Hessian is globally bounded, i.e. there exists a constant $L < \infty$ such that $-L\cdot I \preceq J''(u) \preceq L\cdot I$ for all $u\in\mathbb{R}^n$. Note that this implies that $J'$ is Lipschitz continuous with constant $L$: $\|J'(u) - J'(v)\|_2 \leq L \|u - v\|_2$.
 
 For a comprehensive treatment of this topic (and many more), we recommend the seminal book *Numerical Optimization* by Stephen Wright and Jorge Nocedal {cite}`nocedal2006numerical`.
 
 ---
 
-Before discussing optimization methods, we first introduce the optimality conditions.
+Before discussing optimisation methods, we first introduce the optimality conditions.
 
 ```{admonition} Definition: *Optimality conditions*
 :class: important
 
-Given a smooth functional $J:\mathbb{R}^n\rightarrow \mathbb{R}$, a point $u_* \in \mathbb{R}^n$ is local minimizer iff it satisfies the first and second order optimality conditions
+Given a smooth functional $J:\mathbb{R}^n\rightarrow \mathbb{R}$, a point $u_* \in \mathbb{R}^n$ is local minimiser iff it satisfies the first and second order optimality conditions
 
 $$J'(u_*) = 0, \quad J''(u_*) \succeq 0.$$
 
-If $J''(u_*) \succ 0$ we call $u_*$ a *strict* local minimizer.
+If $J''(u_*) \succ 0$ we call $u_*$ a *strict* local minimiser.
 ```
 
 ### Gradient descent
 
-The steepest descent method proceeds to find a minimizer through a fixed-point iteration
+The steepest descent method proceeds to find a minimiser through a fixed-point iteration
 
 $$u_{k+1} = \left(I - \lambda J'\right)(u_k) = u_k - \lambda J'(u_k),$$
 
@@ -56,7 +56,7 @@ where $\lambda > 0$ is the step size. The following theorem states that this ite
 ````{admonition} Theorem: *Global convergence of steepest descent*
 :class: important
 
-Let $J:\mathbb{R}^n\rightarrow \mathbb{R}$ be a smooth, Lipschitz-continuos functional. The fixed point iteration
+Let $J:\mathbb{R}^n\rightarrow \mathbb{R}$ be a smooth, Lipschitz-continuous functional. The fixed point iteration
 
 ```{math}
 :label: steepest_descent
@@ -157,14 +157,14 @@ A well-known method for root finding is *Newton's method*, which finds a root fo
 u_{k+1} = u_k - J''(u_k)^{-1}J'(u_k).
 ```
 
-We can interpret this method as finding the new iterate $u_{k+1}$ as the (unique) minimizer of the quadratic approximation of $J$ around $u_k$:
+We can interpret this method as finding the new iterate $u_{k+1}$ as the (unique) minimiser of the quadratic approximation of $J$ around $u_k$:
 
 $$J(u) \approx J(u_k) + J'(u_k)(u - u_k) + \textstyle{\frac{1}{2}}\langle u-u_k, J''(u_k)(u-u_k)\rangle.$$
 
 ```{admonition} Theorem: *Convergence of Newton's method*
 :class: important
 
-Let $J$ be a smooth functional and $u_*$ be a (local) minimizer. For any $u_0$ sufficiently close to $u_*$, the iteration {eq}`newton` converges quadratically to $u_*$, i.e.,
+Let $J$ be a smooth functional and $u_*$ be a (local) minimiser. For any $u_0$ sufficiently close to $u_*$, the iteration {eq}`newton` converges quadratically to $u_*$, i.e.,
 
 $$\|u_{k+1} - u_*\|_2 \leq M \|u_k - u_*\|_2^2,$$
 
@@ -178,7 +178,7 @@ with $M = 2\|J'''(u_*)\|_2 \|J''(u_*)^{-1}\|_2$.
 See {cite}`nocedal2006numerical`, Thm. 3.5.
 ```
 
-In practice, the Hessian may not be invertible everywhere and we may not have an initial iterate sufficiently close to a minimizer to ensure convergence. Practical applications therefore include a line search and a safeguard against non-invertible Hessians.
+In practice, the Hessian may not be invertible everywhere and we may not have an initial iterate sufficiently close to a minimiser to ensure convergence. Practical applications therefore include a line search and a safeguard against non-invertible Hessians.
 
 ---
 
@@ -196,17 +196,17 @@ and gradients $y_k = J'(u_{k+1}) - J'(u_k)$ to recursively construct an approxim
 
 $$B_{k+1} = \left(I - \rho_k s_k y_k^T\right)B_k\left(I - \rho_k y_k s_k^T\right) + \rho_k s_ks_k^T,$$
 
-with $\rho_k = (\langle s_k, y_k\rangle)^{-1}$ and $B_0$ choses appropriately (e.g., $B_0 = L^{-1} \cdot I$). It can be shown that this approximation is sufficiently accurate to yield *super linear* convergence when using a Wolfe line search.
+with $\rho_k = (\langle s_k, y_k\rangle)^{-1}$ and $B_0$ chosen appropriately (e.g., $B_0 = L^{-1} \cdot I$). It can be shown that this approximation is sufficiently accurate to yield *super linear* convergence when using a Wolfe line search.
 
 ---
 
-The are many practical aspects to implementing such methods. For example, what do we do when the approximated Hessian becomes (almost) singular? Discussing these issues is beyond the scope of these lecture notes and we refer to {cite}`nocedal2006numerical`, chapter 6 for more details. The `SciPy` library provides an implementation of [various optimization methods](https://docs.scipy.org/doc/scipy/reference/optimize.html).
+There are many practical aspects to implementing such methods. For example, what do we do when the approximated Hessian becomes (almost) singular? Discussing these issues is beyond the scope of these lecture notes and we refer to {cite}`nocedal2006numerical`, chapter 6 for more details. The `SciPy` library provides an implementation of [various optimisation methods](https://docs.scipy.org/doc/scipy/reference/optimize.html).
 
-## Convex optimization
+## Convex optimisation
 
-In this section, we consider finding a minimizer of a *convex* functional $J : \mathbb{R}^n \rightarrow \mathbb{R}_{\infty}$. Note that we allow the functionals to take values on the extended real line. We accordingly define the domain of $J$ as $\text{dom}(J) = \{u \in \mathbb{R}^n \, | \, J(u) < \infty\}$.
+In this section, we consider finding a minimiser of a *convex* functional $J : \mathbb{R}^n \rightarrow \mathbb{R}_{\infty}$. Note that we allow the functionals to take values on the extended real line. We accordingly define the domain of $J$ as $\text{dom}(J) = \{u \in \mathbb{R}^n \, | \, J(u) < \infty\}$.
 
-To deal with convex functionals that are not smooth, we first generalize the notion of a derivative.
+To deal with convex functionals that are not smooth, we first generalise the notion of a derivative.
 
 ```{admonition} Definition: subgradient
 :class: important
@@ -215,7 +215,7 @@ Given a convex functional $J$, we call $g \in \mathbb{R}^n$ a subgradient of $J$
 
 $$J(v) \geq J(u) + \langle g, v - u\rangle \quad \forall v \in \mathbb{R}^n.$$
 
-This definition is reminiscent of the Taylor expansion and we can indeed easily check that it holds for convex smooth functionals for $g = J'(u)$. For non-smooth functionals there may be multiple vectors $g$ satisfying the inequality. We call the set of all such vectors the *subdifferential* which we will denote as $\partial J(u)$. We will generally denote an arbritary element of $\partial J(u)$ by $J'(u)$.
+This definition is reminiscent of the Taylor expansion and we can indeed easily check that it holds for convex smooth functionals for $g = J'(u)$. For non-smooth functionals there may be multiple vectors $g$ satisfying the inequality. We call the set of all such vectors the *subdifferential* which we will denote as $\partial J(u)$. We will generally denote an arbitrary element of $\partial J(u)$ by $J'(u)$.
 ```
 
 ````{admonition} Example: Subdifferentials of some functions
@@ -288,7 +288,7 @@ Some useful calculus rules for subgradients are listed below.
 ```{admonition} Theorem: Computing subgradients
 :class: important
 
-Let $J_i:\mathbb{R}^n \rightarrow \mathbb{R}_{\infty}$ be proper convex functionals and let $A\in\mathbb{R}^{n\times n}$, $b \in \mathbb{R}^n$. We then have the following usefull rules
+Let $J_i:\mathbb{R}^n \rightarrow \mathbb{R}_{\infty}$ be proper convex functionals and let $A\in\mathbb{R}^{n\times n}$, $b \in \mathbb{R}^n$. We then have the following useful rules
 
 * *Summation:* Let $J = J_1 + J_2$, then $J_1'(u) + J_2'(u) \in \partial J(u)$ for $u$ in the interior of $\text{dom}(J)$.
 * *Affine transformation:* Let $J(u) = J_1(Au + b)$, then $A^T J_1'(Au + b) \in \partial J$ for $u, Au + b$ in the interior of $\text{dom}(J)$.
@@ -297,19 +297,19 @@ An overview of other useful relations can be found in e.g., {cite}`Beck2017` sec
 ```
 ---
 
-With this we can now formulate optimality conditions for convex optimization.
+With this we can now formulate optimality conditions for convex optimisation.
 
-```{admonition} Definition: Optimality conditions for convex optimization
+```{admonition} Definition: Optimality conditions for convex optimisation
 :class: important
 
-Let $J:\mathbb{R}^n \rightarrow \mathbb{R}_{\infty}$ be a proper convex functional. A point $u_* \in \mathbb{R}^n$ is a minimizer iff
+Let $J:\mathbb{R}^n \rightarrow \mathbb{R}_{\infty}$ be a proper convex functional. A point $u_* \in \mathbb{R}^n$ is a minimiser iff
 
 $$0 \in J'(u_*).$$
 ```
 
 ````{admonition} Example: *Computing the median*
 
-The median $u$ of a set of numbers $(f_1, f_2, \ldots, f_n)$ (with $f_i < f_{i+1}$) is a minimizer of
+The median $u$ of a set of numbers $(f_1, f_2, \ldots, f_n)$ (with $f_i < f_{i+1}$) is a minimiser of
 
 $$J(u) = \sum_{i=1}^n |u - f_i|.$$
 
@@ -483,11 +483,11 @@ u_{k+1} = \text{prox}_{\lambda R}\left(u_k - \lambda D'(u_k)\right).
 
 Let $J = D + R$ be a functional with $D$ smooth and $R$ convex. Denote the Lipschitz constant of $D'$ by $L_D$. The iterates produced by {eq}`proximal_gradient` with a fixed stepsize $\lambda = 1/L_D$ converge to a fixed point, $u_*$, of {eq}`proximal_gradient`.
 
-If, in addition, $D$ is convex the iterates converges sublinearly to a minimizer $u_*$:
+If, in addition, $D$ is convex the iterates converges sublinearly to a minimiser $u_*$:
 
 $$J(u_k) - J_* \leq \frac{L_D \|u_* - u_0\|_2^2}{2k}.$$
 
-If $D$ is $\mu$-strongly convex, the iteration converges linearly to a minimizer $u_*$:
+If $D$ is $\mu$-strongly convex, the iteration converges linearly to a minimiser $u_*$:
 
 $$\|u_{k+1} - u_*\|_2^2 \leq \left(1 - \mu/L_D\right) \|u_{k} - u_*\|_2^2.$$
 
@@ -495,12 +495,12 @@ $$\|u_{k+1} - u_*\|_2^2 \leq \left(1 - \mu/L_D\right) \|u_{k} - u_*\|_2^2.$$
 ```{admonition} Proof
 :class: dropdown, important
 
-We refer to {cite}`Beck2017` Thms. 10.15, 10.21, and 10.29 or more details.
+We refer to {cite}`Beck2017` Thms. 10.15, 10.21, and 10.29 for more details.
 ```
 
 ---
 
-When compared to the subgradient method, we may expect better performance from the proximal gradient method when $D$ is strongly convex and $R$ is convex. Even if $J$ is smooth, the proximal gradient method may be favorable as the convergence constants depend on the Lipschitz constant of $D$ only; not $J$. All this comes at the cost of solving a minimization problem at each iteration, so these methods are usually only applied when a closed-form expression for the proximal operator exists.
+When compared to the subgradient method, we may expect better performance from the proximal gradient method when $D$ is strongly convex and $R$ is convex. Even if $J$ is smooth, the proximal gradient method may be favourable as the convergence constants depend on the Lipschitz constant of $D$ only; not $J$. All this comes at the cost of solving a minimisation problem at each iteration, so these methods are usually only applied when a closed-form expression for the proximal operator exists.
 
 ```{admonition} Example: *one-norm*
 The proximal operator for the $\ell_1$ norm solves
@@ -511,7 +511,7 @@ The solution obeys $u - v \in -\partial \lambda \|u\|_1$, which yields
 
 $$u_i - v_i \in \begin{cases} \{-\lambda\} & u_i > 0 \\ [-\lambda,\lambda] & u_i = 0 \\ \{\lambda\} & u_i < 0\end{cases}$$
 
-This condition is fulfulled by setting
+This condition is fulfilled by setting
 
 $$u_i = \begin{cases}v_i - \lambda & v_i > \lambda \\ 0 & |v_i|\leq \lambda \\ v_i + \lambda & v_i < -\lambda \end{cases}$$
 ```
@@ -531,7 +531,7 @@ Thus, $u$ is an orthogonal projection of $v$ on $[a,b]^n$.
 
 ### Splitting methods
 
-The proximal point methods require that the proximal operator for $R$ can be evaluated efficiently. In many practical applications this is not the cases, however. Instead, we may have a regularizer of the form $R(Au)$ for some linear operator $A$. Even when $R(\cdot)$ admits an efficient proximal operator $R(A\cdot)$ will, in general, not. In this section we discuss a class of methods that allow us to shift the operator $A$ to the other part of the objective. As a model-problem we will consider solving
+The proximal point methods require that the proximal operator for $R$ can be evaluated efficiently. In many practical applications this is not the case, however. Instead, we may have a regulariser of the form $R(Au)$ for some linear operator $A$. Even when $R(\cdot)$ admits an efficient proximal operator $R(A\cdot)$ will, in general, not. In this section we discuss a class of methods that allow us to shift the operator $A$ to the other part of the objective. As a model-problem we will consider solving
 
 $$\min_{u\in \mathbb{R}^n} D(u) + R(Au),$$
 
@@ -542,11 +542,11 @@ with $D$ smooth and convex, $R(\cdot)$ convex and $A \in \mathbb{R}^{m\times n}$
 \min_{u\in \mathbb{R}^n,v\in\mathbb{R}^m} D(u) + R(v), \quad \text{s.t.} \quad Au = v.
 ```
 
-To solve such constrained optimization problems we employ the method of Lagrange multipliers which defines the *Lagrangian*
+To solve such constrained optimisation problems we employ the method of Lagrange multipliers which defines the *Lagrangian*
 
 $$\Lambda(u,v,\nu) = D(u) + R(v) + \langle \nu, Au - v\rangle,$$
 
-where $\nu \in \mathbb{R}^m$ are called the Lagrange multipliers. The solution to {eq}`splitted` is a saddle point of $\Lambda$ and we can thus be obtained by solving
+where $\nu \in \mathbb{R}^m$ are called the Lagrange multipliers. The solution to {eq}`splitted` is a saddle point of $\Lambda$ and can thus be obtained by solving
 
 ```{math}
 :label: saddle_point
@@ -657,7 +657,7 @@ Efficient implementations of this method rely on the proximal operators of $D$ a
 ```{admonition} Example:*TV-denoising*
 Consider the TV-denoising problem from the previous example.
 
-The ADMM method find a solution via
+The ADMM method finds a solution via
 
 $$u_{k+1} = \left(I + \rho D^*\!D\right)^{-1}\left(f^\delta + D^*(\rho v_k - \nu_k)\right).$$
 $$v_{k+1} = \text{prox}_{(\lambda/\rho)\|\cdot\|_1}\left(Du_{k+1} + \rho^{-1}\nu_k\right).$$
@@ -666,13 +666,13 @@ $$\nu_{k+1}= \nu_k + \rho \left(Du_{k+1} - v_{k+1}\right).$$
 
 ---
 
-We cannot do justice to the breadth and depth of the topics smooth and convex optimization in one chapter. Rather, we hope that this chapter serves as a starting point for further study in one of these areas for some, and provides useful recipes for others.
+We cannot do justice to the breadth and depth of the topics smooth and convex optimisation in one chapter. Rather, we hope that this chapter serves as a starting point for further study in one of these areas for some, and provides useful recipes for others.
 
 ## Exercises
 
 ### Steepest descent for strongly convex functionals
 
-Consider the following fixed point iteration for minimizing a given function $J : \mathbb{R}^n \rightarrow \mathbb{R}$
+Consider the following fixed point iteration for minimising a given function $J : \mathbb{R}^n \rightarrow \mathbb{R}$
 
 $$
 u^{(k+1)} = u^{(k)} - \alpha J'(u^{(k)}),
@@ -696,7 +696,7 @@ $\|u^{(k+1)} - u^*\| \leq \rho \|u^{(k)} - u*\|$ with $\rho < 1$, for $0 < \alph
 
 $$\|u^{(k+1)} - u^*\| \leq \rho \|u^{(k)} - u*\|,$$
 
-where $u^*$. To show this we start from the iteration and substract the fixed-point and use that $J'(u^*) = 0$ to get
+where $u^*$. To show this we start from the iteration and subtract the fixed-point and use that $J'(u^*) = 0$ to get
 
 $$(u^{(k+1)} - u^*) = (u^{(k)} - u^*) - \alpha (J'(u^{(k)}) - J'(u^*)).$$
 
@@ -721,7 +721,7 @@ The smaller the bound on the constant $\rho$, the faster the convergence. We hav
 
 $$\|I - \alpha J''(\eta^{(k)})\|_2 = \ \max (|1 - \alpha \mu|, |1 - \alpha L|).$$
 
-We obtain the smalles possible value by making both terms equal, for which we need
+We obtain the smallest possible value by making both terms equal, for which we need
 
 $$(1 - \alpha \mu) = -(1 - \alpha L),$$
 
@@ -756,7 +756,7 @@ Using a telescoping sum and the fact that $J(u_{k+1}) \leq J(u_k)$ yields the de
 ```
 ### Rosenbrock
 
-We are going to test various optimization methods on the Rosenbrock function
+We are going to test various optimisation methods on the Rosenbrock function
 
 $$
 f(x,y) = (a - x)^2 + b(y - x^2)^2,
@@ -765,9 +765,9 @@ $$
 with $a = 1$ and $b = 100$. The function has a global minimum at $(a, a^2)$.
 
 
-* Write a function to compute the Rosenbrock function, its gradient and the Hessian for given input $(x,y)$. Visualize the function on $[-3,3]^2$ and indicate the neighborhood around the minimum where $f$ is convex.
+* Write a function to compute the Rosenbrock function, its gradient and the Hessian for given input $(x,y)$. Visualise the function on $[-3,3]^2$ and indicate the neighbourhood around the minimum where $f$ is convex.
 
-* Implement the method from exercise 1 and test convergence from various initial points. Does the method always convergce? How small do you need to pick $\alpha$? How fast?
+* Implement the method from exercise 1 and test convergence from various initial points. Does the method always converge? How small do you need to pick $\alpha$? How fast?
 
 * Implement a linesearch strategy to ensure that $\alpha_k$ satisfies the Wolfe conditions, does $\alpha$ vary a lot?
 
@@ -942,7 +942,7 @@ where $v = Du$.
 
 ### Dual problems
 
-Derive the dual problems for the following optimization problems
+Derive the dual problems for the following optimisation problems
 
 * $\min_u \|u - f^\delta\|_1 + \lambda \|u\|_2^2$.
 * $\min_u \textstyle{\frac{1}{2}}\|u - f^\delta\|_2^2 + \lambda \|u\|_p, \quad p \in \mathbb{N}_{>0}$.
@@ -988,7 +988,7 @@ In this exercise we consider a one-dimensional TV-denoising problem
 
 $$\min_{\mathbb{R}^n} \textstyle{\frac{1}{2}} \|u - f^\delta\|_2^2 + \lambda \|Du\|_1,$$
 
-with $D$ a first-order finite difference discretization of the first derivative.
+with $D$ a first-order finite difference discretisation of the first derivative.
 
 
 * Show that the problem is equivalent (in terms of solutions) to solving
@@ -1164,7 +1164,7 @@ The aim is to solve the following variational problem
 
 $$\min_u \frac{1}{2} \|Ku - f^{\delta}\|_2^2 + \alpha \|Lu\|_1,$$
 
-where $K$ is a given forward operator (matrix) and $L$ is a discretization of the second derivative operator.
+where $K$ is a given forward operator (matrix) and $L$ is a discretisation of the second derivative operator.
 
 1. Design and implement a method for solving this variational problem; you can be creative here -- multiple answers are possible
 2. Compare your method with the basic subgradient-descent method implemented below
@@ -1188,7 +1188,7 @@ def getK(n):
 
     return K,x
 
-# define regularization operator
+# define regularisation operator
 def getL(n):
     h = 1/n;
     L = (np.diag(np.ones(n-1),-1) - 2*np.diag(np.ones(n),0) + np.diag(np.ones(n-1),1))/h**2

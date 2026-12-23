@@ -32,7 +32,7 @@ X-rays are a form of electromagnetic radiation with higher energy and therefore 
 
 * **Rayleigh scattering:** refers to an elastic scattering of the X-ray photon, i.e., without loosing energy.
 
-Depending on the energy spectrum of the X-rays and the material, these different processes contribute in different proportions to the overall interaction. As X-rays are ionizing radiation, their administration to biological tissue is harmful and needs to be well justified. An overview of where X-rays fit in the EM spectrum is shown in {numref}`spectrum`. Shortly after their discovery, images obtained by placing a target between an X-ray source and a photon detector, as shown in {numref}`xhand`, were used for medical diagnosis and *projectional radiography* is still one of the most routinely applied examinations.
+Depending on the energy spectrum of the X-rays and the material, these different processes contribute in different proportions to the overall interaction. As X-rays are ionising radiation, their administration to biological tissue is harmful and needs to be well justified. An overview of where X-rays fit in the EM spectrum is shown in {numref}`spectrum`. Shortly after their discovery, images obtained by placing a target between an X-ray source and a photon detector, as shown in {numref}`xhand`, were used for medical diagnosis and *projectional radiography* is still one of the most routinely applied examinations.
 
 +++
 ```{figure} images/tomography/EM_Spectrum3-new.jpg
@@ -52,7 +52,7 @@ X-ray photograph of the hand of Röntgen's wife.
 
 ## The mathematics of X-rays
 
-Now we will describe the attenuation of the intensity of a monochromatic ray of photons traveling through a material by the above processes mathematically. For this, we first assume that the photons are emitted at $x=0$ with intensity $I_0$ and detected at $x = + \infty$ and ignore the $y$ and $z$ coordinate. The Beer-Lambert law states that the attenuation in a small interval of length $\delta x$ is proportional to the intensity $I(x)$ of the ray, the attenuation coefficient $u(x)$ (which summarizes the probabilities for the physical processes mentioned above) in this interval and its length. This can be expressed a
+Now we will describe the attenuation of the intensity of a monochromatic ray of photons travelling through a material by the above processes mathematically. For this, we first assume that the photons are emitted at $x=0$ with intensity $I_0$ and detected at $x = + \infty$ and ignore the $y$ and $z$ coordinate. The Beer-Lambert law states that the attenuation in a small interval of length $\delta x$ is proportional to the intensity $I(x)$ of the ray, the attenuation coefficient $u(x)$ (which summarises the probabilities for the physical processes mentioned above) in this interval and its length. This can be expressed a
 
 $$
  I(x + \delta x) = I(x) - u(x) I(x) \delta x \, \Longleftrightarrow \, \frac{I(x + \delta x) - I(x)}{\delta x} = - u(x) I(x)
@@ -89,7 +89,7 @@ Left: sketch of the auxiliary variables used to describe the two dimensional Rad
 
 ## Computed tomography
 
-In projectional radiography, only a particular two dimensional projection of a three dimensional object $u(x), x \in \mathbb{R}^3$ is obtained, namely its average X-ray attenuation along the projection rays. While this can reveal useful information about the interior properties of an object if patient, source and detector are arranged in a suitable way, it falls short of a complete reconstruction of $u$. The idea of computed tomography (CT) is to achieve this by combing projections from different directions by a computational algorithm. We start with the mathematical description of CT in two spatial dimensions, i.e., $x = (x_y, x_2)$. Let's assume that the support of $u(x_1,x_2)$ is constrained to the unit sphere, $\{x_1^2 + x_2^2 \leqslant 1 \}$ and that we place a flat detector along the tangent of the unit sphere whose angle to the positive $x_1$-axis is given by $\theta \in [0, \pi)$ (cf. {numref}`radon`). Both the point of contact of this detection line with the unit sphere and its normal in this point are given as $n = (\cos(\theta - \frac{\pi}{2}), \sin(\theta - \frac{\pi}{2})) = (\sin(\theta), -\cos(\theta))$, while $v = (\cos(\theta), \sin(\theta))$ is a unit vector along the tangent (such that for $\theta = 0$, it points into positive x direction). Now, any point on the detector line can be described as $n + t v$, i.e., parameterized by $t \in \mathbb{R}$. A line $\ell$ that is orthogonal to the detector and crosses it at the point corresponding to $t \in [-1,1]$ can be parameterized by $s \in \mathbb{R}$ as
+In projectional radiography, only a particular two dimensional projection of a three dimensional object $u(x), x \in \mathbb{R}^3$ is obtained, namely its average X-ray attenuation along the projection rays. While this can reveal useful information about the interior properties of an object if patient, source and detector are arranged in a suitable way, it falls short of a complete reconstruction of $u$. The idea of computed tomography (CT) is to achieve this by combing projections from different directions by a computational algorithm. We start with the mathematical description of CT in two spatial dimensions, i.e., $x = (x_y, x_2)$. Let's assume that the support of $u(x_1,x_2)$ is constrained to the unit sphere, $\{x_1^2 + x_2^2 \leqslant 1 \}$ and that we place a flat detector along the tangent of the unit sphere whose angle to the positive $x_1$-axis is given by $\theta \in [0, \pi)$ (cf. {numref}`radon`). Both the point of contact of this detection line with the unit sphere and its normal in this point are given as $n = (\cos(\theta - \frac{\pi}{2}), \sin(\theta - \frac{\pi}{2})) = (\sin(\theta), -\cos(\theta))$, while $v = (\cos(\theta), \sin(\theta))$ is a unit vector along the tangent (such that for $\theta = 0$, it points into positive x direction). Now, any point on the detector line can be described as $n + t v$, i.e., parameterised by $t \in \mathbb{R}$. A line $\ell$ that is orthogonal to the detector and crosses it at the point corresponding to $t \in [-1,1]$ can be parameterised by $s \in \mathbb{R}$ as
 
 $$
 \begin{bmatrix}
@@ -114,7 +114,7 @@ We can now eliminate $s$ by solving the equation for $x_2(s)$ for $s$ and insert
 \ell(\theta, t) = \{x \in \mathbb{R} \, | \, x_1 \cos(\theta) + x_2 \sin(\theta) = t\},
 ```
 
-where we stressed that $\ell$ is function of $\theta \in [0, \pi)$ and $t \in [-1,1]$. In fact, all lines crossing the unit sphere can be parameterized in this way and inserting this parameterization into {eq}`lineInt` yields a linear mapping $R$ from $u(x_1,x_2)$ to a function $f(\theta, t)$:
+where we stressed that $\ell$ is function of $\theta \in [0, \pi)$ and $t \in [-1,1]$. In fact, all lines crossing the unit sphere can be parameterised in this way and inserting this parameterisation into {eq}`lineInt` yields a linear mapping $R$ from $u(x_1,x_2)$ to a function $f(\theta, t)$:
 
 $$
 f(\theta, t) = R u(\theta, t) := \int_{\ell(\theta, t)} u(x) dx.
@@ -340,7 +340,7 @@ plt.show()
 
 ## Algebraic reconstruction
 
-As we've seen in the previous sections, the Fourier Slice Theorem only applies when sufficient angular samples are available. An alternative to FBP are so-called *algebraic reconstruction techniques* which discretize the Radon transform using numerical quadrature and sets up a system of equations
+As we've seen in the previous sections, the Fourier Slice Theorem only applies when sufficient angular samples are available. An alternative to FBP are so-called *algebraic reconstruction techniques* which discretise the Radon transform using numerical quadrature and sets up a system of equations
 
 $$f_i = \sum_i r_{ij}u_j,$$
 

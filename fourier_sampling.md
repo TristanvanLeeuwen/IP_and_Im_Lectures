@@ -1,5 +1,5 @@
 # Fourier transform, distributions and sampling
-We use the folling conventions for the Fourier transforms in space and time. The temporal Fourier transform:
+We use the following conventions for the Fourier transforms in space and time. The temporal Fourier transform:
 \begin{equation}
 \widehat{v}(\omega) = F_tv = \frac{1}{\sqrt{2\pi}}\int v(t)\exp(\imath\omega t)\mathrm{d}t,
 \end{equation}
@@ -22,9 +22,9 @@ The Fourier transform is defined for distributions as well, in particular
 \delta(t) = \frac{1}{\sqrt{2\pi}}\int \exp(-\imath\omega t)\mathrm{d}\omega.
 \end{equation}
 
-Some other usefull relations:
+Some other useful relations:
 
-differentation
+differentiation
 : \begin{equation*}
 F_t v'(\omega) = (\imath\omega)F_tv(\omega),
 \end{equation*}
@@ -45,4 +45,4 @@ F_t (u * v)(\omega) = \overline{\left(F_tu\right)}\left(F_tv\right)(\omega),
 \end{equation*}
 where  $\overline{\cdot}$ denotes complex conjugation.
 
-Finally, recall that we may uniquely reconstruct a *bandlimited* function $v(t)$ from samples $v(n\Delta t)$, with $\Delta t = (2B)^{-1}$ and $B$ is the bandlimit of $v$, i.e., $\widehat{f}(\omega) = 0$ if $|\omega| > B$. Conversely, we need only a discete set of samples of $\widehat{v}$ if $v$ is compactly supported. Remember that a function that is compactly supported is not bandlimited and vice versa.
+Finally, recall that we may uniquely reconstruct a *bandlimited* function $v(t)$ from samples $v(n\Delta t)$, with $\Delta t = (2B)^{-1}$ and $B$ is the bandlimit of $v$, i.e., $\widehat{f}(\omega) = 0$ if $|\omega| > B$. Conversely, we need only a discrete set of samples of $\widehat{v}$ if $v$ is compactly supported. Remember that a function that is compactly supported is not bandlimited and vice versa.
