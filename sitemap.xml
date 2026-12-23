@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="http://pre.render/sitemap_style.xsl" ?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>http://pre.render</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/what-is</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/discrete-ip-regularization</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/ip-function-spaces</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/statistical-perspective</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/variational-formulations</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/numerical-optimisation</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/machine-learning</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/image-processing</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/tomography</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/wavefield-imaging</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/magnetic-resonance-imaging</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/references</loc>
+  </url>
+</urlset>
