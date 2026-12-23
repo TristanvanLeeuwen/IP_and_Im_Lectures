@@ -26,7 +26,7 @@ Merged into `master` and deployed. Conda env `jb2` (JB 2.2.0); config in `myst.y
 - `myst.yml` replaces `_config.yml` and `_toc.yml`; glue figures replaced by embedded cell outputs; panels removed.
 - Outdated numpy/scikit-image calls and LaTeX errors fixed.
 - Chapter-numbered figures, equations and tables, set in each chapter's front matter (`numbering:` block).
-- Global reference list `references.md`, generated from `references.bib` by `scripts/make_references.py` (run by every `make` build target).
+- Global reference list `references.md`, generated from `references.bib` by `scripts/make_references.py` (run by every `make` build target). The lists that the theme adds at the bottom of each page are hidden by `custom.css`.
 - PDF export (`make pdf`) via a local template in `templates/book-tex/`. Chapters are listed explicitly under `exports: articles` in `myst.yml`; the intro and the References page are left out.
 - Makefile: `make serve` (live preview), `make book` (static site), `make pdf`, `make website` (deploy), `make clean`.
 - `requirements.txt` updated, README link updated, unused files removed.
@@ -63,6 +63,7 @@ Developed on the branch `machine-learning-chapter`. Chapter 7, lecture ten in th
 ## Phase 2 – Revising existing material
 
 ### Global / consistency
+- [ ] Double-check all entries in `references.bib` (authors, title, venue, year, pages, DOI), and add the missing DOIs.
 - [ ] `intro.md`: align the lecture tour with the TOC (order differs, MRI missing).
 - [ ] Check the book title "10 Lectures…" against the final number of chapters.
 - [ ] Add forward links to the ML lecture from relevant places: statistical perspective (learned priors), numerical optimisation (unrolling, PnP), tomography and MRI (learned reconstruction).

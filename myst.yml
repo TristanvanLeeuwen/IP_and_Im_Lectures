@@ -71,3 +71,4 @@ site:
   template: book-theme
   options:
     logo: logo.png
+    style: custom.css
